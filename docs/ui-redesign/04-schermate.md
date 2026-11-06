@@ -181,9 +181,9 @@ percorre dall'alto in basso, non a tab.
 │                              │   Ultimo check-in 6 giorni fa · Alto rischio               │
 │   Roster                     │   ══════════════════════════════════════════════════════    │
 │   Panoramica                 │   ANDAMENTO                                                 │
-│   Assistente                 │   PESO      GRASSO     ADERENZA    SONNO       STRESS       │
-│   Impostazioni               │   78,4 kg   16,2 %     62 %        6,5 h      7 / 10        │
-│                              │   −1,2 kg   −0,8 pt    −12 pt      −0,5 h     +2            │
+│   Assistente                 │   PESO      GRASSO     ADERENZA    SONNO       STRESS     OBIETTIVO % │
+│   Impostazioni               │   78,4 kg   16,2 %     62 %        6,5 h      7 / 10      74 %        │
+│                              │   −1,2 kg   −0,8 pt    −12 pt      −0,5 h     +2          +6 pt       │
 │ ═══════════════════          │   ══════════════════════════════════════════════════════    │
 │ ROSTER                       │   ADERENZA (12 SETTIMANE)                                   │
 │ ┌──────────────────────────┐ │   ●────────────────────────────●────────●───────────●       │
@@ -202,11 +202,13 @@ percorre dall'alto in basso, non a tab.
 └──────────────────────────────┴────────────────────────────────────────────────────────────┘
 ```
 
-I tre grafici (aderenza, composizione corporea, correlazioni) stanno in una riga da 3 colonne sotto
-le metriche; gli insight (punti di forza, da tenere d'occhio, prossimo passo) in una riga da 3
-colonne dopo i grafici. Il wireframe li omette per leggibilità; i mockup li mostrano.
+Sei metriche: Peso, Grasso, Aderenza, Sonno, Stress e **Obiettivo %**. Quattro grafici:
+multi-parametrico, radar del profilo, correlazioni comportamentali e composizione corporea. Stanno
+in due righe da due colonne sotto le metriche; gli insight (punti di forza, da tenere d'occhio,
+prossimo passo) in una riga da 3 colonne dopo i grafici. Il wireframe li omette per leggibilità; i
+mockup li mostrano.
 
-**Vecchio → nuovo:** W56-W83.
+**Vecchio → nuovo:** W56-W83, W120-W122.
 **Gerarchia:** un solo bottone pieno (`Salva`); `Salva check-in` è quiet perché secondario.
 **Stati**
 
@@ -326,6 +328,7 @@ cambiano tab. `Invio` nella tab selezionata conferma.
 │   Roster                     │   ACCOUNT DEL COACH                                        │
 │   Panoramica                 │   Nome utente    ░pietr░░         [ Esci ]                 │
 │   Assistente                 │   Sessione attiva da 09:12 · locale                        │
+│                              │   [✓] Ricordami (la sessione resta dopo la chiusura)       │
 │ • Impostazioni               │   ══════════════════════════════════════════════════════    │
 │                              │   ACCESSI                                                  │
 │ ═══════════════════          │   pietr           amministratore                           │
@@ -430,7 +433,7 @@ l'editor; il passo si chiude con `Avanti`.
 Passo 4 · Export: sistema operativo, `Aggiungi alla coda`, elenco dei job con modifica/rimozione,
 `Genera` / `Interrompi`, barra di avanzamento determinata, switch `Log`, console.
 
-**Vecchio → nuovo:** C01-C40.
+**Vecchio → nuovo:** C01-C42.
 **Stati**
 
 | Stato | Passo | Cosa vede l'utente |
@@ -441,6 +444,7 @@ Passo 4 · Export: sistema operativo, `Aggiungi alla coda`, elenco dei job con m
 | coda vuota | 4 | "Nessun job in coda." + "Aggiungi il primo dal passo 1." |
 | generazione | 4 | `Genera` disabilitato con testo "Generazione 3/12…", `Interrompi` attivo, barra determinata |
 | errore job | 4 | riga rossa nella console + banner sopra la coda, `Riprova` solo su quel job |
+| completato | 4 | "12 job: 10 riusciti, 2 errori" letto dalla barra e dal log, nessun modal |
 | annullato | 4 | "Interrotto al job 3 di 12." nel log, coda intatta |
 
 **Tastiera:** `Tab` passi → campi → indietro/avanti; `Ctrl+Invio` avanti; `Esc` annulla la modifica

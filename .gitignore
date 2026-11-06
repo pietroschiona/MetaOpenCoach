@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+docs/ui-redesign/build/tmp/
+node_modules/

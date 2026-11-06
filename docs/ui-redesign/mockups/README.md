@@ -19,6 +19,9 @@ resta `tokens.css` + `04-schermate.md`; se un PNG diverge da un documento, vince
 | `14-compilatore-passo-3.png` | Compilatore, passo 3 | 9-12 | 1440×900 |
 | `15-compilatore-passo-4.png` | Compilatore, passo 4 | 9-12 | 1440×900 |
 
+Nota: `07`, `12-15` e `19` precedono W120-W122 e C41-C42. Il delta sta in `04-schermate.md`,
+che resta la fonte di verità quando documento e PNG divergono.
+
 ## Varianti in più
 
 | File | Cosa aggiunge |

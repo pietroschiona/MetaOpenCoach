@@ -46,15 +46,15 @@ Collocazioni:
 | ID | Elemento oggi | Prova | Scopo | Verdetto | Nuova |
 |---|---|---|---|---|---|
 | W01 | `<h1>[APP_NAME]</h1>` nel pannello sinistro | `index.html:52` | Identità del sito dentro la chat | rinomina | N0 (identità del rail: nome + "Console del coach") |
-| W02 | Nav `📊` → dashboard (green) | `clients.html:18` | Raggiungere la panoramica | ricostruisci | N0 ("Panoramica" nel rail) |
-| W03 | Nav `💬` → chat (blue) | `clients.html:19` | Raggiungere l'assistente | ricostruisci | N0 ("Assistente" nel rail) |
-| W04 | Nav `⚙️` → settings (gray) | `clients.html:20` | Raggiungere le impostazioni | ricostruisci | N0 ("Impostazioni" nel rail) |
+| W02 | Nav `📊` → dashboard (green) | `clients.html:18`, `index.html:55`, `settings.html:13` | Raggiungere la panoramica | ricostruisci | N0 ("Panoramica" nel rail) |
+| W03 | Nav `💬` → chat (blue) | `clients.html:19`, `index.html:56`, `dashboard.html:16`, `settings.html:15` | Raggiungere l'assistente | ricostruisci | N0 ("Assistente" nel rail) |
+| W04 | Nav `⚙️` → settings (gray) | `clients.html:20`, `index.html:57`, `dashboard.html:17`, `settings.html:14` | Raggiungere le impostazioni | ricostruisci | N0 ("Impostazioni" nel rail) |
 | W05 | Nav `👥` → clients (red) | `dashboard.html:15` | Raggiungere il roster | ricostruisci | N0 ("Roster" nel rail) |
-| W06 | Titolo pagina come `<h1>` separato dal nome del link | `clients.html:16`, `dashboard.html:13`, `settings.html:11` | Orientamento: dove sono | rinomina | N0 (titolo pagina = parola del rail) |
-| W07 | Toggle schermo intero `⛶` | `clients.html:21`, `settings.html:18`, `dashboard.html:18` | Vista a tutto schermo | sposta | N7 ("Schermo intero" in Account) |
+| W06 | Titolo pagina come `<h1>` e `<title>` del documento | `index.html:7`, `index.html:52`, `clients.html:7`, `clients.html:16`, `dashboard.html:6`, `dashboard.html:13`, `settings.html:6`, `settings.html:11` | Orientamento: dove sono | rinomina | N0 (titolo pagina = parola del rail) |
+| W07 | Toggle schermo intero `⛶` | `clients.html:21`, `settings.html:18`, `dashboard.html:18`, `index.html:58` | Vista a tutto schermo | sposta | N7 ("Schermo intero" in Account) |
 | W08 | Auth gate: `.auth-gated` → `.auth-visible` | `auth.js:33-37` | Non mostrare dati prima del login | tieni | N7 (meccanismo invariato) |
 | W09 | Modal registrazione primo avvio | `auth.js:48-50` | Creare l'account locale iniziale | fondi | N1 (stessa form del Motore AI, passo account) |
-| W10 | Modal login | `auth.js:51-54` | Rientrare in un'istanza esistente | tieni | N7 (blocco Account) |
+| W10 | Modal login: campo utente, campo password, "ricordami", bottone di invio | `auth.js:63-90` | Rientrare in un'istanza esistente | tieni | N7 (blocco Account) |
 | W11 | Logout (`logoutUser`) | `auth.js:147-154` | Chiudere la sessione | tieni | N7 |
 | W12 | Override `fetch` con Bearer token | `auth.js:3-31` | Autorizzare le chiamate API | tieni | N0 (comportamento, nessuna UI) |
 | W13 | Toast container | `clients.html:349-365` | Feedback non bloccante | tieni | N0 (componente Toast) |
@@ -125,9 +125,9 @@ Collocazioni:
 | W63 | Metrica aderenza corrente | `clients.html:81-83` | Rispetto del piano | tieni | N4 |
 | W64 | Metrica sonno medio settimana | `clients.html:84-86` | Recupero | tieni | N4 |
 | W65 | Metrica stress medio settimana | `clients.html:87-89` | Recupero | tieni | N4 |
-| W66 | Grafico aderenza | `clients.html:107-110` | Trend nel tempo | tieni | N4 |
+| W66 | "Integrated Multi-Parametric Analysis": grafico multi-parametrico (composito) | `clients.html:96-100` | Trend nel tempo | tieni | N4 |
 | W67 | Grafico composizione corporea | `clients.html:113-115` | Trend peso/grasso | tieni | N4 |
-| W68 | Grafico correlazioni comportamentali | `clients.html:534` | Mettere in relazione sonno/stress/aderenza | tieni | N4 |
+| W68 | Grafico correlazioni comportamentali | `clients.html:107-115` | Mettere in relazione sonno/stress/aderenza | tieni | N4 |
 | W69 | Placeholder "No data yet. Add your first Weekly Check-in" | `clients.html:543-551` | Stato vuoto grafici | rinomina | N4 (stato vuoto unico con CTA al check-in) |
 | W70 | Insight: Strengths | `clients.html:121-124` | Cosa funziona | rinomina | N4 ("Punti di forza") |
 | W71 | Insight: Areas of Attention | `clients.html:125-128` | Cosa peggiora | rinomina | N4 ("Da tenere d'occhio") |
@@ -168,7 +168,7 @@ Collocazioni:
 | W96 | Form nuovo utente locale: username | `settings.html:28-29` | Creare un accesso | tieni | N7 |
 | W97 | Password | `settings.html:31-33` | Proteggere l'accesso | tieni | N7 |
 | W98 | "Create Account" + feedback | `settings.html:35-36` | Creare | tieni | N7 |
-| W99 | Provider AI (8 voci, incl. Anthropic/DeepSeek/Qwen) | `settings.html:44-53` | Motore | tieni | N6 (unica fonte) |
+| W99 | Provider AI (8 voci, incl. Anthropic/DeepSeek/Qwen) | `settings.html:43-53` | Motore | tieni | N6 (unica fonte) |
 | W100 | API Base URL | `settings.html:56-57` | Endpoint | tieni | N6 |
 | W101 | Model ID | `settings.html:60-61` | Modello | tieni | N6 |
 | W102 | API Key | `settings.html:64-66` | Autenticazione | tieni | N6 |
@@ -189,6 +189,9 @@ Collocazioni:
 | W117 | "Secure Logout" | `settings.html:114` | Uscire | tieni | N7 |
 | W118 | "Register New User (Admin)" | `settings.html:115` | Aggiungere accessi | fondi | N7 (racchiuso nel blocco Account) |
 | W119 | Divider a 2px tra config AI e azioni globali | `settings.html:113` | Separazione visiva | ricostruisci | N6/N7/N8 (tab separate) |
+| W120 | "Current Profile (Radar)": grafico radar del profilo | `clients.html:101-104` | Profilo su più assi in un colpo d'occhio | tieni | N4 |
+| W121 | Metrica "Goal Progress" `%` | `clients.html:90-93` | Avanzamento verso l'obiettivo | tieni | N4 |
+| W122 | Intestazione "DYNAMIC DATA UPDATE SECTION" (`h3.section-title`) | `clients.html:139` | Separare andamento e inserimento dati | rinomina | N4 ("Aggiorna i dati") |
 
 ---
 
@@ -231,7 +234,9 @@ Collocazioni:
 | C33 | Warning: nome app mancante | `app_builder_ui.py:991-996` | Prevenire cartella senza nome | ricostruisci | N9 (errore inline) |
 | C34 | Info "batch in progress" | `app_builder_ui.py:1142-1146` | Evitare doppio avvio | ricostruisci | N12 (bottone disabilitato + stato scritto) |
 | C35 | Warning "coda vuota" | `app_builder_ui.py:1148-1152` | Evitare avvio a vuoto | ricostruisci | N12 (stato vuoto con CTA) |
-| C36 | Error dialog generazione | `app_builder_ui.py:1077`, `1312`, `1324` | Riportare l'errore | ricostruisci | N12 (riga rossa nel log + banner) |
+| C36 | Error dialog di coda ("Queue Error") | `app_builder_ui.py:1077` | Riportare l'errore | ricostruisci | N12 (riga rossa nel log + banner) |
+| C41 | Dialogo "Interrupted" (batch interrotto) | `app_builder_ui.py:1312` | Confermare che la coda è stata azzerata | ricostruisci | N12 (stato scritto sopra la coda, nessun modal) |
+| C42 | Dialogo "Batch Completed" (esito con conteggi) | `app_builder_ui.py:1324` | Sapere com'è andata la generazione | ricostruisci | N12 (riepilogo in fondo al log + conteggi nella barra) |
 | C37 | Stato "Generating…" / "Stopping…" sui bottoni | `app_builder_ui.py:1157-1161`, `838-845` | Sapere cosa sta succedendo | tieni | N12 |
 | C38 | Anteprima di ciò che verrà iniettato | — (non esiste) | Vedere prima di esportare | nuovo | N12 (pannello "Anteprima iniezione") |
 | C39 | Indicatore passo corrente | — (non esiste) | Sapere quanto manca | nuovo | N9–N12 (rail dei passi numerati) |
@@ -241,16 +246,16 @@ Collocazioni:
 
 ## Conteggi
 
-Conteggio automatico eseguito sul file con `re.match(r"\| ([WC]\d{2,3}) \|", riga)`:
-**159 elementi** (119 web + 40 compilatore), ognuno con una sola collocazione.
+Conteggio ricalcolato dal test, non a mano:
+**164 elementi** (122 web + 42 compilatore), ognuno con una sola collocazione.
 
 | Collocazione | Elementi |
 |---|---|
 | N0 Chrome condiviso | 12 |
 | N1 Primo avvio | 7 |
-| N2 Assistente | 17 |
+| N2 Assistente | 18 |
 | N3 Roster | 13 |
-| N4 Scheda atleta | 27 |
+| N4 Scheda atleta | 30 |
 | N5 Panoramica | 11 |
 | N6 Impostazioni · Motore AI | 9 |
 | N7 Impostazioni · Account | 12 |
@@ -258,9 +263,11 @@ Conteggio automatico eseguito sul file con `re.match(r"\| ([WC]\d{2,3}) \|", rig
 | N9 Compilatore · Passo 1 | 11 |
 | N10 Compilatore · Passo 2 | 5 |
 | N11 Compilatore · Passo 3 | 5 |
-| N12 Compilatore · Passo 4 | 19 |
+| N12 Compilatore · Passo 4 | 21 |
 
-Totale collocati: 159. Orfani: 0. Duplicati: 0 (verificato per ID, vedi `verifica/contatori.txt`).
+Totale collocati: 164. Orfani: 0, duplicati: 0. Tabella, intestazione e righe sono confrontate da
+`tests/ui_contract/test_inventory_coverage.py` (`test_counts_table_matches_rows`), che controlla
+anche che ogni `file:riga` citato esista.
 
 Ogni ID compare una volta sola; le collocazioni usate sono N0–N12. La verifica di unicità è
 descritta in `06-piano-implementazione.md` §Verifica.

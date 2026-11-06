@@ -128,7 +128,7 @@ screenshot.
 
 | # | Criterio | Come si verifica |
 |---|---|---|
-| A1 | 159 elementi dell'inventario collocati, 0 orfani, 0 duplicati | script di conteggio (§5.1) |
+| A1 | 164 elementi dell'inventario collocati, 0 orfani, 0 duplicati | `pytest tests/ui_contract -q` (§5.1) |
 | A2 | Ogni schermata ha i quattro stati dichiarati | matrice §5.2 compilata con screenshot |
 | A3 | Ogni coppia testo/sfondo dei due temi ≥ 4.5:1 (grafica ≥ 3:1) | script di contrasto (§5.3) |
 | A4 | Nome-link = nome-pagina per 4 destinazioni | tabella `03 §2`, ispezione `<h1>` e `<title>` |
@@ -141,13 +141,19 @@ screenshot.
 
 ## 5. Verifica
 
-### 5.1 Conteggio inventario
+### 5.1 Conteggio inventario e copertura
 
 ```powershell
-python -c "import re,collections; L=open('docs/ui-redesign/00-inventario-elementi.md',encoding='utf-8').read().splitlines(); ids=[m.group(1) for l in L if (m:=re.match(r'\| ([WC]\d{2,3}) \|',l))]; print(len(ids), len(set(ids)), collections.Counter(i[0] for i in ids))"
+python -m pytest tests/ui_contract -q
 ```
 
-Atteso: `159 159 Counter({'W': 119, 'C': 40})`.
+Il test non conta solo gli ID: estrae i controlli dal codice (`button`, `input`, `select`,
+`textarea`, `canvas`, `h*.section-title`, `span#metric-*`, `ul#insights-*`, i widget CTk e i
+`messagebox.show*` del compilatore, più i controlli del modal iniettato da `auth.js`) e pretende che
+ognuno cada dentro una citazione `file:riga` dell'inventario. Verifica inoltre che la tabella dei
+conteggi sommi quanto le righe e che ogni file citato esista.
+
+Atteso: `3 passed`.
 
 ### 5.2 Matrice degli stati
 

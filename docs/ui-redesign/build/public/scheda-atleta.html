@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheda atleta · [APP_NAME]</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="chart.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="js/rail.js" defer></script>
+  <script src="js/clients.js" defer></script>
+  <script src="js/athlete-adapter.js" defer></script>
+</head>
+<body class="tabellone" data-page="roster.html">
+  <aside class="rail" aria-label="Navigazione principale">
+    <a class="rail-brand" href="panoramica.html"><span class="brand-word">[APP_NAME]</span><small>Console del coach</small></a>
+    <nav class="rail-nav">
+      <a class="rail-link" data-page="roster.html" href="roster.html">Roster</a>
+      <a class="rail-link" data-page="panoramica.html" href="panoramica.html">Panoramica</a>
+      <a class="rail-link" data-page="assistente.html" href="assistente.html">Assistente</a>
+      <a class="rail-link" data-page="impostazioni.html" href="impostazioni.html">Impostazioni</a>
+    </nav>
+    <hr class="rail-separator">
+    <div class="rail-roster">
+      <label class="micro" for="rail-search">Roster</label>
+      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta…" autocomplete="off"></div>
+      <ul class="rail-athletes" id="rail-athletes"></ul>
+    </div>
+    <div class="rail-footer">
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+    </div>
+  </aside>
+
+  <main class="sheet auth-gated">
+    <header class="page-header">
+      <div class="breadcrumb"><a href="roster.html">Roster</a><span>/</span><span id="breadcrumb-name">Scheda</span></div>
+      <div class="page-title-row">
+        <div>
+          <h1 id="athlete-title">Scheda atleta</h1>
+          <p class="page-meta" id="athlete-meta">Seleziona un atleta dal roster</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-quiet" id="assistant-link" href="assistente.html">Scrivi all'assistente</a>
+          <button class="btn btn-primary" type="submit" form="client-form">Salva</button>
+        </div>
+      </div>
+    </header>
+
+    <form id="client-form" class="details">
+      <div class="form-header">
+        <h2 id="form-title" class="visually-hidden">Profilo atleta</h2>
+        <input type="hidden" id="client-id-hidden">
+        <div class="field-row">
+          <div class="field">
+            <label for="client-name">Nome completo</label>
+            <input type="text" id="client-name" required>
+          </div>
+          <div class="field">
+            <label for="client-emoji">Emoji</label>
+            <input type="text" id="client-emoji" maxlength="2" placeholder="👤" title="Emoji dell'atleta">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-scroll-container" id="profile-fields-container">
+        <div id="client-analytics-section">
+          <section class="section">
+            <div class="section-head"><h2 class="section-title">Andamento</h2><span class="micro">ultimo check-in</span></div>
+            <div class="metrics metrics-6">
+              <div class="metric"><div class="label">Peso</div><div class="value" id="metric-weight-loss">--</div><div class="delta">kg</div></div>
+              <div class="metric"><div class="label">Grasso</div><div class="value" id="metric-bodyfat-loss">--</div><div class="delta">%</div></div>
+              <div class="metric"><div class="label">Aderenza</div><div class="value" id="metric-adherence">--</div><div class="delta">%</div></div>
+              <div class="metric"><div class="label">Sonno</div><div class="value" id="metric-sleep">--</div><div class="delta">h</div></div>
+              <div class="metric"><div class="label">Stress</div><div class="value" id="metric-stress">--</div><div class="delta">/10</div></div>
+              <div class="metric"><div class="label">Obiettivo %</div><div class="value" id="metric-goal-progress">--</div><div class="delta">avanzamento</div></div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><h2 class="section-title">Grafici</h2><span class="micro">la tabella è la versione accessibile</span></div>
+            <div class="chart-grid">
+              <div class="chart-container chart-frame"><h3>Analisi multi-parametrica</h3><canvas id="clientCompositeChart"></canvas></div>
+              <div class="chart-container chart-frame"><h3>Profilo attuale (radar)</h3><canvas id="clientRadarChart"></canvas></div>
+              <div class="chart-container chart-frame"><h3>Correlazioni comportamentali</h3><canvas id="clientBehavioralChart"></canvas></div>
+              <div class="chart-container chart-frame"><h3>Composizione corporea</h3><canvas id="clientBodyCompositionChart"></canvas></div>
+            </div>
+            <table class="table" id="chart-table">
+              <caption class="visually-hidden">Dati dei grafici</caption>
+              <thead><tr><th>Settimana</th><th>Peso</th><th>Grasso</th><th>Aderenza</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </section>
+
+          <section class="section">
+            <div class="section-head"><h2 class="section-title">Insight</h2><span class="micro">tre letture, non tre card</span></div>
+            <div class="client-insights-grid">
+              <div class="insight-card success"><h4>Punti di forza</h4><ul id="insights-strengths"></ul></div>
+              <div class="insight-card warning"><h4>Da tenere d'occhio</h4><ul id="insights-warnings"></ul></div>
+              <div class="insight-card info"><h4>Prossimo passo</h4><ul id="insights-next-steps"></ul></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="section" id="progress-section">
+          <div class="section-head"><h2 class="section-title">Aggiorna i dati</h2><span class="micro">check-in settimanale</span></div>
+          <div class="progress-inputs field-row">
+            <div class="field"><label for="current-weight">Peso attuale (kg)</label><input type="number" id="current-weight" step="0.1" placeholder="Es. 75,5"></div>
+            <div class="field"><label for="body-fat">Grasso corporeo (%)</label><input type="number" id="body-fat" step="0.1" placeholder="Es. 18,2"></div>
+            <div class="field"><label for="stress-level">Stress (1-10)</label><input type="number" id="stress-level" min="1" max="10" placeholder="1 = minimo"></div>
+            <div class="field"><label for="sleep-hours">Sonno medio (ore)</label><input type="number" id="sleep-hours" step="0.5" placeholder="Es. 7,5"></div>
+            <div class="field"><label for="workouts-completed">Allenamenti completati</label><input type="number" id="workouts-completed" min="0" max="7" placeholder="Es. 3"></div>
+            <div class="field"><label for="workouts-planned">Allenamenti pianificati</label><input type="number" id="workouts-planned" min="0" max="7" value="4"></div>
+            <div class="field"><label for="rpe-level">RPE medio (1-10)</label><input type="number" id="rpe-level" min="1" max="10" placeholder="Sforzo percepito"></div>
+          </div>
+          <button type="button" id="update-progress-btn" class="btn btn-primary">Salva check-in</button>
+          <div id="progress-feedback" class="feedback"></div>
+        </section>
+
+        <div class="danger-zone">
+          <button type="button" id="delete-btn" class="btn btn-danger">Elimina atleta</button>
+          <p class="meta">L'azione è irreversibile e richiede conferma.</p>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button type="submit" class="btn btn-primary">Salva profilo</button>
+        <div id="profile-feedback" class="feedback"></div>
+      </div>
+    </form>
+
+    <div class="client-list-container hidden" aria-hidden="true" style="display:none">
+      <button id="btn-view-grid" class="view-filter-btn" type="button">Griglia</button>
+      <button id="btn-view-names" class="view-filter-btn" type="button">Lista</button>
+      <button id="btn-view-recent" class="view-filter-btn" type="button">Recenti</button>
+      <button id="sidebar-toggle" type="button">≡</button>
+      <input id="client-search" type="search">
+      <select id="client-sort"><option value="alpha-asc">A-Z</option></select>
+      <ul id="client-list"></ul>
+      <button id="add-new-client-btn" type="button">Nuovo</button>
+    </div>
+  </main>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+</body>
+</html>

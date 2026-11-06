@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Primo avvio · [APP_NAME]</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/onboarding.js" defer></script>
+</head>
+<body class="tabellone" data-page="onboarding.html">
+  <aside class="rail" aria-label="Navigazione principale">
+    <a class="rail-brand" href="onboarding.html"><span class="brand-word">[APP_NAME]</span><small>Console del coach</small></a>
+    <nav class="rail-nav">
+      <a class="rail-link" data-page="roster.html" href="roster.html">Roster</a>
+      <a class="rail-link" data-page="panoramica.html" href="panoramica.html">Panoramica</a>
+      <a class="rail-link" data-page="assistente.html" href="assistente.html">Assistente</a>
+      <a class="rail-link" data-page="impostazioni.html" href="impostazioni.html">Impostazioni</a>
+    </nav>
+    <hr class="rail-separator">
+    <div class="rail-footer">
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+    </div>
+  </aside>
+
+  <main class="sheet">
+    <header class="page-header">
+      <div class="eyebrow micro">Primo avvio</div>
+      <div class="page-title-row">
+        <div>
+          <h1>Configura il motore AI</h1>
+          <p class="page-meta">Due passaggi. Puoi cambiarli quando vuoi da Impostazioni.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs" aria-label="Passaggi">
+      <span class="tab" aria-selected="true" id="step-engine-label">1 · Motore AI</span>
+      <span class="tab" aria-selected="false" id="step-account-label">2 · Account</span>
+    </div>
+
+    <section class="section" id="step-engine">
+      <div id="api-key-modal">
+      <div id="first-run-form">
+        <form id="modal-api-form">
+          <div class="field">
+            <label for="modal-ai-provider">Provider AI</label>
+            <select id="modal-ai-provider">
+              <option value="lmstudio">LM Studio (locale, consigliato)</option>
+              <option value="google">Google Gemini</option>
+              <option value="openai">OpenAI (ChatGPT)</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="qwen">Qwen (Alibaba)</option>
+              <option value="ollama">Ollama (locale)</option>
+              <option value="custom">Custom (compatibile OpenAI)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="modal-api-key">Chiave API</label>
+            <input id="modal-api-key" type="password" placeholder="Chiave API…">
+            <span class="help" id="key-help">Per LM Studio lascia vuoto se non hai impostato una chiave.</span>
+          </div>
+          <div class="field" id="modal-url-group">
+            <label for="modal-ai-url">URL base</label>
+            <input id="modal-ai-url" type="text" value="http://localhost:1234/v1">
+          </div>
+          <div class="field" id="modal-model-group">
+            <label for="modal-ai-model">Modello</label>
+            <input id="modal-ai-model" type="text" value="qwen3.5-2b">
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Salva e continua</button>
+            <a class="btn btn-quiet" href="assistente.html">Salta per ora</a>
+          </div>
+          <div id="modal-feedback" class="feedback"></div>
+        </form>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="step-account" hidden>
+      <div class="section-head"><h2 class="section-title">Account del coach</h2><span class="micro">locale</span></div>
+      <p>Questo accesso protegge i dati degli atleti su questo computer.</p>
+      <form id="register-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="register-username">Nome utente</label>
+            <input id="register-username" type="text" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="register-password">Password</label>
+            <input id="register-password" type="password" autocomplete="new-password" required minlength="4">
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="auth-remember" checked>
+          <label for="auth-remember">Ricordami</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Crea account e inizia</button>
+        <div id="register-feedback" class="feedback" role="status"></div>
+      </form>
+    </section>
+  </main>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+</body>
+</html>

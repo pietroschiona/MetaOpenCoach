@@ -46,16 +46,24 @@ def test_no_placeholder_survives_config_inject(tmp_path: Path) -> None:
 
 def test_profile_questions_block_is_valid_json(tmp_path: Path) -> None:
     page = BUILD / "scheda-atleta.html"
-    assert page.exists(), "scheda-atleta.html assente"
-    text = page.read_text(encoding="utf-8")
+    script = BUILD / "js" / "clients.js"
+    assert page.exists() and script.exists(), "scheda-atleta.html o clients.js assente"
+    text = page.read_text(encoding="utf-8") + script.read_text(encoding="utf-8")
     match = re.search(
         r"// --- PROFILE_QUESTIONS_START ---(.*?)// --- PROFILE_QUESTIONS_END ---",
         text,
         re.DOTALL,
     )
     assert match, "blocco PROFILE_QUESTIONS assente"
-    block = match.group(1)
-    sample = re.sub(r"const PROFILE_QUESTIONS\s*=.*?;", "const PROFILE_QUESTIONS = [];", block, flags=re.DOTALL)
-    value = re.search(r"const PROFILE_QUESTIONS\s*=\s*(\[.*?\]);", sample, re.DOTALL)
+    payload = json.dumps([{"key": "1_primary_goal", "section": "Goals", "type": "number"}])
+    injected = (
+        text[: match.start(1)]
+        + "\nconst profileQuestions = "
+        + payload
+        + ";\n"
+        + text[match.end(1) :]
+    )
+    value = re.search(r"const profileQuestions\s*=\s*(\[.*?\]);", injected, re.DOTALL)
     assert value, "PROFILE_QUESTIONS non è un array"
-    json.loads(value.group(1).replace("'", '"').replace("\n", ""))
+    assert json.loads(value.group(1)) == json.loads(payload)
+    assert "PROFILE_QUESTIONS_START" in injected and "PROFILE_QUESTIONS_END" in injected

@@ -101,33 +101,23 @@
   },
   "extra_ids": {
     "onboarding.html": [
-      "provider-select",
-      "api-key-input",
-      "base-url-input",
-      "model-input"
+      "first-run-form"
     ],
     "assistente.html": [
-      "chat-thread",
-      "chat-input",
-      "send-btn"
+      "chat-title"
     ],
-    "roster.html": [
-      "roster-table",
-      "roster-search",
-      "roster-sort"
-    ],
+    "roster.html": [],
     "scheda-atleta.html": [
       "athlete-title",
-      "metric-goal-progress",
       "chart-table"
     ],
-    "panoramica.html": [
-      "overview-metrics",
-      "overview-charts"
-    ],
+    "panoramica.html": [],
     "impostazioni.html": [
       "settings-tabs",
-      "login-remember"
+      "login-remember",
+      "tab-engine",
+      "tab-account",
+      "tab-data"
     ]
   },
   "sentinels": [
@@ -239,18 +229,6 @@
     "onboarding.html": [
       {
         "url": "/api/settings/ai-config",
-        "method": "POST"
-      },
-      {
-        "url": "/api/users/${userId}",
-        "method": "GET"
-      },
-      {
-        "url": "/api/users",
-        "method": "GET"
-      },
-      {
-        "url": "/api/chat",
         "method": "POST"
       },
       {

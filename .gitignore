@@ -2,3 +2,5 @@ __pycache__/
 .pytest_cache/
 docs/ui-redesign/build/tmp/
 node_modules/
+template_core/metaopencoach_base/test-results/
+template_core/metaopencoach_base/playwright-report/

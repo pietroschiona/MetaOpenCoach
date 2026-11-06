@@ -777,6 +777,38 @@ textarea.control {
   display: flex;
 }
 
+/* ---------- auth modal ---------- */
+.auth-modal {
+  font-family: var(--font-ui);
+}
+
+.auth-modal .modal-content {
+  background: var(--raised);
+  border: var(--border) solid var(--line-strong);
+}
+
+.auth-modal .auth-title {
+  margin-top: 0;
+  text-align: center;
+  color: var(--signal-ink);
+  font-size: var(--text-h2);
+}
+
+.auth-modal .auth-remember {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.auth-modal .auth-submit {
+  width: 100%;
+  margin-top: var(--s-4);
+}
+
+.auth-modal .auth-feedback {
+  text-align: center;
+}
+
 /* ---------- chat ---------- */
 .chat-layout {
   display: grid;

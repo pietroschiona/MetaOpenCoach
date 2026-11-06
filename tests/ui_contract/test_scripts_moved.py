@@ -59,7 +59,7 @@ def test_scripts_moved_verbatim_except_colors() -> None:
 
 
 def test_static_assets_are_unchanged() -> None:
-    for name in ("auth.js", "chart.min.js", "marked.min.js"):
+    for name in ("chart.min.js", "marked.min.js"):
         source = PUBLIC / name
         built = BUILD / name
         assert built.exists(), f"{name} assente dal build"

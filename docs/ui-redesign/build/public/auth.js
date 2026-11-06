@@ -42,7 +42,6 @@
         const authTitle = document.getElementById('auth-title');
         const authSubmitBtn = document.getElementById('auth-submit-btn');
         
-        authModal.style.display = 'flex';
         authModal.classList.add('visible');
         
         if (mode === 'register' || isFirstRunLocal) {
@@ -57,24 +56,24 @@
     function ensureModalInjected() {
         if (!document.getElementById('auth-modal')) {
             const modalHtml = `
-            <div id="auth-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 2000; font-family: sans-serif;">
-                <div class="modal-content" style="max-width: 400px; width: 100%; padding: 30px; background: #2C2C32; border: 1px solid #9F7AEA; border-radius: 8px; color: white;">
-                    <h2 id="auth-title" style="margin-top: 0; text-align: center; color: #9F7AEA;">Login</h2>
+            <div id="auth-modal" class="modal auth-modal">
+                <div class="modal-content">
+                    <h2 id="auth-title" class="auth-title">Login</h2>
                     <form id="auth-form">
-                        <div class="form-group" style="margin-bottom: 15px;">
-                            <label style="display: block; margin-bottom: 5px;">Username</label>
-                            <input type="text" id="auth-username" class="form-control" style="width: 100%; padding: 10px; background: #1A1A1E; color: white; border: 1px solid #444; border-radius: 4px;" required>
+                        <div class="form-group">
+                            <label for="auth-username">Username</label>
+                            <input type="text" id="auth-username" class="form-control" required>
                         </div>
-                        <div class="form-group" style="margin-bottom: 15px;">
-                            <label style="display: block; margin-bottom: 5px;">Password</label>
-                            <input type="password" id="auth-password" class="form-control" style="width: 100%; padding: 10px; background: #1A1A1E; color: white; border: 1px solid #444; border-radius: 4px;" required>
+                        <div class="form-group">
+                            <label for="auth-password">Password</label>
+                            <input type="password" id="auth-password" class="form-control" required>
                         </div>
-                        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <div class="form-group auth-remember">
                             <input type="checkbox" id="auth-remember" ${localStorage.getItem('rememberUser') === 'true' ? 'checked' : ''}>
-                            <label for="auth-remember" style="margin: 0; cursor: pointer;">Remember me</label>
+                            <label for="auth-remember">Remember me</label>
                         </div>
-                        <button type="submit" class="btn" style="width: 100%; margin-top: 15px; background: #9F7AEA; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold;" id="auth-submit-btn">Login</button>
-                        <div id="auth-feedback" class="feedback" style="margin-top: 15px; text-align: center; display: none; font-size: 0.9em;"></div>
+                        <button type="submit" class="btn btn-primary auth-submit" id="auth-submit-btn">Login</button>
+                        <div id="auth-feedback" class="feedback auth-feedback"></div>
                     </form>
                 </div>
             </div>
@@ -91,8 +90,8 @@
                 const isRegister = document.getElementById('auth-title').textContent.includes('Register');
                 const mode = isRegister ? 'register' : 'login';
 
-                feedback.style.display = 'block';
-                feedback.style.color = 'white';
+                feedback.classList.remove('error');
+                feedback.classList.add('visible');
                 feedback.textContent = 'Please wait...';
 
                 try {
@@ -113,10 +112,10 @@
                         localStorage.removeItem('rememberUser');
                     }
 
-                    document.getElementById('auth-modal').style.display = 'none';
+                    document.getElementById('auth-modal').classList.remove('visible');
                     location.reload(); 
                 } catch (e) {
-                    feedback.style.color = '#ff6b6b';
+                    feedback.classList.add('error');
                     feedback.textContent = e.message;
                 }
             });

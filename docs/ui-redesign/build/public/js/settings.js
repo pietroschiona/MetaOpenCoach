@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(printFrame);
                 const frameDoc = printFrame.contentWindow.document;
                 frameDoc.open();
-                frameDoc.write(`<!DOCTYPE html><html lang="it"><title>Print Database</title><link rel="stylesheet" href="style.css"></head><body><h1>Client Database View</h1>${contentToPrint}</body></html>`);
+                frameDoc.write(`<!DOCTYPE html><html lang="it"><title>Print Database</title><link rel="stylesheet" href="css/app.css"></head><body><h1>Client Database View</h1>${contentToPrint}</body></html>`);
                 frameDoc.close();
                 setTimeout(() => {
                     printFrame.contentWindow.focus();

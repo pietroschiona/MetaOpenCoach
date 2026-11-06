@@ -1,7 +1,8 @@
 """Fase 4: il JS delle pagine è stato spostato senza perdere logica.
 
-Il confronto normalizza spazi e commenti. Le uniche differenze ammesse sono i colori:
-il codice legacy usava esadecimali, il build usa token CSS tramite `T('--token', …)`.
+Il confronto normalizza spazi e commenti. Le uniche differenze ammesse sono l'aspetto:
+i colori (il legacy usava esadecimali, il build usa token tramite `T('--token', …)`)
+e i percorsi dei fogli di stile.
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ def normalise(source: str) -> str:
     source = re.sub(r"/\*.*?\*/", "", source, flags=re.DOTALL)
     source = re.sub(r"#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b", "", source)
     source = re.sub(r"\bT\([^)]*\)", "''", source)
+    source = re.sub(r'href="[^"]*"', "", source)
     source = re.sub(r"\s+", "", source)
     return source
 

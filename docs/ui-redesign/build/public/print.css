@@ -1,5 +1,4 @@
 /* print.css - Unified and Optimized Version for Paper Saving */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
 
 /* Global settings for all printed pages */
 @page {
@@ -7,7 +6,7 @@
 }
 
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: "Atkinson Hyperlegible", sans-serif;
     line-height: 1.3;
     color: #000 !important; /* Enforced black text as requested */
     background-color: #fff !important;

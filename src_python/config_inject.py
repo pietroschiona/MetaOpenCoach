@@ -609,9 +609,12 @@ def process_files(config):
 
     # --- Definizione dei percorsi dei file da modificare ---
     output_path_server_js = os.path.join(output_dir, "server.js")
-    output_path_clients_html = os.path.join(
-        output_dir, "public", "clients.html")
-    output_path_index_html = os.path.join(output_dir, "public", "index.html")
+    output_path_assistant_js = os.path.join(
+        output_dir, "public", "js", "assistant.js")
+    output_path_clients_js = os.path.join(
+        output_dir, "public", "js", "clients.js")
+    output_path_scheda_html = os.path.join(
+        output_dir, "public", "scheda-atleta.html")
 
     # --- 3. Processa server.js ---
     print(
@@ -652,28 +655,15 @@ def process_files(config):
         traceback.print_exc()
         sys.exit(1)
 
-    # --- 4. Processa index.html ---
+    # --- 4. Processa assistant.js ---
     print(
-        f"\n[4/5] Processando e sostituendo '{os.path.basename(output_path_index_html)}'..."
+        f"\n[4/5] Processando e sostituendo '{os.path.basename(output_path_assistant_js)}'..."
     )
     try:
-        with open(output_path_index_html, "r", encoding="utf-8") as f:
+        with open(output_path_assistant_js, "r", encoding="utf-8") as f:
             content = f.read()
 
-        count_before = content.count(old_app_name)
-        content = content.replace(old_app_name, FINAL_APP_NAME)
-        print(
-            f"  -> Nome app '{old_app_name}' sostituito con '{FINAL_APP_NAME}' ({count_before} occorrenze)."
-        )
-
-        # Replace environment placeholders in HTML
-        sport_name = getattr(config, "SPORT_NAME", APP_NAME)
-        content = content.replace("[NOME_DELLO_SPORT]", sport_name)
-        content = content.replace("[SPORT_NAME]", sport_name)
-        content = content.replace("[APP_NAME]", FINAL_APP_NAME)
-        # Surgical fix: avoid global [PRIMARY_GOAL_KEY] replacement here
-
-        # Converte le chiamate promptBtnXXX nell'accesso DOM corretto per index.html
+        # Converte le chiamate promptBtnXXX nell'accesso DOM corretto per assistant.js
         logic_str = str(PROMPT_BUTTONS_LOGIC)
         logic_str = re.sub(
             r"promptBtn([a-zA-Z]+)\.onclick",
@@ -686,24 +676,29 @@ def process_files(config):
 
         # Iniezione dei bottoni tramite marcatori ROBBUSTI (Sostituisce il vecchio metodo Regex fragile)
         content = replace_between_markers(content, "QUICK_COMMANDS", logic_str)
+        # I marcatori non servono nell'app generata.
+        content = content.replace("// --- QUICK_COMMANDS_START ---", "")
+        content = content.replace("// --- QUICK_COMMANDS_END ---", "")
 
-        with open(output_path_index_html, "w", encoding="utf-8") as f:
+        with open(output_path_assistant_js, "w", encoding="utf-8") as f:
             f.write(content)
         print(
-            f" -> File '{os.path.basename(output_path_index_html)}' sovrascritto con successo."
+            f" -> File '{os.path.basename(output_path_assistant_js)}' sovrascritto con successo."
         )
 
     except FileNotFoundError:
-        print(f" -> ERROR: File not found at path '{output_path_index_html}'.")
+        print(f" -> ERROR: File not found at path '{output_path_assistant_js}'.")
+        sys.exit(1)
     except Exception as e:
-        print(f" -> Unexpected error processing index.html: {e}")
+        print(f" -> Unexpected error processing assistant.js: {e}")
+        sys.exit(1)
 
-    # --- 5. Process clients.html ---
+    # --- 5. Process clients.js (e scheda-atleta.html in PROGRESS_MODE=manual) ---
     print(
-        f"\n[5/5] Processando e sostituendo '{os.path.basename(output_path_clients_html)}'..."
+        f"\n[5/5] Processando e sostituendo '{os.path.basename(output_path_clients_js)}'..."
     )
     try:
-        with open(output_path_clients_html, "r", encoding="utf-8") as f:
+        with open(output_path_clients_js, "r", encoding="utf-8") as f:
             content = f.read()
 
         # Usa PROF_QUESTIONS_LIST normalizzate (già calcolate all'inizio)
@@ -747,13 +742,17 @@ def process_files(config):
                 "  -> PROGRESS_MODE=manual: Iniezione HTML dinamico e sostituzione del motore Chart.js in corso..."
             )
 
-            # 1. Sostituzione HTML progress-inputs
-            content = re.sub(
-                r'<div class="progress-inputs">.*?</div>(?=\s*<button type="button" id="update-progress-btn")',
+            # 1. Sostituzione HTML progress-inputs (in scheda-atleta.html)
+            with open(output_path_scheda_html, "r", encoding="utf-8") as f:
+                scheda_content = f.read()
+            scheda_content = re.sub(
+                r'<div class="progress-inputs[^"]*">.*?</div>(?=\s*<button type="button" id="update-progress-btn")',
                 f'<div class="progress-inputs">\n{custom_html}\n</div>\n',
-                content,
+                scheda_content,
                 flags=re.DOTALL,
             )
+            with open(output_path_scheda_html, "w", encoding="utf-8") as f:
+                f.write(scheda_content)
 
             # 2. Sostituzione JS updateProgressBtn
             dynamic_btn_js = """updateProgressBtn.addEventListener('click', async () => {
@@ -780,7 +779,7 @@ def process_files(config):
             } catch(error) { showFeedback(error.message, 'error', progressFeedbackEl); }
         });"""
             content = re.sub(
-                r"updateProgressBtn\.addEventListener\('click', async \(\) => \{.+?(?=// --- BLOCCO SALVATAGGIO FORM CORRETTO)",
+                r"updateProgressBtn\.addEventListener\('click', async \(\) => \{.+?(?=// --- FORM SAVE HANDLER)",
                 dynamic_btn_js + "\n\n        ",
                 content,
                 flags=re.DOTALL,
@@ -875,17 +874,45 @@ def process_files(config):
                 "  -> Logica JavaScript dinamica assemblata ed iniettata con successo."
             )
 
-        with open(output_path_clients_html, "w", encoding="utf-8") as f:
+        with open(output_path_clients_js, "w", encoding="utf-8") as f:
             f.write(content)
         print(
-            f" -> File '{os.path.basename(output_path_clients_html)}' sovrascritto con successo."
+            f" -> File '{os.path.basename(output_path_clients_js)}' sovrascritto con successo."
         )
 
     except FileNotFoundError:
         print(
-            f" -> ERROR: File not found at path '{output_path_clients_html}'.")
+            f" -> ERROR: File not found at path '{output_path_clients_js}'.")
+        sys.exit(1)
     except Exception as e:
-        print(f" -> Unexpected error processing clients.html: {e}")
+        print(f" -> Unexpected error processing clients.js: {e}")
+        sys.exit(1)
+
+    # --- 6. Sostituzione finale dei segnaposto in tutta public/ ---
+    print("\n[6/6] Sostituzione segnaposto in tutte le pagine...")
+    final_replacements = {
+        "[NOME_DELLO_SPORT]": SPORT_NAME,
+        "[SPORT_NAME]": SPORT_NAME,
+        "[APP_NAME]": FINAL_APP_NAME,
+        "CaliCoach1.0_LANG": os.environ.get("APP_LANGUAGE", "it"),
+        old_app_name: FINAL_APP_NAME,
+    }
+    public_dir = os.path.join(output_dir, "public")
+    for root, _dirs, files in os.walk(public_dir):
+        for name in files:
+            if not name.endswith((".html", ".js")):
+                continue
+            if name in {"chart.min.js", "marked.min.js"}:
+                continue
+            path = os.path.join(root, name)
+            with open(path, "r", encoding="utf-8") as f:
+                text = f.read()
+            updated = text
+            for token, value in final_replacements.items():
+                updated = updated.replace(token, value)
+            if updated != text:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(updated)
 
     print(f"\n--- Process for '{APP_NAME}' completed! ---")
     print(f"Files are located in folder: '{os.path.abspath(output_dir)}'")

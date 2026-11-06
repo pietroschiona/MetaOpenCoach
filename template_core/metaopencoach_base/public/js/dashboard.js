@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p>Risk: <strong>${client.riskFactors.riskLevel.toUpperCase()}</strong></p>
                     <p>Adherence: ${formatPercentage(client.riskFactors.adherenceScore)}%</p>
                     <p>Prediction: ${client.riskFactors.predictedChurnDate || 'N/A'}</p>
-                    <a href="/clients.html?clientId=${client.id}" class="btn btn-secondary btn-small">View Profile</a>
+                    <a href="scheda-atleta.html?clientId=${client.id}" class="btn btn-secondary btn-small">View Profile</a>
                 `; // Added ?clientId=${client.id} link for direct navigation
                 riskContainer.appendChild(card);
             });
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p>Status: <strong>Check-in not received</strong></p>
                     <p>Weekly data needs to be entered.</p>
                     <br>
-                    <a href="/clients.html?clientId=${client.id}" class="btn btn-secondary btn-small">Update Client</a>
+                    <a href="scheda-atleta.html?clientId=${client.id}" class="btn btn-secondary btn-small">Update Client</a>
                 `; // Added ?clientId=${client.id} link for direct navigation
                 inactiveContainer.appendChild(card);
             });

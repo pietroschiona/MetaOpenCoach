@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "ids_referenced": {
+    "assistente.html": [
+      "chat-box",
+      "chat-form",
+      "fullscreen-toggle",
+      "loading",
+      "message-input",
+      "user-search",
+      "user-select",
+      "user-sort"
+    ],
+    "roster.html": [
+      "add-new-client-btn",
+      "btn-view-grid",
+      "btn-view-names",
+      "btn-view-recent",
+      "client-list",
+      "client-search",
+      "client-sort",
+      "sidebar-toggle"
+    ],
+    "scheda-atleta.html": [
+      "client-analytics-section",
+      "client-emoji",
+      "client-form",
+      "client-id-hidden",
+      "client-name",
+      "clientBehavioralChart",
+      "clientBodyCompositionChart",
+      "clientCompositeChart",
+      "clientRadarChart",
+      "delete-btn",
+      "form-title",
+      "fullscreen-toggle",
+      "insights-next-steps",
+      "insights-strengths",
+      "insights-warnings",
+      "metric-adherence",
+      "metric-bodyfat-loss",
+      "metric-goal-progress",
+      "metric-sleep",
+      "metric-stress",
+      "metric-weight-loss",
+      "profile-feedback",
+      "profile-fields-container",
+      "progress-feedback",
+      "progress-section",
+      "toast-container",
+      "update-progress-btn"
+    ],
+    "panoramica.html": [
+      "adherenceChart",
+      "dashboard-error",
+      "fullscreen-toggle",
+      "inactive-clients-container",
+      "metric-active-clients",
+      "metric-adherence",
+      "metric-churn",
+      "metric-total-clients",
+      "risk-alerts-container",
+      "riskDistributionChart"
+    ],
+    "impostazioni.html": [
+      "add-user-btn",
+      "add-user-modal",
+      "ai-api-key",
+      "ai-base-url",
+      "ai-model",
+      "ai-provider",
+      "copy-db-btn",
+      "db-clear-filter-btn",
+      "db-client-checklist",
+      "db-client-search",
+      "db-content-wrapper",
+      "db-sort",
+      "fullscreen-toggle",
+      "logout-btn",
+      "new-password",
+      "new-user-feedback",
+      "new-username",
+      "print-db-btn",
+      "settings-ai-form",
+      "settings-feedback",
+      "submit-new-user",
+      "test-ai-btn",
+      "theme-toggle"
+    ],
+    "onboarding.html": [
+      "api-key-modal",
+      "key-help",
+      "modal-ai-model",
+      "modal-ai-provider",
+      "modal-ai-url",
+      "modal-api-form",
+      "modal-api-key",
+      "modal-feedback",
+      "modal-url-group"
+    ]
+  },
+  "extra_ids": {
+    "onboarding.html": [
+      "provider-select",
+      "api-key-input",
+      "base-url-input",
+      "model-input"
+    ],
+    "assistente.html": [
+      "chat-thread",
+      "chat-input",
+      "send-btn"
+    ],
+    "roster.html": [
+      "roster-table",
+      "roster-search",
+      "roster-sort"
+    ],
+    "scheda-atleta.html": [
+      "athlete-title",
+      "metric-goal-progress",
+      "chart-table"
+    ],
+    "panoramica.html": [
+      "overview-metrics",
+      "overview-charts"
+    ],
+    "impostazioni.html": [
+      "settings-tabs",
+      "login-remember"
+    ]
+  },
+  "sentinels": [
+    "PROFILE_QUESTIONS_START",
+    "PROFILE_QUESTIONS_END",
+    "PRIMARY_GOAL_KEY_START",
+    "PRIMARY_GOAL_KEY_END"
+  ],
+  "placeholders": {
+    "[APP_NAME]": 12,
+    "CaliCoach1.0_LANG": 1,
+    "[PRIMARY_GOAL_KEY]": 0
+  },
+  "endpoints": {
+    "assistente.html": [
+      {
+        "url": "/api/settings/ai-config",
+        "method": "POST"
+      },
+      {
+        "url": "/api/users/${userId}",
+        "method": "GET"
+      },
+      {
+        "url": "/api/users",
+        "method": "GET"
+      },
+      {
+        "url": "/api/chat",
+        "method": "POST"
+      },
+      {
+        "url": "/api/settings/ai-config",
+        "method": "GET"
+      }
+    ],
+    "roster.html": [
+      {
+        "url": "/api/users",
+        "method": "GET"
+      },
+      {
+        "url": "/api/users/${id}",
+        "method": "GET"
+      },
+      {
+        "url": "/api/users/${id}/progress",
+        "method": "POST"
+      },
+      {
+        "url": "/api/users/${id}",
+        "method": "DELETE"
+      },
+      {
+        "url": "/api/users/${userId}",
+        "method": "GET"
+      }
+    ],
+    "scheda-atleta.html": [
+      {
+        "url": "/api/users",
+        "method": "GET"
+      },
+      {
+        "url": "/api/users/${id}",
+        "method": "GET"
+      },
+      {
+        "url": "/api/users/${id}/progress",
+        "method": "POST"
+      },
+      {
+        "url": "/api/users/${id}",
+        "method": "DELETE"
+      },
+      {
+        "url": "/api/users/${userId}",
+        "method": "GET"
+      }
+    ],
+    "panoramica.html": [
+      {
+        "url": "/api/analytics/dashboard",
+        "method": "GET"
+      }
+    ],
+    "impostazioni.html": [
+      {
+        "url": "/api/database",
+        "method": "GET"
+      },
+      {
+        "url": "/api/auth/register",
+        "method": "POST"
+      },
+      {
+        "url": "/api/settings/ai-config",
+        "method": "GET"
+      },
+      {
+        "url": "/api/settings/ai-config",
+        "method": "POST"
+      },
+      {
+        "url": "/api/settings/test-ai",
+        "method": "POST"
+      }
+    ],
+    "onboarding.html": [
+      {
+        "url": "/api/settings/ai-config",
+        "method": "POST"
+      },
+      {
+        "url": "/api/users/${userId}",
+        "method": "GET"
+      },
+      {
+        "url": "/api/users",
+        "method": "GET"
+      },
+      {
+        "url": "/api/chat",
+        "method": "POST"
+      },
+      {
+        "url": "/api/settings/ai-config",
+        "method": "GET"
+      }
+    ]
+  },
+  "class_hooks": [
+    ".auth-gated",
+    ".auth-visible",
+    ".theme-toggle",
+    "#toast-container",
+    ".feedback",
+    ".prompt-btn",
+    ".view-filter-btn",
+    ".section-title"
+  ],
+  "files": [
+    "onboarding.html",
+    "assistente.html",
+    "roster.html",
+    "scheda-atleta.html",
+    "panoramica.html",
+    "impostazioni.html",
+    "css/tokens.css",
+    "css/app.css",
+    "components.html"
+  ],
+  "script_hash": {
+    "assistente.html": {
+      "script-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-3": "8251bfb4c2a35d61dd3095ba361dad3d729229a0562948d452f6c36b2a74bf7f",
+      "script-4": "64a1a4319a8732b525ca4f1b1273149bb3faf55f83102a47e2995a8408edba3f"
+    },
+    "roster.html": {
+      "script-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-3": "ebb921e382e80947c954bc990111693c3cd3b91e613d95da458771ac565cad02",
+      "script-4": "bbec6f91a207bc38248614616818e8ae267bba6abe0e610850d1114e3101bc67"
+    },
+    "scheda-atleta.html": {
+      "script-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-3": "ebb921e382e80947c954bc990111693c3cd3b91e613d95da458771ac565cad02",
+      "script-4": "bbec6f91a207bc38248614616818e8ae267bba6abe0e610850d1114e3101bc67"
+    },
+    "panoramica.html": {
+      "script-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-3": "70acdf106d1964e02f15a15614eeabd957ae71193c2f5daa23bb182a9d240611"
+    },
+    "impostazioni.html": {
+      "script-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-2": "efa887eb95fbe9221ddb7c0287f8247bf38d50a4ac3c93be28b5abbcf7ec1a77"
+    },
+    "onboarding.html": {
+      "script-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script-3": "8251bfb4c2a35d61dd3095ba361dad3d729229a0562948d452f6c36b2a74bf7f",
+      "script-4": "64a1a4319a8732b525ca4f1b1273149bb3faf55f83102a47e2995a8408edba3f"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "template_core/metaopencoach_base/public/auth.js": "3662165d95cb007d2cb3405b2b1d7e9dd994a2786e0f2713dfa0abec36c12b3f",
+  "template_core/metaopencoach_base/public/chart.min.js": "f52399835588eada7bc2a9f720298d5f12fea63c01d6a59c34beec89ccaa670f",
+  "template_core/metaopencoach_base/public/clients.html": "549e450a65cfe5d9a5b17a4c6eb5129d857b359b0aae41559d872cef0d8bb485",
+  "template_core/metaopencoach_base/public/dashboard.html": "cd5e8dbaa440aba6ca87f0482a10e5625769d5b8c4efcc1941dec686ddfbb256",
+  "template_core/metaopencoach_base/public/index.html": "cdbaab69d6426c4aa96f3c864cc067586810ab887d113b6196b9fbefec6a7a54",
+  "template_core/metaopencoach_base/public/marked.min.js": "159198f0739be1459c49830fcb6c12a70e474ab0441a0bdff34fb3bef41f3236",
+  "template_core/metaopencoach_base/public/print.css": "2d1d38a81769934483cc79ce767f65943c7b3ce7ed68a7627631f398f2045693",
+  "template_core/metaopencoach_base/public/settings.html": "e11e49d1267e3143bf369ff6d4d0d80053aefef9fb1200db8b0ea868975b9b48",
+  "template_core/metaopencoach_base/public/style.css": "5cb404e838d09e8d6325a60a1a4d8be8164605176a99be7ea123651598e69495",
+  "tests/ui_contract/contract.json": "302c2a58f29586e3a5337a2b187a1bce5691579b19fd1274fb155ae123281a5d"
+}

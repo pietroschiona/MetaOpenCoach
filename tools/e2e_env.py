@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "template_core" / "metaopencoach_base"
-BUILD = ROOT / "docs" / "ui-redesign" / "build" / "public"
+PUBLIC = APP / "public"
 FILES = ["server.js", "server-auth.js", "db-crypto.js", "analytics-engine.js", "rag_engine.js", "package.json"]
 
 
@@ -56,7 +56,7 @@ def prepare(public: Path | None = None) -> tuple[Path, int]:
         source = APP / name
         if source.exists():
             shutil.copy2(source, work / name)
-    shutil.copytree(public or BUILD, work / "public")
+    shutil.copytree(public or PUBLIC, work / "public")
     for path in work.rglob("*"):
         if path.suffix in {".html", ".js", ".css"}:
             inject(path)
@@ -119,7 +119,7 @@ def main() -> None:
     parser.add_argument("--print", action="store_true")
     args = parser.parse_args()
     if args.print:
-        print(BUILD)
+        print(PUBLIC)
         return
     process, url, work = start(port=args.port)
     print(f"URL={url} WORK={work}", flush=True)

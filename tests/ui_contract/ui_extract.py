@@ -108,8 +108,8 @@ def _auth_template(source: str) -> tuple[str, int] | None:
     return match.group(1), source[: match.start(1)].count("\n")
 
 
-def collect_nodes(root: Path) -> list[Node]:
-    public = root / "template_core" / "metaopencoach_base" / "public"
+def collect_nodes(root: Path, public: Path | None = None) -> list[Node]:
+    public = public or root / "template_core" / "metaopencoach_base" / "public"
     nodes: list[Node] = []
     for page in PAGES:
         path = public / page

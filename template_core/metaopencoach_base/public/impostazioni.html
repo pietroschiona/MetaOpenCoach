@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="CaliCoach1.0_LANG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impostazioni · [APP_NAME]</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="auth.js"></script>
+  <script src="js/rail.js" defer></script>
+  <script src="js/settings.js" defer></script>
+  <script src="js/settings-tabs.js" defer></script>
+</head>
+<body class="tabellone" data-page="impostazioni.html">
+  <aside class="rail" aria-label="Navigazione principale">
+    <a class="rail-brand" href="panoramica.html"><span class="brand-word">[APP_NAME]</span><small>Console del coach</small></a>
+    <nav class="rail-nav">
+      <a class="rail-link" data-page="roster.html" href="roster.html">Roster</a>
+      <a class="rail-link" data-page="panoramica.html" href="panoramica.html">Panoramica</a>
+      <a class="rail-link" data-page="assistente.html" href="assistente.html">Assistente</a>
+      <a class="rail-link" data-page="impostazioni.html" href="impostazioni.html">Impostazioni</a>
+    </nav>
+    <hr class="rail-separator">
+    <div class="rail-roster">
+      <label class="micro" for="rail-search">Roster</label>
+      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta…" autocomplete="off"></div>
+      <ul class="rail-athletes" id="rail-athletes"></ul>
+    </div>
+    <div class="rail-footer">
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+    </div>
+  </aside>
+
+  <main class="sheet auth-gated">
+    <header class="page-header">
+      <div class="eyebrow micro">Impostazioni</div>
+      <div class="page-title-row">
+        <div>
+          <h1>Impostazioni</h1>
+          <p class="page-meta">Tre lavori diversi, tre tab. Nessun terzo livello.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs" id="settings-tabs" role="tablist">
+      <button class="tab" id="tab-engine" role="tab" aria-selected="true" aria-controls="panel-engine" data-panel="panel-engine">Motore AI</button>
+      <button class="tab" id="tab-account" role="tab" aria-selected="false" aria-controls="panel-account" data-panel="panel-account">Account</button>
+      <button class="tab" id="tab-data" role="tab" aria-selected="false" aria-controls="panel-data" data-panel="panel-data">Dati</button>
+    </div>
+
+    <section class="tab-panel" id="panel-engine" role="tabpanel" aria-labelledby="tab-engine">
+      <div class="section">
+        <div class="section-head"><h2 class="section-title">Motore AI</h2><span class="micro">un solo posto</span></div>
+        <p>Configura il provider. I modelli locali funzionano senza rete; i cloud richiedono una chiave.</p>
+        <form id="settings-ai-form" class="settings-card">
+          <div class="field">
+            <label for="ai-provider">Provider AI</label>
+            <select id="ai-provider">
+              <option value="google">Google Gemini</option>
+              <option value="lmstudio">LM Studio (locale, consigliato)</option>
+              <option value="openai">OpenAI (ChatGPT)</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="qwen">Qwen (Alibaba)</option>
+              <option value="ollama">Ollama (locale)</option>
+              <option value="custom">Custom (compatibile OpenAI)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ai-base-url">URL base</label>
+            <input type="text" id="ai-base-url" placeholder="http://localhost:1234/v1">
+          </div>
+          <div class="field">
+            <label for="ai-model">Modello</label>
+            <input type="text" id="ai-model" placeholder="qwen3.5-2b">
+          </div>
+          <div class="field">
+            <label for="ai-api-key">Chiave API</label>
+            <input type="password" id="ai-api-key" placeholder="Inserisci la chiave…">
+            <span class="help">Lascia vuoto per i provider locali senza autenticazione.</span>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Salva configurazione</button>
+            <button type="button" id="test-ai-btn" class="btn">Prova connessione</button>
+          </div>
+        </form>
+        <div id="settings-feedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account" hidden>
+      <div class="section">
+        <div class="section-head"><h2 class="section-title">Account del coach</h2><span class="micro">locale</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="new-username">Nome utente</label>
+            <input type="text" id="new-username" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="new-password">Password</label>
+            <input type="password" id="new-password" autocomplete="new-password" required>
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="login-remember">
+          <label for="login-remember">Ricordami</label>
+        </div>
+        <p class="meta">Con Ricordami attivo la sessione resta dopo la chiusura del browser; senza, scade alla chiusura.</p>
+        <div class="row">
+          <button id="submit-new-user" class="btn">Crea account</button>
+          <button id="add-user-btn" class="btn">Registra nuovo utente (admin)</button>
+          <button id="logout-btn" class="btn btn-danger">Esci</button>
+        </div>
+        <div id="new-user-feedback" class="feedback"></div>
+        <div id="add-user-modal" style="display:none" class="panel">
+          <h3>Registra un nuovo accesso locale</h3>
+          <p>L'account creato può accedere ai dati di questo server.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+      <div class="section">
+        <div class="section-head"><h2 class="section-title">Dati</h2><span class="micro">diagnostico</span></div>
+        <p>Il database grezzo serve a verificare cosa è stato salvato. Non è una schermata di lavoro.</p>
+        <div class="banner"><span>Contiene dati personali degli atleti. Copia e stampa solo ciò che serve.</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="db-sort">Ordina per</label>
+            <select id="db-sort">
+              <option value="default">Ordine originale</option>
+              <option value="alpha-asc">Nome (A-Z)</option>
+              <option value="alpha-desc">Nome (Z-A)</option>
+              <option value="date-desc">Più recente</option>
+              <option value="date-asc">Meno recente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="db-client-search">Filtra per atleta</label>
+            <input type="search" id="db-client-search" placeholder="Cerca per nome…">
+            <button id="db-clear-filter-btn" class="btn btn-small" type="button">Deseleziona</button>
+          </div>
+        </div>
+        <div id="db-client-checklist" class="client-checklist"></div>
+        <div id="db-content-wrapper"></div>
+        <div class="row">
+          <button id="copy-db-btn" class="btn">Copia JSON</button>
+          <button id="print-db-btn" class="btn">Stampa vista</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+</body>
+</html>

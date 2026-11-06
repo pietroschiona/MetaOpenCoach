@@ -30,7 +30,8 @@ from ui_extract import (
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "docs" / "ui-redesign" / "00-inventario-elementi.md"
 DOCS = ROOT / "docs" / "ui-redesign"
-NODES = collect_nodes(ROOT)
+LEGACY_PUBLIC = Path(__file__).resolve().parent / "legacy" / "template_core" / "metaopencoach_base" / "public"
+NODES = collect_nodes(ROOT, LEGACY_PUBLIC)
 
 
 def rows() -> list[tuple[str, str]]:

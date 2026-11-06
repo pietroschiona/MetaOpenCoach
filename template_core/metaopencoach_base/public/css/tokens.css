@@ -1,0 +1,156 @@
+/* ==========================================================================
+   MetaOpenCoach · Tabellone — design tokens
+   Implementazione: sostituire i valori in template_core/.../public/style.css.
+   Nessun selettore di layout qui: solo variabili.
+   Tema scuro = default (:root). Tema chiaro = [data-theme="light"].
+   `.light-mode` resta come alias per non rompere auth/theme JS esistente.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* --- superfici --- */
+  --bg: #14181C;              /* canvas: grafite */
+  --surface: #1C2228;         /* pannello */
+  --raised: #26303A;          /* campo, riga selezionata, modal */
+  --rail: #101418;            /* rail di navigazione */
+  --overlay: rgba(10, 13, 16, 0.72);
+
+  /* --- inchiostro --- */
+  --ink: #F2F0EB;             /* testo primario: gesso */
+  --ink-2: #A8B0B8;           /* testo secondario */
+  --ink-3: #8C97A2;           /* meta, unità, note: 4.51:1 anche su raised */
+  --ink-inverse: #14181C;     /* testo su superfici chiare */
+
+  /* --- linee --- */
+  --line: #33404C;            /* separatore decorativo 1px */
+  --line-strong: #5A6874;     /* bordo di campo/chart: 3.12:1 su canvas */
+  --line-focus: #FF6A4A;      /* anello di focus: 6.30:1 su canvas */
+
+  /* --- segnale --- */
+  --signal: #EB3B1C;          /* vermiglio di marca: marchi, serie, rischio */
+  --signal-fill: #D9350F;     /* riempimento azione primaria: bianco 4.70:1 */
+  --signal-ink: #FF6A4A;      /* vermiglio come testo su scuro: 6.30:1 */
+  --signal-soft: #3A1710;     /* fondo badge di rischio */
+  --on-signal: #FFFFFF;       /* testo sul bottone pieno: 4.70:1 */
+
+  /* --- stato (solo dentro badge/feedback) --- */
+  --success: #2FBF71;
+  --success-soft: #16301F;
+  --warning: #F2B01E;
+  --warning-soft: #33270A;
+  --danger: #FF8E75;
+  --danger-soft: #3A1710;
+
+  /* --- tipografia --- */
+  --font-ui: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+
+  --text-display: 34px;   /* titolo pagina, Condensed 700 */
+  --text-h2: 22px;        /* titolo sezione, Condensed 700 */
+  --text-h3: 17px;        /* titolo blocco, Barlow 600 */
+  --text-body: 16px;      /* corpo, Barlow 400 */
+  --text-small: 15px;     /* controlli, Barlow 500 */
+  --text-meta: 13px;      /* unità, note, Barlow 400 */
+  --text-micro: 12px;     /* etichetta maiuscola, Barlow 600, tracking .08em */
+  --text-number-xl: 44px; /* numero metrico, Condensed 600 tabular */
+  --text-number-l: 28px;  /* numero in tabella, Condensed 600 tabular */
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.55;
+  --tracking-micro: 0.08em;
+
+  /* --- spazio (base 4) --- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* --- geometria --- */
+  --rail-w: 232px;
+  --sheet-max: 1120px;
+  --sheet-gutter: 44px;
+  --control-h: 40px;
+  --control-h-lg: 48px;
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --radius-pill: 999px;
+  --border: 1px;
+
+  /* --- movimento --- */
+  --dur-press: 120ms;
+  --dur-hover: 180ms;
+  --dur-panel: 240ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --focus-ring: 2px solid var(--line-focus);
+
+  /* --- elevazione (solo strati sovrapposti) --- */
+  --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 6px 18px rgba(0, 0, 0, 0.30);
+}
+
+[data-theme="light"],
+body.light-mode {
+  color-scheme: light;
+
+  --bg: #F2F0EB;              /* tabellone stampato */
+  --surface: #FFFFFF;
+  --raised: #E7E3DA;
+  --rail: #E7E3DA;
+  --overlay: rgba(20, 24, 28, 0.45);
+
+  --ink: #14181C;
+  --ink-2: #4A545C;
+  --ink-3: #55606A;           /* meta, unità, note: 5.02:1 anche su raised */
+  --ink-inverse: #F2F0EB;
+
+  --line: #C9C3B8;
+  --line-strong: #8A8478;     /* 3.26:1 su canvas */
+  --line-focus: #A8270D;      /* 6.23:1 su canvas */
+
+  --signal: #EB3B1C;
+  --signal-fill: #D9350F;
+  --signal-ink: #A8270D;      /* 6.23:1 su canvas, 7.09:1 su surface */
+  --signal-soft: #FBE3DE;
+  --on-signal: #FFFFFF;
+
+  --success: #17663F;
+  --success-soft: #DFEAE4;
+  --warning: #8A5A00;
+  --warning-soft: #EFE8DB;
+  --danger: #A8270D;
+  --danger-soft: #F3E1DD;
+
+  --shadow-modal: 0 18px 48px rgba(20, 24, 28, 0.18);
+  --shadow-pop: 0 6px 18px rgba(20, 24, 28, 0.12);
+}
+
+/* Contrasto: valori calcolati con WCAG 2.1, riportati in 02-design-system.md. */
+
+/* --- base minima che i token presuppongono --- */
+.tabellone {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 1ms;
+    --dur-hover: 1ms;
+    --dur-panel: 1ms;
+  }
+}

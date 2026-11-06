@@ -10,17 +10,15 @@ Aggiornato: 2026-11-06
 - Fase 3: sei pagine in `docs/ui-redesign/build/public` (onboarding, assistente, roster, scheda, panoramica, impostazioni) + 1440/390 screenshot.
 - Fase 4: JS legacy spostato in `js/`, colori tokenizzati; `test_scripts_moved.py` verde.
 - Fase 5: `tools/e2e_env.py`, 11 test Playwright verdi (9 flussi + invarianti + base visiva).
-- Fase 6: pronto `tools/promote_ui.py`, tag `ui-before-promotion` da creare, promozione da eseguire.
+- Fase 6: promozione eseguita, tag `ui-before-promotion`, parità build/public verde, 40 pytest verdi, 11 E2E verdi su `public`.
 
 ## Prossimo passo
 
-Eseguire la promozione, poi la parità:
+Merge del branch `ui-redesign/tabellone` su `main` dopo revisione.
 
 ```powershell
-git tag ui-before-promotion
-python tools/promote_ui.py --check
-python tools/promote_ui.py --apply
-python -m pytest tests/test_parity.py -q
+git log --oneline main..ui-redesign/tabellone
+python -m pytest tests -q
 ```
 
 ## Comandi

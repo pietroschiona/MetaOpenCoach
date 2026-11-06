@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Componenti · Tabellone</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="tabellone">
+  <main class="sheet" style="margin-left:0;max-width:1120px">
+    <header class="page-header">
+      <div class="eyebrow micro">Foglio dei componenti</div>
+      <div class="page-title-row">
+        <div>
+          <h1>Componenti</h1>
+          <p class="page-meta">Uno stato per riga. La fonte resta tokens.css.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-quiet" type="button">Azione quieta</button>
+          <button class="btn btn-primary" type="button">Azione primaria</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head"><h2>Bottoni</h2><span class="micro">default, hover, focus, disabled</span></div>
+      <div class="row">
+        <button class="btn" type="button">Quieto con bordo</button>
+        <button class="btn btn-primary" type="button">Pieno</button>
+        <button class="btn btn-quiet" type="button">Solo testo</button>
+        <button class="btn btn-danger" type="button">Distruttivo</button>
+        <button class="btn" type="button" disabled>Disabilitato</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Badge e stati</h2><span class="micro">il colore non è l'unico segnale</span></div>
+      <div class="row">
+        <span class="badge badge-high">Alto</span>
+        <span class="badge badge-medium">Medio</span>
+        <span class="badge badge-low">Basso</span>
+        <span class="badge badge-success">Salvato</span>
+        <span class="badge badge-danger">Errore</span>
+      </div>
+      <div class="banner" role="status"><span>Nessuna rete: i modelli locali funzionano, i cloud no.</span><a href="#">Riprova</a></div>
+      <div class="feedback success">Motore salvato.</div>
+      <div class="feedback error">401: chiave non valida. Rigenerala dal provider.</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Campi</h2><span class="micro">label, help, errore</span></div>
+      <div class="field-row">
+        <div class="field">
+          <label for="sample-name">Nome atleta</label>
+          <input class="control" id="sample-name" value="Marco R.">
+          <span class="help">Il nome compare nel rail.</span>
+        </div>
+        <div class="field">
+          <label for="sample-key">Chiave API</label>
+          <input class="control" id="sample-key" type="password" value="segreto" aria-invalid="true" aria-describedby="key-error">
+          <span class="error" id="key-error">401: chiave non valida.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sample-notes">Note</label>
+        <textarea class="control" id="sample-notes">Testo di prova.</textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Metriche</h2><span class="micro">numero, unità, delta</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="label">Peso</div><div class="value">78,4</div><div class="delta">kg · −1,2</div></div>
+        <div class="metric"><div class="label">Grasso</div><div class="value">16,2</div><div class="delta">% · −0,8</div></div>
+        <div class="metric"><div class="label">Aderenza</div><div class="value">62</div><div class="delta">% · −12</div></div>
+        <div class="metric"><div class="label">Sonno</div><div class="value">6,5</div><div class="delta">h · −0,5</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Tabella</h2><span class="micro">riga 56, intestazione micro</span></div>
+      <table class="table">
+        <thead><tr><th>Atleta</th><th>Stato</th><th>Aderenza</th><th>Ultimo check-in</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Atleta"><a href="#">Marco R.</a></td><td data-label="Stato"><span class="badge badge-high">Alto</span></td><td class="num" data-label="Aderenza">62%</td><td data-label="Ultimo check-in">6 giorni fa</td></tr>
+          <tr><td data-label="Atleta"><a href="#">Giulia B.</a></td><td data-label="Stato"><span class="badge badge-low">Basso</span></td><td class="num" data-label="Aderenza">91%</td><td data-label="Ultimo check-in">ieri</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Grafico e tabella dati</h2><span class="micro">la tabella è la versione accessibile</span></div>
+      <div class="chart-grid">
+        <figure class="chart-frame">
+          <h3>Aderenza (12 settimane)</h3>
+          <div class="chart-empty"><span>Nessun dato ancora.</span><span class="meta">Il primo check-in crea il grafico.</span></div>
+        </figure>
+        <div class="chart-frame">
+          <h3>Dati del grafico</h3>
+          <table class="table">
+            <thead><tr><th>Settimana</th><th>Aderenza</th></tr></thead>
+            <tbody><tr><td>W1</td><td>74%</td></tr><tr><td>W2</td><td>62%</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Vuoto, caricamento, errore</h2><span class="micro">sempre tre parti</span></div>
+      <div class="empty-state">
+        <h3>Il roster è vuoto.</h3>
+        <p>I numeri compaiono con il primo atleta.</p>
+        <a href="#">Crea il primo atleta</a>
+      </div>
+      <div class="row"><span class="meta" role="status" aria-busy="true">Caricamento…</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Tabs e segmented</h2><span class="micro">la barra vermiglia dice dove sei</span></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true">Motore AI</button>
+        <button class="tab" role="tab" aria-selected="false">Account</button>
+        <button class="tab" role="tab" aria-selected="false">Dati</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Vista">
+        <button class="segment" aria-selected="true">Griglia</button>
+        <button class="segment" aria-selected="false">Lista</button>
+        <button class="segment" aria-selected="false">Recenti</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

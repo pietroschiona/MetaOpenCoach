@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistente · [APP_NAME]</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="marked.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="js/rail.js" defer></script>
+  <script src="js/assistant.js" defer></script>
+  <script src="js/quick-panel.js" defer></script>
+</head>
+<body class="tabellone" data-page="assistente.html">
+  <aside class="rail" aria-label="Navigazione principale">
+    <a class="rail-brand" href="panoramica.html"><span class="brand-word">[APP_NAME]</span><small>Console del coach</small></a>
+    <nav class="rail-nav">
+      <a class="rail-link" data-page="roster.html" href="roster.html">Roster</a>
+      <a class="rail-link" data-page="panoramica.html" href="panoramica.html">Panoramica</a>
+      <a class="rail-link" data-page="assistente.html" href="assistente.html">Assistente</a>
+      <a class="rail-link" data-page="impostazioni.html" href="impostazioni.html">Impostazioni</a>
+    </nav>
+    <hr class="rail-separator">
+    <div class="rail-roster">
+      <label class="micro" for="rail-search">Roster</label>
+      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta…" autocomplete="off"></div>
+      <ul class="rail-athletes" id="rail-athletes"></ul>
+    </div>
+    <div class="rail-footer">
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+    </div>
+  </aside>
+
+  <main class="sheet auth-gated">
+    <header class="page-header">
+      <div class="eyebrow micro">Destinazione</div>
+      <div class="page-title-row">
+        <div>
+          <h1>Assistente</h1>
+          <p class="page-meta"><span id="chat-title">[APP_NAME] AI</span> · il thread resta leggibile e stampabile</p>
+        </div>
+        <div class="page-actions">
+          <label class="visually-hidden" for="user-select">Atleta attivo</label>
+          <select id="user-select" class="control" style="min-width:200px"></select>
+        </div>
+      </div>
+    </header>
+
+    <div class="chat-layout">
+      <section class="chat-thread" aria-label="Conversazione">
+        <div id="chat-box" class="chat-box"></div>
+        <div id="loading" class="hidden message ai-message" aria-live="polite">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <textarea id="message-input" placeholder="Chiedi a [APP_NAME] di preparare una seduta…" required></textarea>
+          <button class="btn btn-primary" type="submit" title="Invia messaggio">Invia</button>
+        </form>
+        <p class="meta">Invio invia · Shift+Invio va a capo · Ctrl+Invio invia da qualunque punto</p>
+      </section>
+
+      <aside class="quick-commands" aria-label="Comandi rapidi">
+        <div class="section-head" style="margin-bottom:0">
+          <h2 class="section-title">Comandi rapidi</h2>
+          <span class="micro">15</span>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="user-search">Cerca atleta</label>
+          <input id="user-search" type="search" placeholder="Cerca per nome…">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="user-sort">Ordina</label>
+          <select id="user-sort">
+            <option value="alpha-asc">Nome (A-Z)</option>
+            <option value="alpha-desc">Nome (Z-A)</option>
+            <option value="date-desc">Più recente</option>
+            <option value="date-asc">Meno recente</option>
+          </select>
+        </div>
+        <div class="quick-commands" id="prompt-buttons">
+          <button id="prompt-btn-full" class="prompt-btn">1. Costruttore di seduta adattivo</button>
+          <button id="prompt-btn-training" class="prompt-btn">2. Randomizzatore di intensità</button>
+          <button id="prompt-btn-nutrition" class="prompt-btn">3. Cue di sovraccarico progressivo</button>
+          <button id="prompt-btn-plan" class="prompt-btn">4. Blocco di picco breve</button>
+          <button id="prompt-btn-skill" class="prompt-btn">5. Sequenza di tentativi tecnici</button>
+          <button id="prompt-btn-weekly-analysis" class="prompt-btn">6. Prehab e mobilità</button>
+          <button id="prompt-btn-recovery" class="prompt-btn">7. Strategia di recupero</button>
+          <button id="prompt-btn-time-saver" class="prompt-btn">8. Programma breve</button>
+          <button id="prompt-btn-mind-body" class="prompt-btn">9. Integrazione mente-corpo</button>
+          <button id="prompt-btn-injury" class="prompt-btn">10. Gestione infortunio</button>
+          <button id="prompt-btn-variation" class="prompt-btn">11. Varianti e alternative</button>
+          <button id="prompt-btn-cycle" class="prompt-btn">12. Ottimizzazione del ciclo</button>
+          <button id="prompt-btn-pre-event" class="prompt-btn">13. Routine pre-evento</button>
+          <button id="prompt-btn-body-comp" class="prompt-btn">14. Strategia composizione corporea</button>
+          <button id="prompt-btn-checklist" class="prompt-btn">15. Checklist giornaliera</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="api-key-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="modal-content">
+      <h2 id="api-modal-title">Configura il motore AI</h2>
+      <p>Puoi usare Google Gemini, OpenAI o un modello locale. Cambia quando vuoi da Impostazioni.</p>
+      <form id="modal-api-form">
+        <div class="field">
+          <label for="modal-ai-provider">Provider AI</label>
+          <select id="modal-ai-provider">
+            <option value="google">Google Gemini</option>
+            <option value="lmstudio">LM Studio (locale, consigliato)</option>
+            <option value="openai">OpenAI (ChatGPT)</option>
+            <option value="ollama">Ollama (locale)</option>
+            <option value="custom">Custom (compatibile OpenAI)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modal-api-key">Chiave API</label>
+          <input id="modal-api-key" type="password" placeholder="Chiave API (opzionale per locale)…">
+          <span class="help" id="key-help">Per LM Studio lascia vuoto se non hai impostato una chiave.</span>
+        </div>
+        <div class="field" id="modal-url-group">
+          <label for="modal-ai-url">URL base</label>
+          <input id="modal-ai-url" type="text" value="http://localhost:1234/v1">
+        </div>
+        <div class="field" id="modal-model-group">
+          <label for="modal-ai-model">Modello</label>
+          <input id="modal-ai-model" type="text" value="qwen3.5-2b">
+        </div>
+        <button type="submit" class="btn btn-primary">Salva e inizia</button>
+        <div id="modal-feedback" class="feedback"></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+</body>
+</html>

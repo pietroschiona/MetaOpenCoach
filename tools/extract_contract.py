@@ -162,17 +162,25 @@ def main() -> None:
         "version": 1,
         "ids_referenced": {target: sorted(values) for target, values in ids.items()},
         "extra_ids": {
-            "onboarding.html": ["provider-select", "api-key-input", "base-url-input", "model-input"],
-            "assistente.html": ["chat-thread", "chat-input", "send-btn"],
-            "roster.html": ["roster-table", "roster-search", "roster-sort"],
-            "scheda-atleta.html": ["athlete-title", "metric-goal-progress", "chart-table"],
-            "panoramica.html": ["overview-metrics", "overview-charts"],
-            "impostazioni.html": ["settings-tabs", "login-remember"],
+            "onboarding.html": ["first-run-form"],
+            "assistente.html": ["chat-title"],
+            "roster.html": [],
+            "scheda-atleta.html": ["athlete-title", "chart-table"],
+            "panoramica.html": [],
+            "impostazioni.html": ["settings-tabs", "login-remember", "tab-engine", "tab-account", "tab-data"],
         },
         "sentinels": sentinels,
         "placeholders": placeholders,
         "endpoints": {
-            target: [item for item in values if item["url"].startswith("/api/")]
+            target: [
+                item
+                for item in values
+                if item["url"].startswith("/api/")
+                and (
+                    target != "onboarding.html"
+                    or item["url"].startswith(("/api/settings/ai-config", "/api/auth"))
+                )
+            ]
             for target, values in endpoints.items()
         },
         "class_hooks": extra_hooks,

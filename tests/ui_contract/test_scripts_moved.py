@@ -12,6 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "template_core" / "metaopencoach_base" / "public"
+LEGACY = (
+    Path(__file__).resolve().parent
+    / "legacy"
+    / "template_core"
+    / "metaopencoach_base"
+    / "public"
+)
 BUILD = ROOT / "docs" / "ui-redesign" / "build" / "public"
 TARGETS = {
     "index.html": "assistant.js",
@@ -22,7 +29,7 @@ TARGETS = {
 
 
 def biggest_script(page: str) -> str:
-    text = (PUBLIC / page).read_text(encoding="utf-8", errors="replace")
+    text = (LEGACY / page).read_text(encoding="utf-8", errors="replace")
     blocks = [
         match.group(1)
         for match in re.finditer(r"<script(?:\s[^>]*)?>(.*?)</script>", text, re.DOTALL)

@@ -746,8 +746,8 @@ def process_files(config):
             with open(output_path_scheda_html, "r", encoding="utf-8") as f:
                 scheda_content = f.read()
             scheda_content = re.sub(
-                r'<div class="progress-inputs[^"]*">.*?</div>(?=\s*<button type="button" id="update-progress-btn")',
-                f'<div class="progress-inputs">\n{custom_html}\n</div>\n',
+                r'(<div class="progress-inputs[^"]*">).*?</div>(?=\s*<button type="button" id="update-progress-btn")',
+                lambda m: f'{m.group(1)}\n{custom_html}\n</div>\n',
                 scheda_content,
                 flags=re.DOTALL,
             )

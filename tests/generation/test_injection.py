@@ -91,13 +91,14 @@ def test_ac7_manual_progress_mode(manual_generated, cfg) -> None:
     app, _ = manual_generated
     scheda = read(app / "public" / "scheda-atleta.html")
     match = re.search(
-        r'<div class="progress-inputs[^"]*">(.*?)</div>\s*(?=<button type="button" id="update-progress-btn")',
+        r'(<div class="progress-inputs[^"]*">)(.*?)</div>\s*(?=<button type="button" id="update-progress-btn")',
         scheda,
         re.DOTALL,
     )
     assert match, "blocco .progress-inputs non trovato in scheda-atleta.html"
-    assert cfg.CUSTOM_PROGRESS_HTML.split(">")[0] in match.group(1), "HTML custom non iniettato"
-    assert 'id="prova-field"' in match.group(1), "campo custom non iniettato"
+    assert "field-row" in match.group(1), "classi originali del blocco perse"
+    assert cfg.CUSTOM_PROGRESS_HTML.split(">")[0] in match.group(2), "HTML custom non iniettato"
+    assert 'id="prova-field"' in match.group(2), "campo custom non iniettato"
 
     clients = read(app / "public" / "js" / "clients.js")
     assert "if (input.id === 'current-weight' || input.id.includes('weight')) weight = val;" in clients, (

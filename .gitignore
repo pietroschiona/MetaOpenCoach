@@ -4,3 +4,9 @@ docs/ui-redesign/build/tmp/
 node_modules/
 template_core/metaopencoach_base/test-results/
 template_core/metaopencoach_base/playwright-report/
+
+# Artefatti locali di generazione e log dello scan: rigenerabili, non versionati
+data_input/
+generated_output/
+orig_analytics_engine.js
+scan1.txt

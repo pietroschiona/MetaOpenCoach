@@ -467,8 +467,19 @@ function llmPost(url, body, headers, timeoutMs) {
       let data = '';
       res.on('data', chunk => { data += chunk; });
       res.on('end', () => {
-        try { resolve({ data: JSON.parse(data), status: res.statusCode }); }
-        catch (e) { reject(new Error(`JSON parse error: ${data.slice(0, 200)}...`)); }
+        let parsed;
+        try {
+          parsed = JSON.parse(data);
+        } catch (e) {
+          return reject(new Error(`JSON parse error: ${data.slice(0, 200)}...`));
+        }
+        // A provider error is still HTTP traffic: treat any 4xx/5xx as a failure
+        // instead of reporting success just because the socket answered.
+        if (res.statusCode >= 400) {
+          const detail = (parsed && (parsed.error?.message || parsed.error || parsed.message)) || data.slice(0, 200);
+          return reject(new Error(`HTTP ${res.statusCode}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`));
+        }
+        resolve({ data: parsed, status: res.statusCode });
       });
     });
     req.on('error', reject);
@@ -559,11 +570,18 @@ app.post('/api/settings/test-ai', async (req, res) => {
   try {
     const response = await llmPost(
       `${baseUrl}/chat/completions`,
-      { model: modelName, messages: [{ role: "user", content: "Ping" }], max_tokens: 5 },
+      { model: modelName, messages: [{ role: "user", content: "Ping" }], max_tokens: 16 },
       { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       15000
     );
-    res.json({ message: "Test passed! The AI provider responds correctly." });
+    const choice = response.data && response.data.choices && response.data.choices[0];
+    const text = choice && choice.message && choice.message.content;
+    if (typeof text !== 'string' || !text.trim()) {
+      return res.status(502).json({
+        error: `Test failed: the provider answered HTTP ${response.status} without a chat completion for model '${modelName}'.`
+      });
+    }
+    res.json({ message: `Test passed! The AI provider responds correctly (model '${modelName}').` });
   } catch (error) {
     res.status(500).json({ error: `Test failed: ${error.message}` });
   }

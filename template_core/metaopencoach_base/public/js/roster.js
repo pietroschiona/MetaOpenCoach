@@ -109,5 +109,17 @@
   document.getElementById("add-new-client-btn").addEventListener("click", () => {
     window.location.href = "scheda-atleta.html?new=1";
   });
+
+  const filtersToggle = document.getElementById("sidebar-toggle");
+  const filters = document.getElementById("roster-filters");
+  if (filtersToggle && filters) {
+    filtersToggle.addEventListener("click", () => {
+      const collapsing = !filters.hidden;
+      filters.hidden = collapsing;
+      filtersToggle.setAttribute("aria-expanded", String(!collapsing));
+      filtersToggle.textContent = collapsing ? "≫" : "≡";
+      filtersToggle.title = collapsing ? "Mostra filtri" : "Nascondi filtri";
+    });
+  }
   load();
 })();

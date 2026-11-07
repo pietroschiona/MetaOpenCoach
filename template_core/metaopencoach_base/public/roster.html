@@ -53,7 +53,7 @@
         <button class="segment view-filter-btn" id="btn-view-names" type="button" aria-selected="false">Lista</button>
         <button class="segment view-filter-btn" id="btn-view-recent" type="button" aria-selected="false">Recenti</button>
       </div>
-      <div class="tools">
+      <div class="tools" id="roster-filters">
         <label class="visually-hidden" for="client-search">Cerca atleta</label>
         <input id="client-search" type="search" placeholder="Cerca atleta…" style="min-width:220px">
         <label class="visually-hidden" for="client-sort">Ordina</label>
@@ -63,8 +63,8 @@
           <option value="date-desc">Più recente</option>
           <option value="date-asc">Meno recente</option>
         </select>
-        <button class="btn btn-quiet btn-icon" id="sidebar-toggle" type="button" title="Filtri">≡</button>
       </div>
+      <button class="btn btn-quiet btn-icon" id="sidebar-toggle" type="button" title="Nascondi filtri" aria-controls="roster-filters" aria-expanded="true">≡</button>
     </div>
 
     <div id="roster-error" class="banner danger hidden" role="alert"></div>

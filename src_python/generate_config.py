@@ -436,6 +436,10 @@ def genera_contenuto_sicuro(model_google_obj, prompt_completo, max_tentativi=3):
                 raise e
 
 
+class EmptyAIResponseError(RuntimeError):
+    """The endpoint answered 200 but with no usable text in message.content."""
+
+
 def call_generative_ai(prompt, max_retries=3):
     """Invia un prompt al modello generativo e restituisce la risposta pulita."""
     ai_base_url = (
@@ -485,11 +489,30 @@ def call_generative_ai(prompt, max_retries=3):
                 )
                 with urllib.request.urlopen(req) as resp:
                     result = json.loads(resp.read().decode("utf-8"))
-                    content = result["choices"][0]["message"]["content"]
+                    choices = result.get("choices") or []
+                    message = (choices[0].get("message") or {}) if choices else {}
+                    content = message.get("content")
+                    if not isinstance(content, str) or not content.strip():
+                        finish_reason = (
+                            choices[0].get("finish_reason") if choices else None
+                        )
+                        raise EmptyAIResponseError(
+                            f"model '{ai_model}' returned no text content "
+                            f"(finish_reason={finish_reason!r}, "
+                            f"reasoning_content={'yes' if message.get('reasoning_content') else 'no'})"
+                        )
                     cleaned_code = re.sub(
                         r"^```(python|json)?\n|```$", "", content, flags=re.MULTILINE
                     ).strip()
                     return cleaned_code
+            except EmptyAIResponseError as e:
+                print(
+                    f"      ⚠️ Empty AI response (attempt {attempt}/{max_retries}): {e}"
+                )
+                if attempt < max_retries:
+                    time.sleep(2)
+                    continue
+                return None
             except Exception as e:
                 print(f"      ❌ REST Compatible call ERROR: {e}")
                 if "ECONNREFUSED" in str(e) or "10061" in str(e):

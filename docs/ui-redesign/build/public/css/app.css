@@ -627,6 +627,11 @@ textarea.control {
 
 .chart-frame {
   min-width: 0;
+  /* Definite height: Chart.js (maintainAspectRatio:false) reads the parent's
+     height, so an auto container made the canvas grow on every resize tick. */
+  height: 280px;
+  display: flex;
+  flex-direction: column;
   padding-top: var(--s-3);
   border-top: var(--border) solid var(--line);
 }
@@ -636,8 +641,9 @@ textarea.control {
 }
 
 .chart-frame canvas {
+  flex: 1 1 auto;
   width: 100%;
-  min-height: 220px;
+  min-height: 0;
 }
 
 .chart-frame .chart-empty {
@@ -1112,6 +1118,10 @@ textarea.control {
 
 .chart-container {
   min-width: 0;
+  /* Same guard as .chart-frame: the container owns the height. */
+  height: 280px;
+  display: flex;
+  flex-direction: column;
   padding-top: var(--s-3);
   border-top: var(--border) solid var(--line);
 }
@@ -1121,8 +1131,9 @@ textarea.control {
 }
 
 .chart-container canvas {
+  flex: 1 1 auto;
   width: 100%;
-  min-height: 220px;
+  min-height: 0;
 }
 
 .insight-card {

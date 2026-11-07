@@ -1,8 +1,10 @@
 """Fase 4: il JS delle pagine è stato spostato senza perdere logica.
 
-Il confronto normalizza spazi e commenti. Le uniche differenze ammesse sono l'aspetto:
-i colori (il legacy usava esadecimali, il build usa token tramite `T('--token', …)`)
-e i percorsi dei fogli di stile.
+Il confronto normalizza spazi e commenti. Le uniche differenze ammesse sono l'aspetto
+(i colori: il legacy usava esadecimali, il build usa token tramite `T('--token', …)`;
+i percorsi dei fogli di stile) e il fix "nessun atleta in roster" dentro `assistant.js`,
+che viene annullato prima del confronto e verificato a parte da
+`test_assistant_js_contains_the_documented_fix`.
 """
 
 from __future__ import annotations
@@ -49,13 +51,45 @@ def normalise(source: str) -> str:
     return source
 
 
+def undo_documented_fix(source: str) -> str:
+    """Rimuove il solo fix "nessun atleta in roster" da `assistant.js`."""
+    source = re.sub(
+        r"\n\s*const chatHint = document\.getElementById\('chat-hint'\);", "", source
+    )
+    source = re.sub(
+        r"\n\s*function setChatHint\(text\) \{.*?\n\s*\}", "", source, flags=re.DOTALL
+    )
+    source = re.sub(
+        r"\n\s*if \(allUsers\.length === 0\) \{.*?setChatHint\(''\);\s*\}",
+        "",
+        source,
+        flags=re.DOTALL,
+    )
+    source = re.sub(
+        r"if \(!msg\) return;\s*if \(!uid\) \{.*?return;\s*\}\s*setChatHint\(''\);",
+        "if (!msg || !uid) return;",
+        source,
+        flags=re.DOTALL,
+    )
+    return source
+
+
 def test_scripts_moved_verbatim_except_colors() -> None:
     for page, name in TARGETS.items():
         original = normalise(biggest_script(page))
         moved_text = (BUILD / "js" / name).read_text(encoding="utf-8", errors="replace")
         moved_text = re.sub(r"^const T = .*?\n", "", moved_text, count=1)
+        if name == "assistant.js":
+            moved_text = undo_documented_fix(moved_text)
         moved = normalise(moved_text)
         assert moved == original, f"{name}: logica diversa dal blocco originale di {page}"
+
+
+def test_assistant_js_contains_the_documented_fix() -> None:
+    moved = (BUILD / "js" / "assistant.js").read_text(encoding="utf-8", errors="replace")
+    assert "function setChatHint(text)" in moved, "assistant.js: manca setChatHint"
+    assert "Nessun atleta in roster" in moved, "assistant.js: manca l'avviso roster vuoto"
+    assert "Nessun atleta selezionato" in moved, "assistant.js: manca l'avviso di invio bloccato"
 
 
 def test_static_assets_are_unchanged() -> None:

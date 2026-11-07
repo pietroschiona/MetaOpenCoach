@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const userSearch = document.getElementById('user-search');
             const userSort = document.getElementById('user-sort');
             const chatBox = document.getElementById('chat-box');
+            const chatHint = document.getElementById('chat-hint');
             const chatForm = document.getElementById('chat-form');
             const messageInput = document.getElementById('message-input');
             const loadingIndicator = document.getElementById('loading');
@@ -106,6 +107,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
             }
 
+            function setChatHint(text) {
+                if (!chatHint) return;
+                chatHint.textContent = text || '';
+                chatHint.hidden = !text;
+                chatHint.classList.toggle('error', !!text);
+            }
+
             function addMessage(text, role) {
                 const sender = (role === 'user') ? 'user' : 'ai';
                 const div = document.createElement('div');
@@ -193,6 +201,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     userSelect.appendChild(opt);
                 });
 
+                if (allUsers.length === 0) {
+                    setChatHint('Nessun atleta in roster: crea un atleta dalla pagina Roster per iniziare la chat.');
+                } else {
+                    setChatHint('');
+                }
+
                 if (userSelect.value && userSelect.value !== currentLoadedUserId) {
                     currentLoadedUserId = userSelect.value;
                     loadChatForUser(userSelect.value);
@@ -256,7 +270,13 @@ document.querySelectorAll('[id^="prompt-btn-"]').forEach(btn => {
                 e.preventDefault();
                 const msg = messageInput.value.trim();
                 const uid = userSelect.value;
-                if (!msg || !uid) return;
+                if (!msg) return;
+                if (!uid) {
+                    setChatHint('Nessun atleta selezionato: crea un atleta dalla pagina Roster per iniziare la chat.');
+                    messageInput.focus();
+                    return;
+                }
+                setChatHint('');
                 addMessage(msg, 'user');
                 messageInput.value = '';
                 messageInput.style.height = '60px'; // Reset height

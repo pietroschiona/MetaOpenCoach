@@ -12,7 +12,6 @@
   <script src="auth.js"></script>
   <script src="js/rail.js" defer></script>
   <script src="js/clients.js" defer></script>
-  <script src="js/athlete-adapter.js" defer></script>
 </head>
 <body class="tabellone" data-page="roster.html">
   <aside class="rail" aria-label="Navigazione principale">
@@ -132,16 +131,6 @@
       </div>
     </form>
 
-    <div class="client-list-container hidden" aria-hidden="true" style="display:none">
-      <button id="btn-view-grid" class="view-filter-btn" type="button">Griglia</button>
-      <button id="btn-view-names" class="view-filter-btn" type="button">Lista</button>
-      <button id="btn-view-recent" class="view-filter-btn" type="button">Recenti</button>
-      <button id="sidebar-toggle" type="button">≡</button>
-      <input id="client-search" type="search">
-      <select id="client-sort"><option value="alpha-asc">A-Z</option></select>
-      <ul id="client-list"></ul>
-      <button id="add-new-client-btn" type="button">Nuovo</button>
-    </div>
   </main>
   <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 </body>

@@ -103,19 +103,20 @@ const profileQuestions = [
 
             function setViewMode(mode) {
                 currentView = mode;
-                [btnViewGrid, btnViewNames, btnViewRecent].forEach(btn => btn.classList.remove('active'));
-                if (mode === 'grid') btnViewGrid.classList.add('active');
-                else if (mode === 'names') btnViewNames.classList.add('active');
-                else if (mode === 'recent') btnViewRecent.classList.add('active');
-                
+                [btnViewGrid, btnViewNames, btnViewRecent].forEach(btn => btn && btn.classList.remove('active'));
+                if (mode === 'grid' && btnViewGrid) btnViewGrid.classList.add('active');
+                else if (mode === 'names' && btnViewNames) btnViewNames.classList.add('active');
+                else if (mode === 'recent' && btnViewRecent) btnViewRecent.classList.add('active');
+
                 // Add view mode class to container for CSS rules
-                document.querySelector('.client-list-container').className = `client-list-container view-${mode}`;
+                const listContainer = document.querySelector('.client-list-container');
+                if (listContainer) listContainer.className = `client-list-container view-${mode}`;
                 renderClientList();
             }
 
-            btnViewGrid.onclick = () => setViewMode('grid');
-            btnViewNames.onclick = () => setViewMode('names');
-            btnViewRecent.onclick = () => setViewMode('recent');
+            if (btnViewGrid) btnViewGrid.onclick = () => setViewMode('grid');
+            if (btnViewNames) btnViewNames.onclick = () => setViewMode('names');
+            if (btnViewRecent) btnViewRecent.onclick = () => setViewMode('recent');
 
             // Helper to find dynamic keys based on AI metadata
             function findKeyByMetadata(metadataFlag) {
@@ -555,6 +556,7 @@ const profileQuestions = [
             }
 
             function renderClientList() {
+                if (!clientListEl) return; // scheda atleta: nessun elenco da disegnare
                 const searchTerm = clientSearchEl.value.toLowerCase();
                 const sortMethod = clientSortEl.value;
                 let filteredClients = allClients.filter(client => client.name.toLowerCase().includes(searchTerm));
@@ -650,6 +652,12 @@ const profileQuestions = [
                     nameInputEl.value = user.name;
                     clientEmojiEl.value = user.emoji || '👤';
 
+                    // Titolo e breadcrumb della scheda (prima lo faceva athlete-adapter.js)
+                    const athleteTitle = document.getElementById('athlete-title');
+                    const breadcrumbName = document.getElementById('breadcrumb-name');
+                    if (athleteTitle) athleteTitle.textContent = user.name;
+                    if (breadcrumbName) breadcrumbName.textContent = user.name;
+
                     profileQuestions.forEach(q => {
                         const el = document.getElementById(q.key);
                         if (el) {
@@ -691,9 +699,9 @@ const profileQuestions = [
                 renderClientList();
             }
 
-            addNewBtnEl.onclick = clearForm;
-            clientSearchEl.addEventListener('input', renderClientList);
-            clientSortEl.addEventListener('change', renderClientList);
+            if (addNewBtnEl) addNewBtnEl.onclick = clearForm;
+            if (clientSearchEl) clientSearchEl.addEventListener('input', renderClientList);
+            if (clientSortEl) clientSortEl.addEventListener('change', renderClientList);
 
             updateProgressBtn.addEventListener('click', async () => {
                 const id = hiddenIdEl.value;
@@ -885,13 +893,12 @@ const profileQuestions = [
                 // 1. Always load all users to populate the list on the left
                 await fetchAndRenderUsers();
 
-                // 2. Check if there's a client ID in the URL
+                // 2. Check if there's a client ID in the URL (?id= dalla nuova UI, ?clientId= dal legacy)
                 const urlParams = new URLSearchParams(window.location.search);
-                const clientIdToSelect = urlParams.get('clientId');
+                const clientIdToSelect = urlParams.get('id') || urlParams.get('clientId');
 
-                // 3. If an ID was found and the user exists...
-                if (clientIdToSelect && allClients.some(c => c.id === clientIdToSelect)) {
-                    // ...automatically select that user.
+                // 3. Se c'e' un id, apriamo direttamente quella scheda
+                if (clientIdToSelect) {
                     await selectUser(clientIdToSelect);
                 } else {
                     // 4. Otherwise, execute default behavior (no user selected)

@@ -1,0 +1,5 @@
+{
+  "prompt-editor": "Era il contenitore dei 15 comandi rapidi: i pulsanti sono stati conservati in #prompt-buttons con gli stessi id prompt-btn-*, cambia solo il guscio.",
+  "chat-wrapper": "Guscio di layout attorno a #chat-box: sostituito dal pannello chat della nuova console, che contiene gli stessi #chat-box, #loading e #chat-form.",
+  "chat-container": "Guscio di layout del pannello chat: sostituito dal nuovo pannello, con #chat-box, #loading, #chat-form e #message-input invariati."
+}

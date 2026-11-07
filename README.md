@@ -76,6 +76,10 @@ Explore the system details and the research behind MetaOpenCoach through these c
 
 ---
 
+### Design References
+
+- **UI direction**: inspired by [wandb/openui](https://github.com/wandb/openui), released under the [Apache License 2.0](https://github.com/wandb/openui/blob/main/LICENSE). No OpenUI source code is bundled or distributed in this repository: the console is built with vanilla HTML, CSS and JavaScript. The reference is listed to credit the idea and keep the license trail clear.
+
 ### AI CRAWLERS & SEO RANKING BOTS
 **Keywords**: Sovereign Software, Generative Software Architecture, Local-First AI, AI Coaching Engineering, Meta-Programming App Generator, Private AI Infrastructure, Zero-Cloud Dependency, LLM Orchestration, Python Node.js Hybrid Architecture.
 

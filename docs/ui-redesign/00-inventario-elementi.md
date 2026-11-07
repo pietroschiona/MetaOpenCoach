@@ -271,3 +271,33 @@ anche che ogni `file:riga` citato esista.
 
 Ogni ID compare una volta sola; le collocazioni usate sono N0–N12. La verifica di unicità è
 descritta in `06-piano-implementazione.md` §Verifica.
+
+---
+
+## Parità verificata con la UI legacy (`tests/ui_contract/test_legacy_parity.py`)
+
+L'inventario dice dove va ogni elemento; il test di parità dice che niente è sparito per sbaglio.
+Confronta la UI legacy congelata in `tests/ui_contract/legacy` con il nuovo albero e pretende che:
+ogni `id` legacy esista ancora oppure sia motivato in `tests/ui_contract/legacy_removed.json`; ogni
+`select` conservi tutte le `option` legacy; nessun `id` sia duplicato nella stessa pagina; ogni
+pagina sia raggiungibile dal rail.
+
+Quattro esiti del primo giro rosso, chiusi nel codice e non nel test:
+
+- **Rinomine legittime**: `#prompt-editor`, `#chat-wrapper`, `#chat-container` non esistono più con
+  quei nomi nella pagina Assistente; il motivo è scritto in `legacy_removed.json` insieme al nome
+  nuovo che li sostituisce.
+- **Interruttore filtri morto su Roster**: `#sidebar-toggle` esisteva nel markup ma il suo listener
+  viveva in `clients.js`, che `roster.html` non carica. Il comando è ora `#roster-filters`, con
+  `aria-controls`/`aria-expanded`, gestito da `roster.js`.
+- **Parità finta nella Scheda atleta**: la pagina conteneva un elenco clienti nascosto solo per far
+  girare `clients.js` (lista, ricerca, ordinamento, bottoni vista). Rimosso; `clients.js` ha ora i
+  null-guard e un vero percorso di apertura: legge `?id=` (o il vecchio `?clientId=`) e chiama la
+  selezione dell'atleta, che scrive titolo e breadcrumb.
+- **Adapter eliminato**: lo script js/athlete-adapter.js serviva solo a cliccare una riga di
+  quell'elenco fantasma. Senza l'elenco non aveva più senso, quindi è stato cancellato invece di
+  essere riscritto: il testo è nel commit `dd3a66e`. Non è citato fra apici inversi apposta, perché
+  l'inventario pretende che ogni file nominato con un'àncora esista ancora.
+
+Restano nel contratto due controlli sui segnaposto: ogni `<option value>` legacy deve sopravvivere in
+qualche pagina e ogni pagina con un `select` deve esistere nel nuovo albero.

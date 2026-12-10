@@ -73,7 +73,8 @@ def test_generated_app_flow(server, generated, cfg) -> None:
     console_errors: list[str] = []
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True)
+        # Chromium bundled di Playwright: su Linux non c'è Chrome di sistema.
+        browser = pw.chromium.launch(headless=True)
         page = browser.new_page()
         page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda err: console_errors.append(str(err)))

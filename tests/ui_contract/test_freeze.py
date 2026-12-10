@@ -12,7 +12,9 @@ FREEZE = ROOT / "tests" / "ui_contract" / "freeze.json"
 
 
 def sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Byte normalizzati LF: stesso manifest su Windows (checkout CRLF) e Linux.
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def current() -> dict[str, str]:

@@ -10,6 +10,7 @@ template_core/metaopencoach_base/public e riscrive freeze.json.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -31,8 +32,10 @@ def check() -> int:
     pytest = run([sys.executable, "-m", "pytest", "tests/ui_contract", "-q"], ROOT)
     if pytest:
         return pytest
+    # Su Windows il launcher si chiama playwright.cmd, su Linux/macOS playwright.
+    launcher = "playwright.cmd" if os.name == "nt" else "playwright"
     return run(
-        [str(APP / "node_modules" / ".bin" / "playwright.cmd"), "test", "tests/ui.spec.js", "--reporter=line"],
+        [str(APP / "node_modules" / ".bin" / launcher), "test", "tests/ui.spec.js", "--reporter=line"],
         APP,
     )
 

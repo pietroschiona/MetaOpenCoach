@@ -74,7 +74,8 @@ def server(generated):
 @pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True)
+        # Chromium bundled di Playwright: su Linux non c'è Chrome di sistema.
+        browser = pw.chromium.launch(headless=True)
         yield browser
         browser.close()
 

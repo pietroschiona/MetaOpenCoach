@@ -1,4 +1,19 @@
+const fs = require('fs');
+const path = require('path');
 const { defineConfig, devices } = require('@playwright/test');
+
+// Su Linux la build Node può non riconoscere la distro (es. Ubuntu 26.04) e
+// rifiutare il download; si usa il Chromium già presente nella cache ms-playwright.
+function localChromium() {
+  const cache = path.join(process.env.HOME || '', '.cache', 'ms-playwright');
+  try {
+    const rev = fs.readdirSync(cache).filter((n) => /^chromium-\d+$/.test(n)).sort().pop();
+    const bin = path.join(cache, rev, 'chrome-linux64', 'chrome');
+    return fs.existsSync(bin) ? bin : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -21,5 +36,5 @@ module.exports = defineConfig({
     reuseExistingServer: false,
     timeout: 60000
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }]
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { executablePath: localChromium() } } }]
 });

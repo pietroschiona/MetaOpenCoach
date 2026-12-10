@@ -46,5 +46,5 @@ che resta la fonte di verità quando documento e PNG divergono.
 
 - Tutti i frame sono 1440×900 (scheda 1000, componenti 1060); il mobile è 780×1688, cioè 390×844 a 2×.
 - Testo dentro il frame: nessuna coordinata fuori tela, nessuna stima di overflow oltre il bordo destro.
-- Import in FigCraft senza avvisi: i font Barlow e Barlow Condensed si risolvono, il fondo pagina
+- Import in FigCraft senza avvisi: si risolve solo Atkinson Hyperlegible (Regular e Bold), il fondo pagina
   è `#14181C` sul desktop e i token arrivano da `tokens.css`.

@@ -26,7 +26,7 @@ gesso, un solo colore che segnala il pericolo. Il tema chiaro è lo stesso tabel
 | Segnale | `--signal` | Marchio, serie grafica, punto di rischio (solo grafica, non testo) |
 | Azione piena | `--signal-fill` | Fondo del bottone primario |
 | Segnale testuale | `--signal-ink` | Link e testo vermiglio |
-| Successo/Attenzione/Pericolo | `--success` / `--warning` / `--danger` | Solo testo di badge e feedback, mai decorazione |
+| Successo/Attenzione/Pericolo | `--success` / `--warning` / `--danger` | Testo di badge e feedback, oltre ai colori delle serie dei grafici |
 
 Il vermiglio di marca è `#E22F10`: il bianco sopra dà 4.52:1, appena sopra AA. Due derivati sono
 obbligatori per contrasto, non per gusto: `--signal-fill` `#D9350F` (il bianco dà 4.70:1) per i

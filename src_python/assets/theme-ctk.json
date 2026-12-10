@@ -118,10 +118,10 @@
     "fg_color": ["#55606A", "#8C97A2"],
     "selected_color": ["#D9350F", "#D9350F"],
     "selected_hover_color": ["#E22F10", "#E22F10"],
-    "unselected_color": ["#F2F0EB", "#14181C"],
-    "unselected_hover_color": ["#8A8478", "#5A6874"],
-    "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#55606A", "#8C97A2"]
+    "unselected_color": ["#14181C", "#14181C"],
+    "unselected_hover_color": ["#5A6874", "#5A6874"],
+    "text_color": ["#FFFFFF", "#FFFFFF"],
+    "text_color_disabled": ["#8C97A2", "#8C97A2"]
   },
   "CTkTextbox": {
     "corner_radius": 4,

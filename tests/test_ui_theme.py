@@ -13,7 +13,9 @@ import logging
 import re
 import subprocess
 import sys
+import pytest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 UI_THEME_PATH = ROOT / "src_python" / "ui_theme.py"
@@ -206,8 +208,9 @@ def test_theme_json_no_barlow_reference() -> None:
     assert "barlow" not in text
 
 
-# Transizioni del tema che devono arrivare a 3:1: (blocco, campo, blocco di
-# riferimento, campo di riferimento, soglia). Entrambi i colori sono letti dal
+# Transizioni del tema che devono arrivare a 3:1 (4.5:1 dove e' testo):
+# (blocco, campo, blocco di riferimento, campo di riferimento, soglia).
+# Entrambi i colori sono letti dal
 # JSON, indice 0 light / 1 dark. I soli valori esclusi sono i riempimenti dei
 # bottoni azione brand (primary/stop/queue): per il verde della coda il confine
 # e' il bordo 1px line_control, verificato in
@@ -233,11 +236,20 @@ THEME_TRANSITIONS = [
     ("CTkTextbox", "scrollbar_button_color", "CTkTextbox", "fg_color", 3.0),
     ("CTkTextbox", "scrollbar_button_hover_color", "CTkTextbox", "fg_color", 3.0),
     # segmented: CTkSegmentedButton disegna ogni segmento come CTkButton con
-    # border_color = fg_color; il fill non selezionato non e' il confine.
+    # border_color = fg_color; il fill non selezionato non e' il confine. La
+    # striscia e' invertita: un solo text_color bianco vale per ogni segmento,
+    # quindi il testo si verifica contro entrambi i fill selezionati a 4.5:1.
     ("CTkSegmentedButton", "fg_color", "CTkFrame", "fg_color", 3.0),
-    ("CTkSegmentedButton", "fg_color", "CTkSegmentedButton", "unselected_color", 3.0),
     ("CTkSegmentedButton", "selected_color", "CTkFrame", "fg_color", 3.0),
     ("CTkSegmentedButton", "selected_hover_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkSegmentedButton", "text_color", "CTkSegmentedButton", "selected_color", 4.5),
+    (
+        "CTkSegmentedButton",
+        "text_color",
+        "CTkSegmentedButton",
+        "selected_hover_color",
+        4.5,
+    ),
     (
         "CTkSegmentedButton",
         "unselected_hover_color",
@@ -407,31 +419,60 @@ def test_font_assets_match_pinned_hashes() -> None:
     assert license_file.is_file() and license_file.stat().st_size > 0
 
 
-def test_register_fonts_is_idempotent(tmp_path) -> None:
+@pytest.mark.parametrize("platform", ["linux", "darwin", "win32"])
+def test_register_fonts_is_idempotent(tmp_path, monkeypatch, platform) -> None:
     calls = []
+    registered = []
 
     def fake_run(args, **kwargs):
         calls.append(args)
         return subprocess.CompletedProcess(args, 0)
 
+    monkeypatch.setattr(ui_theme, "_REGISTERED", False)
+    monkeypatch.setattr(ui_theme, "sys", SimpleNamespace(platform=platform))
+    if platform == "win32":
+        fake_ctypes = SimpleNamespace(
+            windll=SimpleNamespace(
+                gdi32=SimpleNamespace(
+                    AddFontResourceExW=lambda *args: registered.append(args) or 1
+                )
+            )
+        )
+        monkeypatch.setitem(sys.modules, "ctypes", fake_ctypes)
+
     target = tmp_path / "fonts"
     assert ui_theme.register_fonts(target, run=fake_run) is True
+
+    if platform == "win32":
+        # Windows carica dagli asset con AddFontResourceExW e ignora dest_dir.
+        assert not target.exists()
+        assert len(registered) == len(FONT_HASHES)
+        assert calls == [], "Windows non chiama fc-cache"
+        assert ui_theme.register_fonts(target, run=fake_run) is True
+        assert len(registered) == len(FONT_HASHES), "seconda chiamata idempotente"
+        return
+
     for name in FONT_HASHES:
         assert (target / name).read_bytes() == (FONTS_DIR / name).read_bytes()
-    assert len(calls) == 1, "fc-cache deve girare solo dopo una copia"
+    # fc-cache e' solo Linux: una chiamata dopo la prima copia, nessuna dopo.
+    expected_calls = 1 if platform == "linux" else 0
+    assert len(calls) == expected_calls
     stamps = {name: (target / name).stat().st_mtime_ns for name in FONT_HASHES}
 
     assert ui_theme.register_fonts(target, run=fake_run) is True
-    assert len(calls) == 1, "la seconda chiamata non deve rifare la cache"
+    assert len(calls) == expected_calls, "la seconda chiamata non deve rifare la cache"
     assert {name: (target / name).stat().st_mtime_ns for name in FONT_HASHES} == stamps
 
 
-def test_fc_cache_failure_is_logged_without_blocking(tmp_path, caplog) -> None:
+def test_fc_cache_failure_is_logged_without_blocking(tmp_path, caplog, monkeypatch) -> None:
     def failing_run(args, **kwargs):
         return subprocess.CompletedProcess(
             args, 1, stdout="", stderr="riga uno\nultima riga\n"
         )
 
+    # Il ramo fc-cache esiste solo su Linux: lo si forza per testarlo ovunque.
+    monkeypatch.setattr(ui_theme, "_REGISTERED", False)
+    monkeypatch.setattr(ui_theme, "sys", SimpleNamespace(platform="linux"))
     target = tmp_path / "fonts"
     with caplog.at_level(logging.WARNING, logger="ui_theme_under_test"):
         assert ui_theme.register_fonts(target, run=failing_run) is True

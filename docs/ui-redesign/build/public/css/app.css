@@ -89,6 +89,7 @@ p {
 .micro {
   font-size: var(--text-micro);
   font-weight: 700;
+  line-height: var(--leading-tight);
   letter-spacing: var(--tracking-micro);
   text-transform: uppercase;
   color: var(--ink-3);

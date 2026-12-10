@@ -224,12 +224,12 @@ nessun skeleton animato: uno stato "Caricamento…" scritto è più chiaro. Con
 | `Metric` | micro-etichetta, numero XL, delta meta | `--text-number-xl` |
 | `Table` | intestazione micro, riga 56, hover `--raised` | `--line`, `--raised` |
 | `Badge` | parola + pallino 6px, fondo `*-soft` | `--success/warning/danger` |
-| `Button primary` | fondo `--signal-fill`, testo bianco 15/500, altezza 40 | unico per schermata |
+| `Button primary` | fondo `--signal-fill`, testo bianco 15/700, altezza 40 | unico per schermata |
 | `Button quiet` | testo `--ink`, bordo `--line-strong` | |
 | `Button danger` | testo `--danger`, bordo `--danger` | solo azione distruttiva |
-| `Field` | label 15/500, input 40, aiuto 13, errore 13 | `--line-strong` |
+| `Field` | label 15/700, input 40, aiuto 13, errore 13 | `--line-strong` |
 | `Segmented` | contenitore `--raised`, voce attiva `--surface` + sottolineatura | |
-| `Tabs` | etichette 15/500, attiva con barra 3px vermiglia | `--signal` |
+| `Tabs` | etichette 15/700, attiva con barra 3px vermiglia | `--signal` |
 | `InlineFeedback` | una riga, icona di 4px, testo 15 | `--success/danger` |
 | `Banner` | fondo `--raised`, bordo sinistro 3px di stato | |
 | `EmptyState` | titolo, motivo, azione | |

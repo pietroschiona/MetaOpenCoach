@@ -112,7 +112,7 @@ faccia. Nessuna seconda famiglia, nemmeno per la console.
 | `--text-body` | Atkinson Hyperlegible | 400 | 16 / 1.55 | Paragrafi, chat, descrizioni |
 | `--text-small` | Atkinson Hyperlegible | 400 | 15 / 1.55 | Etichette di campo, voci di navigazione |
 | `--text-meta` | Atkinson Hyperlegible | 400 | 13 / 1.55 | Unità, timestamp, aiuto |
-| `--text-micro` | Atkinson Hyperlegible | 700 | 12 / 1.2, tracking `.08em`, maiuscolo | Etichetta di sezione, colonna di tabella |
+| `--text-micro` | Atkinson Hyperlegible | 700 | 12 / 1.15, tracking `.08em`, maiuscolo | Etichetta di sezione, colonna di tabella |
 | `--text-number-xl` | Atkinson Hyperlegible | 700 | 40 / 1, tabular | Numero metrico |
 | `--text-number-l` | Atkinson Hyperlegible | 700 | 26 / 1, tabular | Numero in tabella |
 

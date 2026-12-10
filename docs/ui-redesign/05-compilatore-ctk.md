@@ -5,9 +5,11 @@ modifica al codice esistente qui; le firme sono per l'implementazione successiva
 
 Font: `src_python/ui_theme.py` centralizza la famiglia (`FONT_FAMILY = "Atkinson Hyperlegible"`) e
 la crea con `font(size, weight)`; `src_python/assets/theme-ctk.json` imposta colori e geometria.
-Titoli con `ui_theme.font(22, "bold")`; corpo `ui_theme.font(15)`; numeri di coda
-`ui_theme.font(28, "bold")`; console `ui_theme.font(12)`, anch'essa Atkinson: nessuna faccia
-monospaziata separata.
+`weight` accetta solo `"normal"` e `"bold"`: CustomTkinter non ha pesi intermedi. Il titolo della
+finestra è `ui_theme.font(24, "bold")`, i titoli di sezione `ui_theme.font(16, "bold")`; corpo,
+textbox e console usano `ui_theme.font(12)` e alcune etichette `ui_theme.font(13)`; i bottoni
+`ui_theme.font(16, "bold")` e quelli principali `ui_theme.font(18, "bold")`. La console è Atkinson
+come il resto: nessuna faccia monospaziata separata.
 
 ---
 
@@ -44,7 +46,7 @@ class Section(ctk.CTkFrame):
     def __init__(self, master, title: str, description: str | None = None): ...
 
 class Field(ctk.CTkFrame):
-    """label 15/500 + input + help 13 + error 13 (error nascosto)."""
+    """label 13 + input 12 + help 13 + error 13 (error nascosto)."""
     def __init__(self, master, label: str, *, kind="entry", **kw): ...
     def set_error(self, message: str | None) -> None: ...
     # focus: bind("<FocusIn>") → border_color "#FF6A4A"; "<FocusOut>" → "#5A6874"
@@ -69,7 +71,7 @@ separano con una regola da 1px (`--line`). Il pannello `--surface` si usa solo p
 
 | Riga | Widget | Note |
 |---|---|---|
-| Titolo | `CTkLabel` 22/700 | "Passo 1 · Identità" |
+| Titolo | `CTkLabel` 24/700 | "Passo 1 · Identità" |
 | Nome app | `Field(kind="entry")` | `textvariable=app_name_var`; obbligatorio |
 | Sport | `Field(kind="entry")` | obbligatorio |
 | Lingua contenuti | `Field(kind="combobox")` | Italiano, English, Español, Français, Deutsch |
@@ -131,7 +133,7 @@ Colonna form:
 | Avvia | `CTkButton` pieno "Genera" | disabilitato durante la generazione |
 | Interrompi | `CTkButton` quiet danger "Interrompi" | attivo solo durante |
 | Avanzamento | `CTkProgressBar` determinata 0-1 + "3 di 12" | nuovo (C40) |
-| Log | `CTkSwitch` "Log" + `CTkTextbox` 260 | il log resta nella colonna destra, non sotto il form |
+| Log | `CTkSwitch` "Log" + `CTkTextbox` 400 | il log resta nella colonna destra, non sotto il form |
 
 Colonna destra, dall'alto:
 
@@ -181,13 +183,13 @@ Sostituisce i `messagebox` a `app_builder_ui.py:980, 985, 994, 1077, 1143, 1149,
 
 | Elemento | Altezza | Font |
 |---|---|---|
-| Header | 56 | 22/700 |
-| Voce del rail passi | 44 | 15/500 |
-| Campo (input) | 40 | 15/400 |
-| Etichetta campo | 20 | 15/500 |
-| Riga coda | 48 | 15/400 + 28/700 per il numero |
-| Bottone | 40 (primario 44) | 15/500 |
-| Console | 260 | 12 Atkinson |
+| Header | 56 | 24/700 |
+| Voce del rail passi | 44 | 13/400 |
+| Campo (input) | 40 | 12/400 |
+| Etichetta campo | 20 | 12/400 |
+| Riga coda | 48 | 12/400 + 16/700 per il numero |
+| Bottone | 40 (primario 44) | 16/700 (primario 18/700) |
+| Console | 400 | 12 Atkinson |
 
 Padding: 16 orizzontale nel form, 12 tra campi, 24 tra sezioni. Nessun `pady=15` sparso: le costanti
 vivono in un dizionario `SPACE = {1:4, 2:8, 3:12, 4:16, 5:24, 6:32}`.

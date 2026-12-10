@@ -75,10 +75,28 @@ PALETTE: dict[str, tuple[str, str]] = {
 
 _REGISTERED = False
 
+# Riempimento dei bottoni spenti. CustomTkinter cambia solo il colore del testo
+# in state="disabled": senza cambiare anche il fondo, un bottone d'azione resta
+# del colore attivo e sembra cliccabile. Il grigio dei bordi e' l'unico token
+# neutro che regge il testo bianco in entrambe le apparenze.
+DISABLED_FILL = "line_control"
+
 
 def color(name: str) -> tuple[str, str]:
     """Restituisce la coppia (light, dark) di un token della palette."""
     return PALETTE[name]
+
+
+def set_button_enabled(button, enabled: bool, fill: str) -> None:
+    """Accende o spegne un CTkButton cambiando anche il riempimento.
+
+    ``fill`` e' il token del riempimento normale; da spento si usa
+    ``DISABLED_FILL``. Ogni colore passa da ``PALETTE`` tramite ``color()``.
+    """
+    button.configure(
+        state="normal" if enabled else "disabled",
+        fg_color=color(fill if enabled else DISABLED_FILL),
+    )
 
 
 def font(size: int = 13, weight: str = "normal"):

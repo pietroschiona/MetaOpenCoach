@@ -253,6 +253,9 @@ Note obbligatorie per l'implementazione:
    in `05-compilatore-ctk.md §Passo 1`.
 4. `corner_radius=0` sulle sezioni: le sezioni non sono card.
 5. `CTkScrollableFrame` non ha bordo: lo si aggiunge con un frame contenitore `--line`.
+6. `state="disabled"` cambia solo il colore del testo, non il fondo: i bottoni si accendono e
+   spengono con `ui_theme.set_button_enabled(widget, enabled, fill)`, che a spento applica il
+   token `line_control` (`DISABLED_FILL`) e ad acceso ripristina il token del riempimento normale.
 
 ## 10. Cosa non si fa
 

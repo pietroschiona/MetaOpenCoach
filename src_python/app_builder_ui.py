@@ -717,6 +717,7 @@ class AppBuilderUI(ctk.CTk):
             state="disabled",
             command=self.cancel_generation,
         )
+        ui_theme.set_button_enabled(self.btn_cancel, False, "danger_fill")
         self.btn_cancel.grid(row=0, column=1, sticky="ew", padx=(5, 0))
 
         # ── Card: Log e Dettagli ──────────────────────────────
@@ -1111,7 +1112,8 @@ class AppBuilderUI(ctk.CTk):
         if self._worker_thread and self._worker_thread.is_alive():
             self._worker_thread.join(timeout=5.0)
 
-        self.btn_cancel.configure(state="disabled", text=self._S("stopping"))
+        ui_theme.set_button_enabled(self.btn_cancel, False, "danger_fill")
+        self.btn_cancel.configure(text=self._S("stopping"))
         self.kill_zombies()
 
     def kill_zombies(self):
@@ -1154,12 +1156,11 @@ class AppBuilderUI(ctk.CTk):
             self.is_processing = True
             self.is_cancelled = False
 
-        self.btn_generate.configure(
-            state="disabled", text=self._S("generating"))
-        self.btn_cancel.configure(
-            state="normal", text="\U0001f6d1 " + self._S("btn_stop")
-        )
-        self.btn_add_queue.configure(state="disabled")
+        ui_theme.set_button_enabled(self.btn_generate, False, "primary_fill")
+        self.btn_generate.configure(text=self._S("generating"))
+        ui_theme.set_button_enabled(self.btn_cancel, True, "danger_fill")
+        self.btn_cancel.configure(text="\U0001f6d1 " + self._S("btn_stop"))
+        ui_theme.set_button_enabled(self.btn_add_queue, False, "success_fill")
 
         self.console_textbox.configure(state="normal")
         self.console_textbox.delete("1.0", "end")
@@ -1329,17 +1330,34 @@ class AppBuilderUI(ctk.CTk):
 
         self.after(
             0,
+            lambda: ui_theme.set_button_enabled(
+                self.btn_generate, True, "primary_fill"
+            ),
+        )
+        self.after(
+            0,
             lambda: self.btn_generate.configure(
-                state="normal", text="\U0001f680 " + self._S("btn_start")
+                text="\U0001f680 " + self._S("btn_start")
+            ),
+        )
+        self.after(
+            0,
+            lambda: ui_theme.set_button_enabled(
+                self.btn_cancel, False, "danger_fill"
             ),
         )
         self.after(
             0,
             lambda: self.btn_cancel.configure(
-                state="disabled", text="\U0001f6d1 " + self._S("btn_stop")
+                text="\U0001f6d1 " + self._S("btn_stop")
             ),
         )
-        self.after(0, lambda: self.btn_add_queue.configure(state="normal"))
+        self.after(
+            0,
+            lambda: ui_theme.set_button_enabled(
+                self.btn_add_queue, True, "success_fill"
+            ),
+        )
         self.after(0, self.update_queue_ui)
 
 

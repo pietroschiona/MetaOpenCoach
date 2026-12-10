@@ -234,9 +234,9 @@ Collocazioni:
 | C33 | Warning: nome app mancante | `app_builder_ui.py:991-996` | Prevenire cartella senza nome | ricostruisci | N9 (errore inline) |
 | C34 | Info "batch in progress" | `app_builder_ui.py:1142-1146` | Evitare doppio avvio | ricostruisci | N12 (bottone disabilitato + stato scritto) |
 | C35 | Warning "coda vuota" | `app_builder_ui.py:1148-1152` | Evitare avvio a vuoto | ricostruisci | N12 (stato vuoto con CTA) |
-| C36 | Error dialog di coda ("Queue Error") | `app_builder_ui.py:1077` | Riportare l'errore | ricostruisci | N12 (riga rossa nel log + banner) |
-| C41 | Dialogo "Interrupted" (batch interrotto) | `app_builder_ui.py:1312` | Confermare che la coda è stata azzerata | ricostruisci | N12 (stato scritto sopra la coda, nessun modal) |
-| C42 | Dialogo "Batch Completed" (esito con conteggi) | `app_builder_ui.py:1324` | Sapere com'è andata la generazione | ricostruisci | N12 (riepilogo in fondo al log + conteggi nella barra) |
+| C36 | Error dialog di coda ("Queue Error") | `app_builder_ui.py:1078` | Riportare l'errore | ricostruisci | N12 (riga rossa nel log + banner) |
+| C41 | Dialogo "Interrupted" (batch interrotto) | `app_builder_ui.py:1313` | Confermare che la coda è stata azzerata | ricostruisci | N12 (stato scritto sopra la coda, nessun modal) |
+| C42 | Dialogo "Batch Completed" (esito con conteggi) | `app_builder_ui.py:1325` | Sapere com'è andata la generazione | ricostruisci | N12 (riepilogo in fondo al log + conteggi nella barra) |
 | C37 | Stato "Generating…" / "Stopping…" sui bottoni | `app_builder_ui.py:1157-1161`, `838-845` | Sapere cosa sta succedendo | tieni | N12 |
 | C38 | Anteprima di ciò che verrà iniettato | — (non esiste) | Vedere prima di esportare | nuovo | N12 (pannello "Anteprima iniezione") |
 | C39 | Indicatore passo corrente | — (non esiste) | Sapere quanto manca | nuovo | N9–N12 (rail dei passi numerati) |

@@ -192,6 +192,28 @@ def test_disabled_text_stays_legible() -> None:
     assert not failures, "testo disabilitato illeggibile:\n" + "\n".join(failures)
 
 
+def test_set_button_enabled_swaps_fill_and_state() -> None:
+    """Il bottone spento cambia anche il fondo, non solo il testo."""
+    calls = []
+
+    class FakeButton:
+        def configure(self, **kwargs):
+            calls.append(kwargs)
+
+    button = FakeButton()
+    ui_theme.set_button_enabled(button, False, "danger_fill")
+    ui_theme.set_button_enabled(button, True, "danger_fill")
+
+    assert ui_theme.DISABLED_FILL in ui_theme.PALETTE
+    assert calls == [
+        {
+            "state": "disabled",
+            "fg_color": ui_theme.PALETTE[ui_theme.DISABLED_FILL],
+        },
+        {"state": "normal", "fg_color": ui_theme.PALETTE["danger_fill"]},
+    ]
+
+
 def test_theme_json_contains_every_builtin_key() -> None:
     missing = builtin_theme_keys() - set(theme_json())
     assert not missing, f"chiavi mancanti in theme-ctk.json: {sorted(missing)}"

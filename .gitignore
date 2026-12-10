@@ -20,3 +20,5 @@ auth.json
 sessions.json
 database.json
 .env
+.superpowers/
+.adversarial-review/

@@ -26,7 +26,7 @@ h1 {
 .print-content {
     white-space: normal;
     word-wrap: break-word;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
     font-size: 10pt;
     background-color: #f9f9f9;
     border: 1px solid #eee;

@@ -44,7 +44,10 @@ a {
 }
 
 a:hover {
-  color: var(--signal);
+  /* Il vermiglio di marca non arriva a 4.5:1 come testo: in hover si passa
+     all'inchiostro e si ispessisce la sottolineatura, così il cambio resta visibile. */
+  color: var(--ink);
+  text-decoration-thickness: 2px;
 }
 
 h1,
@@ -56,9 +59,10 @@ p {
 
 h1,
 h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-weight: 700;
   line-height: var(--leading-tight);
+  text-wrap: balance;
 }
 
 h1 {
@@ -96,7 +100,7 @@ p {
 }
 
 .brand-word {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-weight: 700;
   font-size: 25px;
   line-height: 1;
@@ -287,6 +291,7 @@ p {
   font-family: var(--font-ui);
   font-size: var(--text-h3);
   font-weight: 700;
+  text-wrap: balance;
 }
 
 /* ---------- buttons ---------- */
@@ -411,6 +416,13 @@ textarea.control {
   border-color: var(--danger);
 }
 
+/* Il segnaposto di default del browser non arriva a 4.5:1: lo si ancora a --ink-3. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -459,6 +471,11 @@ textarea.control {
   color: var(--ink);
 }
 
+.segment:hover:not([aria-selected="true"]):not(.active) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
 .tabs {
   display: flex;
   gap: var(--s-5);
@@ -482,7 +499,15 @@ textarea.control {
   border-bottom-color: var(--signal);
 }
 
+.tab:hover:not([aria-selected="true"]) {
+  color: var(--ink);
+}
+
 /* ---------- table ---------- */
+.table-scroll {
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -520,9 +545,9 @@ textarea.control {
 }
 
 .table .num {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-number-l);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---------- metrics ---------- */
@@ -555,9 +580,9 @@ textarea.control {
 
 .metric .value {
   margin-top: var(--s-1);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-number-xl);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -731,6 +756,8 @@ textarea.control {
   inset: 0;
   display: none;
   place-items: center;
+  align-items: center;
+  justify-content: center;
   padding: var(--s-4);
   background: var(--overlay);
   z-index: 100;
@@ -841,6 +868,27 @@ textarea.control {
 
 .message {
   max-width: 66ch;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border-left: 3px solid var(--signal);
+  border-radius: var(--radius-panel);
+}
+
+.message.user-message {
+  background: var(--raised);
+  border-left-color: var(--line-strong);
+}
+
+.message p,
+.message ul,
+.message ol,
+.message pre,
+.message strong {
+  color: var(--ink);
+}
+
+.message a {
+  color: var(--signal-ink);
 }
 
 .message .who {
@@ -951,6 +999,18 @@ textarea.control {
   align-items: center;
 }
 
+/* Ricerca e ordinamento del roster non stanno in .field: senza questa regola
+   restavano al controllo nativo del browser, con fondo e segnaposto fuori token. */
+.roster-toolbar .tools input,
+.roster-toolbar .tools select {
+  min-height: var(--control-h);
+  padding: 0 var(--s-3);
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 .grid-view,
 .list-view {
   list-style: none;
@@ -982,12 +1042,17 @@ textarea.control {
   color: var(--ink);
 }
 
+.list-view {
+  overflow-x: auto;
+}
+
 .list-view .client-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: var(--s-4);
   align-items: center;
   border-right: 0;
+  min-width: 520px;
 }
 
 .client-row {
@@ -1056,6 +1121,24 @@ textarea.control {
   margin-bottom: var(--s-4);
 }
 
+/* Wrapper aggiunto da clients.js: a desktop resta aperto, a 390 si chiude
+   (il contenuto resta a un tocco di distanza). */
+.profile-fields-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.profile-fields-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: var(--s-3) 0;
+  border-top: var(--border) solid var(--line);
+}
+
+.profile-fields-details > summary:hover {
+  color: var(--signal-ink);
+}
+
 .profile-form-group label {
   display: grid;
   gap: var(--s-1);
@@ -1097,9 +1180,9 @@ textarea.control {
 .client-metric-card span {
   display: block;
   margin-top: var(--s-1);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-number-xl);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -1417,6 +1500,83 @@ textarea.control {
 
   .field-row {
     grid-template-columns: 1fr;
+  }
+
+  /* --- scheda atleta a 390: testa e grafici dentro il viewport --- */
+  .section {
+    padding: var(--s-3) 0;
+  }
+
+  .page-header {
+    padding-bottom: var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+
+  /* Nome ed emoji restano affiancati: impilati valevano 200 px da soli. */
+  .form-header .field-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .metric {
+    padding-top: var(--s-2);
+    padding-bottom: var(--s-2);
+  }
+
+  .metric .value,
+  .metrics-6 .metric .value {
+    font-size: 30px;
+  }
+
+  #client-analytics-section .chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  #client-analytics-section .chart-container {
+    height: 150px;
+  }
+
+  .chart-frame .chart-empty {
+    min-height: 120px;
+  }
+
+  .chart-frame h3,
+  .chart-container h3 {
+    font-size: var(--text-meta);
+    margin-bottom: var(--s-1);
+  }
+
+  /* I campi del check-in restano a due colonne: sette righe singole facevano
+     crescere la scheda oltre 4.500 px. */
+  .progress-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .progress-inputs .field {
+    margin-bottom: var(--s-2);
+  }
+
+  .profile-form-group {
+    margin-bottom: var(--s-2);
+  }
+
+  .profile-form-group textarea.form-control {
+    min-height: 48px;
+  }
+
+  .client-insights-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+
+  .insight-card {
+    padding: var(--s-2) 0;
+  }
+
+  .list-view .client-card {
+    min-width: 0;
   }
 
   .table thead {

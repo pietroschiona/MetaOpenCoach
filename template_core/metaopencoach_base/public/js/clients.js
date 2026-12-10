@@ -1,5 +1,6 @@
 const T = (name, fallback) => (getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback);
 document.addEventListener('DOMContentLoaded', () => {
+            if (typeof Chart !== 'undefined') Chart.defaults.font.family = T('--font-ui', 'sans-serif');
             let clientCharts = {};
             let allClients = [];
             let currentUser = null;
@@ -174,14 +175,15 @@ const profileQuestions = [
             }
 
             function generateFormFields() {
-                let html = '';
+                let html = '<details class="profile-fields-details" open><summary>Profilo atleta</summary><div class="profile-fields-grid">';
                 let currentSection = '';
                 profileQuestions.forEach(q => {
                     if (q.section && q.section !== currentSection) {
                         currentSection = q.section;
                         html += `<h3 class="section-title">${currentSection}</h3>`;
                     }
-                    html += `<div class="profile-form-group"><label for="${q.key}"><span class="question-title">${q.title}</span><span class="question-text">${q.question}</span></label>`;
+                    const wide = q.type === 'textarea' ? ' profile-form-group-wide' : '';
+                    html += `<div class="profile-form-group${wide}"><label for="${q.key}"><span class="question-title">${q.title}</span><span class="question-text">${q.question}</span></label>`;
                     if (q.type === 'textarea') {
                         html += `<textarea id="${q.key}" class="form-control"></textarea>`;
                     } else if (q.type === 'select') {
@@ -197,7 +199,10 @@ const profileQuestions = [
                     }
                     html += `</div>`;
                 });
+                html += `</div></details>`;
                 profileFieldsContainer.insertAdjacentHTML('afterbegin', html);
+                const details = profileFieldsContainer.querySelector('.profile-fields-details');
+                if (details && window.matchMedia('(max-width: 720px)').matches) details.open = false;
             }
 
             function updateClientDashboard(user) {
@@ -334,19 +339,19 @@ const profileQuestions = [
                 if (weightData.length === 0 && adherenceData.length === 0) {
                     const grids = document.querySelectorAll('.client-main-charts-grid, .client-secondary-charts-grid');
                     grids.forEach(g => g.innerHTML = `
-                    <div style="text-align:center;padding:2rem;color:;font-size:0.95em;grid-column:1/-1;">
+                    <div style="text-align:center;padding:2rem;color:var(--ink-3);font-size:0.95em;grid-column:1/-1;">
                         <p>📊 No data yet.</p>
                         <p>Add your first <strong>Weekly Check-in</strong> to see charts.</p>
                     </div>`);
                     return; // Don't initialize Chart.js with empty arrays
                 }
 
-                const chartColors = { line1: T('--line', 'gray'), line2: T('--line-strong', 'gray'), line3: T('--signal', 'gray'), bg1: 'rgba(159, 122, 234, 0.1)', fatLine: T('--signal', 'gray'), scatter: T('--success', 'gray') };
+                const chartColors = { line1: T('--ink-2', 'gray'), line2: T('--line-strong', 'gray'), line3: T('--signal-ink', 'gray'), bg1: T('--raised', 'rgba(0, 0, 0, 0.06)'), fatLine: T('--signal-ink', 'gray'), scatter: T('--success', 'gray') };
                 const commonOptions = (tooltipCallback) => ({
                     responsive: true, maintainAspectRatio: false,
-                    scales: { x: { ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } } },
+                    scales: { x: { ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } } },
                     plugins: {
-                        legend: { labels: { color: T('--line', 'gray') } },
+                        legend: { labels: { color: T('--ink-3', 'gray') } },
                         tooltip: {
                             enabled: true, mode: 'index', intersect: false,
                             callbacks: { label: tooltipCallback }
@@ -361,8 +366,8 @@ const profileQuestions = [
                     if (perfCanvas) {
                         const ctx2d = perfCanvas.getContext('2d');
                         ctx2d.clearRect(0, 0, perfCanvas.width, perfCanvas.height);
-                        ctx2d.font = '14px sans-serif';
-                        ctx2d.fillStyle = T('--line-strong', 'gray');
+                        ctx2d.font = '14px ' + T('--font-ui', 'sans-serif');
+                        ctx2d.fillStyle = T('--ink-3', 'gray');
                         ctx2d.textAlign = 'center';
                         ctx2d.fillText('Insert at least one complete check-in to view chart',
                             perfCanvas.width / 2, perfCanvas.height / 2);
@@ -405,7 +410,7 @@ const profileQuestions = [
                                 if (label === 'Weight Progress') return `Goal Progress: ${context.parsed.y.toFixed(0)}% (Weight: ${w.weight} kg)`;
                                 if (label === 'Wellbeing') return `Wellbeing: ${context.parsed.y.toFixed(0)}% (Sleep: ${a.sleepHours}h, Stress: ${a.stressLevel}/10)`;
                                 return '';
-                            }), scales: { y: { min: 0, max: 100, title: { display: true, text: 'Score (0-100)', color: T('--line', 'gray') }, ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } }, x: { ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } } }
+                            }), scales: { y: { min: 0, max: 100, title: { display: true, text: 'Score (0-100)', color: T('--ink-3', 'gray') }, ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } }, x: { ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } } }
                         }
                     });
                 }
@@ -416,8 +421,8 @@ const profileQuestions = [
                     if (bodyCanvas) {
                         const ctx2d = bodyCanvas.getContext('2d');
                         ctx2d.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
-                        ctx2d.font = '14px sans-serif';
-                        ctx2d.fillStyle = T('--line-strong', 'gray');
+                        ctx2d.font = '14px ' + T('--font-ui', 'sans-serif');
+                        ctx2d.fillStyle = T('--ink-3', 'gray');
                         ctx2d.textAlign = 'center';
                         ctx2d.fillText('No weight data available',
                             bodyCanvas.width / 2, bodyCanvas.height / 2);
@@ -436,9 +441,9 @@ const profileQuestions = [
                         },
                         options: {
                             ...commonOptions((context) => `${context.dataset.label}: ${context.parsed.y.toFixed(1)}`), scales: {
-                                y: { type: 'linear', position: 'left', title: { display: true, text: 'Weight (kg)', color: T('--line', 'gray') }, ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } },
-                                y1: { type: 'linear', position: 'right', title: { display: true, text: 'Body Fat (%)', color: T('--line', 'gray') }, ticks: { color: T('--line', 'gray') }, grid: { drawOnChartArea: false } },
-                                x: { ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } }
+                                y: { type: 'linear', position: 'left', title: { display: true, text: 'Weight (kg)', color: T('--ink-3', 'gray') }, ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } },
+                                y1: { type: 'linear', position: 'right', title: { display: true, text: 'Body Fat (%)', color: T('--ink-3', 'gray') }, ticks: { color: T('--ink-3', 'gray') }, grid: { drawOnChartArea: false } },
+                                x: { ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } }
                             }
                         }
                     });
@@ -450,8 +455,8 @@ const profileQuestions = [
                     if (behCanvas) {
                         const ctx2d = behCanvas.getContext('2d');
                         ctx2d.clearRect(0, 0, behCanvas.width, behCanvas.height);
-                        ctx2d.font = '14px sans-serif';
-                        ctx2d.fillStyle = T('--line-strong', 'gray');
+                        ctx2d.font = '14px ' + T('--font-ui', 'sans-serif');
+                        ctx2d.fillStyle = T('--ink-3', 'gray');
                         ctx2d.textAlign = 'center';
                         ctx2d.fillText('No check-in data available',
                             behCanvas.width / 2, behCanvas.height / 2);
@@ -501,20 +506,20 @@ const profileQuestions = [
                                     position: 'left',
                                     min: 0,
                                     max: 100,
-                                    title: { display: true, text: 'Adherence (%)', color: T('--line', 'gray') },
-                                    ticks: { color: T('--line', 'gray') },
-                                    grid: { color: T('--ink-2', 'gray') }
+                                    title: { display: true, text: 'Adherence (%)', color: T('--ink-3', 'gray') },
+                                    ticks: { color: T('--ink-3', 'gray') },
+                                    grid: { color: T('--line', 'gray') }
                                 },
                                 y1: {
                                     type: 'linear',
                                     position: 'right',
                                     min: 0,
                                     max: 10,
-                                    title: { display: true, text: 'Hours / Score', color: T('--line', 'gray') },
-                                    ticks: { color: T('--line', 'gray') },
+                                    title: { display: true, text: 'Hours / Score', color: T('--ink-3', 'gray') },
+                                    ticks: { color: T('--ink-3', 'gray') },
                                     grid: { drawOnChartArea: false } // Don't draw grid for right axis
                                 },
-                                x: { ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } }
+                                x: { ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } }
                             }
                         }
                     });
@@ -526,8 +531,8 @@ const profileQuestions = [
                     if (radarCanvas) {
                         const ctx2d = radarCanvas.getContext('2d');
                         ctx2d.clearRect(0, 0, radarCanvas.width, radarCanvas.height);
-                        ctx2d.font = '14px sans-serif';
-                        ctx2d.fillStyle = T('--line-strong', 'gray');
+                        ctx2d.font = '14px ' + T('--font-ui', 'sans-serif');
+                        ctx2d.fillStyle = T('--ink-3', 'gray');
                         ctx2d.textAlign = 'center';
                         ctx2d.fillText('Insufficient data for radar',
                             radarCanvas.width / 2, radarCanvas.height / 2);
@@ -550,7 +555,7 @@ const profileQuestions = [
                                 borderColor: chartColors.line1,
                             }]
                         },
-                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: T('--line', 'gray') } } }, scales: { r: { angleLines: { color: T('--ink-2', 'gray') }, grid: { color: T('--ink-2', 'gray') }, pointLabels: { color: T('--line', 'gray') }, ticks: { display: false, backdropColor: 'transparent' }, suggestedMin: 0, suggestedMax: 100 } } }
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: T('--ink-3', 'gray') } } }, scales: { r: { angleLines: { color: T('--line', 'gray') }, grid: { color: T('--line', 'gray') }, pointLabels: { color: T('--ink-3', 'gray') }, ticks: { display: false, backdropColor: 'transparent' }, suggestedMin: 0, suggestedMax: 100 } } }
                     });
                 }
             }

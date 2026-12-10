@@ -1,5 +1,6 @@
 const T = (name, fallback) => (getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback);
 document.addEventListener('DOMContentLoaded', () => {
+        if (typeof Chart !== 'undefined') Chart.defaults.font.family = T('--font-ui', 'sans-serif');
         const charts = {};
 
         const noDataPlugin = {
@@ -8,8 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (chart.data.datasets.every(ds => ds.data.length === 0)) {
                     const { ctx, chartArea: { left, top, right, bottom } } = chart;
                     ctx.save();
-                    ctx.font = '16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-                    ctx.fillStyle = T('--line', 'gray');
+                    ctx.font = '16px ' + T('--font-ui', 'sans-serif');
+                    ctx.fillStyle = T('--ink-3', 'gray');
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
                     ctx.fillText('Data not available', (left + right) / 2, (top + bottom) / 2);
@@ -30,12 +31,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 plugins: {
                     legend: {
                         position: 'top',
-                        labels: { color: T('--raised', 'gray'), font: { size: 14 } }
+                        labels: { color: T('--ink-2', 'gray'), font: { size: 14 } }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        titleColor: T('--surface', 'gray'),
-                        bodyColor: T('--raised', 'gray'),
+                        backgroundColor: T('--surface', 'gray'),
+                        titleColor: T('--ink', 'gray'),
+                        bodyColor: T('--ink-2', 'gray'),
                         padding: 10,
                         cornerRadius: 8,
                         callbacks: {
@@ -141,10 +142,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const chartColors = {
-                low: 'rgba(75, 192, 192, 0.7)',
-                medium: 'rgba(255, 205, 86, 0.7)',
-                high: 'rgba(255, 99, 132, 0.7)',
-                primary: 'rgba(159, 122, 234, 0.8)'
+                low: T('--success', 'teal'),
+                medium: T('--warning', 'goldenrod'),
+                high: T('--danger', 'crimson'),
+                primary: T('--signal-ink', 'crimson'),
+                primaryFill: T('--signal-soft', 'rgba(0, 0, 0, 0.06)')
             };
             
             const riskCtx = document.getElementById('riskDistributionChart').getContext('2d');
@@ -170,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ...getCommonChartOptions().plugins, // Keep existing tooltips
                         legend: {
                             position: 'bottom', // Move legend below, giving more space to chart
-                            labels: { color: T('--raised', 'gray'), font: { size: 14 } }
+                            labels: { color: T('--ink-2', 'gray'), font: { size: 14 } }
                         }
                     }
                 },
@@ -187,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         label: 'Average Adherence',
                         data: chartData.adherenceTrend ? chartData.adherenceTrend.data.map(d => d * 100) : [],
                         borderColor: chartColors.primary,
-                        backgroundColor: 'rgba(159, 122, 234, 0.1)',
+                        backgroundColor: chartColors.primaryFill,
                         fill: true,
                         tension: 0.4
                     }]
@@ -195,8 +197,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 options: {
                     ...getCommonChartOptions(),
                     scales: {
-                        y: { beginAtZero: true, max: 100, ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } },
-                        x: { ticks: { color: T('--line', 'gray') }, grid: { color: T('--ink-2', 'gray') } }
+                        y: { beginAtZero: true, max: 100, ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } },
+                        x: { ticks: { color: T('--ink-3', 'gray') }, grid: { color: T('--line', 'gray') } }
                     },
                     plugins: { 
                         ...getCommonChartOptions().plugins,

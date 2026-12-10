@@ -10,3 +10,12 @@ data_input/
 generated_output/
 orig_analytics_engine.js
 scan1.txt
+
+# Eseguibili prodotti da pkg: rigenerabili, non versionati (1,2 GB)
+dist/
+
+# Dati locali generati dall'app (mai nel repo)
+auth.json
+sessions.json
+database.json
+.env

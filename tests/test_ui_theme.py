@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import logging
 import re
 import subprocess
 import sys
@@ -36,7 +37,20 @@ def load_ui_theme():
 
 ui_theme = load_ui_theme()
 
+# Coppie brand esenti dal confine 3:1. NON riaprire: in dark il verde della coda
+# (success_fill e hover) sta sotto 3:1 su tutte le superfici per costruzione --
+# bianco su verde >=4.5 impone quel verde scuro. Il confine del controllo lo
+# porta il bordo 1px line_control, verificato in
+# test_success_button_boundary_is_its_border_not_its_fill.
+SUCCESS_FILL_EXEMPT_PAIRS = [
+    ("success_fill", "bg"),
+    ("success_fill", "surface"),
+    ("success_fill_hover", "bg"),
+    ("success_fill_hover", "surface"),
+]
+
 # (foreground, background, soglia). Il primo indice e' light, il secondo dark.
+# soglia None = coppia documentata ma esente dal 3:1 (solo i fill brand sopra).
 CONTRAST_PAIRS = [
     # testo primario e secondario su tutte le superfici
     ("ink", "bg", 4.5),
@@ -81,6 +95,9 @@ CONTRAST_PAIRS = [
     ("danger_fill", "surface", 3.0),
     ("danger_fill_hover", "bg", 3.0),
     ("danger_fill_hover", "surface", 3.0),
+    # Fill brand esenti: presenti perche' il report li calcoli, ma il confine
+    # e' il bordo. Vedi SUCCESS_FILL_EXEMPT_PAIRS.
+    *[(foreground, background, None) for foreground, background in SUCCESS_FILL_EXEMPT_PAIRS],
 ]
 
 DISABLED_PAIRS = [
@@ -144,6 +161,9 @@ def test_palette_contrast() -> None:
     failures = []
     for index, appearance in ((0, "light"), (1, "dark")):
         for foreground, background, threshold in CONTRAST_PAIRS:
+            if threshold is None:
+                # Coppia brand esente: la verifica il test del bordo del verde.
+                continue
             ratio = contrast(
                 ui_theme.PALETTE[foreground][index],
                 ui_theme.PALETTE[background][index],
@@ -186,43 +206,129 @@ def test_theme_json_no_barlow_reference() -> None:
     assert "barlow" not in text
 
 
-def test_theme_json_drawn_borders_reach_three_to_one() -> None:
-    # Nei campi il bordo tocca fg_color; in checkbox/radio il bordo e' il riquadro
-    # non selezionato e tocca la superficie che ospita il widget.
-    adjacent_surface = {
-        "CTkEntry": "fg_color",
-        "CTkComboBox": "fg_color",
-        "CTkTextbox": "fg_color",
-        "CTkSegmentedButton": "fg_color",
-        "CTkCheckBox": "surface",
-        "CTkRadioButton": "surface",
-    }
-    light_surfaces = ["#FFFFFF", "#E7E3DA"]
-    dark_surfaces = ["#1C2228", "#26303A"]
+# Transizioni del tema che devono arrivare a 3:1: (blocco, campo, blocco di
+# riferimento, campo di riferimento, soglia). Entrambi i colori sono letti dal
+# JSON, indice 0 light / 1 dark. I soli valori esclusi sono i riempimenti dei
+# bottoni azione brand (primary/stop/queue): per il verde della coda il confine
+# e' il bordo 1px line_control, verificato in
+# test_success_button_boundary_is_its_border_not_its_fill. Nessun altro colore
+# di confine o hover puo' restare sotto soglia.
+THEME_TRANSITIONS = [
+    # bordi dei controlli: il bordo tocca il proprio fg o la superficie della card
+    ("CTkEntry", "border_color", "CTkEntry", "fg_color", 3.0),
+    ("CTkComboBox", "border_color", "CTkComboBox", "fg_color", 3.0),
+    ("CTkTextbox", "border_color", "CTkTextbox", "fg_color", 3.0),
+    ("CTkCheckBox", "border_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkRadioButton", "border_color", "CTkFrame", "fg_color", 3.0),
+    # confini dei piccoli controlli e delle loro parti
+    ("CTkSwitch", "fg_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkSwitch", "button_color", "CTkSwitch", "fg_color", 3.0),
+    ("CTkSwitch", "button_hover_color", "CTkSwitch", "fg_color", 3.0),
+    ("CTkProgressBar", "fg_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkSlider", "fg_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkSlider", "button_color", "CTkSlider", "fg_color", 3.0),
+    ("CTkSlider", "button_hover_color", "CTkSlider", "fg_color", 3.0),
+    ("CTkScrollbar", "button_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkScrollbar", "button_hover_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkTextbox", "scrollbar_button_color", "CTkTextbox", "fg_color", 3.0),
+    ("CTkTextbox", "scrollbar_button_hover_color", "CTkTextbox", "fg_color", 3.0),
+    # segmented: CTkSegmentedButton disegna ogni segmento come CTkButton con
+    # border_color = fg_color; il fill non selezionato non e' il confine.
+    ("CTkSegmentedButton", "fg_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkSegmentedButton", "fg_color", "CTkSegmentedButton", "unselected_color", 3.0),
+    ("CTkSegmentedButton", "selected_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkSegmentedButton", "selected_hover_color", "CTkFrame", "fg_color", 3.0),
+    (
+        "CTkSegmentedButton",
+        "unselected_hover_color",
+        "CTkSegmentedButton",
+        "unselected_color",
+        3.0,
+    ),
+    # dropdown e bottoni freccia: hover contro lo stato di riposo che sostituisce
+    ("DropdownMenu", "hover_color", "DropdownMenu", "fg_color", 3.0),
+    ("CTkComboBox", "button_hover_color", "CTkComboBox", "button_color", 3.0),
+    ("CTkOptionMenu", "button_hover_color", "CTkOptionMenu", "button_color", 3.0),
+    # hover dei riempimenti azione non brand
+    ("CTkCheckBox", "hover_color", "CTkFrame", "fg_color", 3.0),
+    ("CTkRadioButton", "hover_color", "CTkFrame", "fg_color", 3.0),
+]
+
+
+def test_theme_json_boundaries_and_hovers_reach_three_to_one() -> None:
+    theme = theme_json()
     failures = []
-    for block_name, block in theme_json().items():
-        if not isinstance(block, dict):
-            continue
-        has_border = any(
-            block.get(key)
-            for key in ("border_width", "border_width_unchecked", "border_width_checked")
-        )
-        if not has_border or "border_color" not in block:
-            continue
-        assert block_name in adjacent_surface, f"bordo non classificato: {block_name}"
+    for block, field, reference_block, reference_field, threshold in THEME_TRANSITIONS:
         for index, appearance in ((0, "light"), (1, "dark")):
-            border = block["border_color"][index]
-            if adjacent_surface[block_name] == "fg_color":
-                fills = [block["fg_color"][index]]
-            else:
-                fills = light_surfaces if index == 0 else dark_surfaces
-            for fill in fills:
-                ratio = contrast(border, fill)
-                if ratio < 3.0:
-                    failures.append(
-                        f"{appearance} {block_name}: bordo {border} su {fill} {ratio:.2f} < 3.0"
-                    )
-    assert not failures, "bordi sotto 3:1:\n" + "\n".join(failures)
+            value = theme[block][field][index]
+            reference = theme[reference_block][reference_field][index]
+            ratio = contrast(value, reference)
+            if ratio < threshold:
+                failures.append(
+                    f"{appearance} {block}.{field} {value} su "
+                    f"{reference_block}.{reference_field} {reference} "
+                    f"{ratio:.2f} < {threshold}"
+                )
+    assert not failures, "transizioni sotto 3:1:\n" + "\n".join(failures)
+
+
+def palette_hex_values() -> set[str]:
+    return {value.upper() for pair in ui_theme.PALETTE.values() for value in pair}
+
+
+def test_theme_json_colors_are_palette_values() -> None:
+    """Ogni colore del tema deve essere tracciabile a ui_theme (niente hex orfani)."""
+    allowed = palette_hex_values()
+    offenders: list[str] = []
+
+    def walk(node, path: str) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                walk(value, f"{path}.{key}")
+        elif isinstance(node, list):
+            for position, value in enumerate(node):
+                walk(value, f"{path}[{position}]")
+        elif isinstance(node, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", node):
+            if node.upper() not in allowed:
+                offenders.append(f"{path}: {node}")
+
+    walk(theme_json(), "theme")
+    assert not offenders, "colori fuori da ui_theme:\n" + "\n".join(offenders)
+
+
+def test_success_button_boundary_is_its_border_not_its_fill() -> None:
+    """Il confine del bottone verde e' il bordo 1px line_control, non il fill.
+
+    In dark il fill brand (success_fill 2.56:1 su bg, 2.30:1 su surface) e il suo
+    hover (1.25 / 1.13) stanno sotto 3:1 per costruzione. Non inventare un nuovo
+    verde: il bottone disegna border_width=1 con line_control, che passa 3:1 su
+    bg, surface e raised in entrambe le apparenze. Non riaprire questo punto.
+    """
+    for fill, background in SUCCESS_FILL_EXEMPT_PAIRS:
+        ratio = contrast(
+            ui_theme.PALETTE[fill][1], ui_theme.PALETTE[background][1]
+        )
+        assert ratio < 3.0, (
+            f"dark {fill}/{background} {ratio:.2f}: se il fill supera 3:1 "
+            "l'esenzione non serve piu'"
+        )
+    for index, appearance in ((0, "light"), (1, "dark")):
+        for background in ("bg", "surface", "raised"):
+            ratio = contrast(
+                ui_theme.PALETTE["line_control"][index],
+                ui_theme.PALETTE[background][index],
+            )
+            assert ratio >= 3.0, (
+                f"{appearance}: bordo line_control/{background} {ratio:.2f} < 3.0"
+            )
+    source = APP_UI.read_text(encoding="utf-8")
+    start = source.index("self.btn_add_queue = ctk.CTkButton(")
+    end = source.index("self.btn_add_queue.pack(", start)
+    block = source[start:end]
+    assert "border_width=1" in block, "il bottone coda non disegna il bordo"
+    assert 'border_color=ui_theme.color("line_control")' in block, (
+        "il bordo del bottone coda non usa il token line_control"
+    )
 
 
 def test_theme_path_is_next_to_the_module() -> None:
@@ -318,6 +424,24 @@ def test_register_fonts_is_idempotent(tmp_path) -> None:
     assert ui_theme.register_fonts(target, run=fake_run) is True
     assert len(calls) == 1, "la seconda chiamata non deve rifare la cache"
     assert {name: (target / name).stat().st_mtime_ns for name in FONT_HASHES} == stamps
+
+
+def test_fc_cache_failure_is_logged_without_blocking(tmp_path, caplog) -> None:
+    def failing_run(args, **kwargs):
+        return subprocess.CompletedProcess(
+            args, 1, stdout="", stderr="riga uno\nultima riga\n"
+        )
+
+    target = tmp_path / "fonts"
+    with caplog.at_level(logging.WARNING, logger="ui_theme_under_test"):
+        assert ui_theme.register_fonts(target, run=failing_run) is True
+    for name in FONT_HASHES:
+        assert (target / name).is_file()
+    messages = [record.getMessage() for record in caplog.records]
+    assert any(
+        "fc-cache" in message and "1" in message and "ultima riga" in message
+        for message in messages
+    ), messages
 
 
 def test_app_has_no_color_or_font_literals() -> None:

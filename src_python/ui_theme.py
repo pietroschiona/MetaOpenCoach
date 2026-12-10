@@ -62,7 +62,9 @@ PALETTE: dict[str, tuple[str, str]] = {
     "danger_soft": ("#F3E1DD", "#3A1710"),
     # riempimenti dei bottoni: servono >=4.5:1 con testo bianco in entrambi i temi.
     # Il verde scuro #2FBF71 non regge il bianco (2.38), quindi il bottone resta
-    # sul verde #17663F in tutti e due gli appearance.
+    # sul verde #17663F in tutti e due gli appearance. In dark quel verde e'
+    # 2.30-2.56:1 sulle superfici: il suo confine non e' il fill ma il bordo 1px
+    # line_control (>=3:1 su bg/surface/raised).
     "primary_fill": ("#D9350F", "#D9350F"),
     "primary_fill_hover": ("#E22F10", "#E22F10"),
     "success_fill": ("#17663F", "#17663F"),
@@ -148,7 +150,18 @@ def register_fonts(dest_dir: Path | None = None, run=None) -> bool:
         if copied and sys.platform.startswith("linux"):
             runner = run or subprocess.run
             fc_cache = shutil.which("fc-cache") or "/usr/bin/fc-cache"
-            runner([fc_cache, "-f"], check=False, capture_output=True)
+            result = runner(
+                [fc_cache, "-f"], check=False, capture_output=True, text=True
+            )
+            returncode = getattr(result, "returncode", 0)
+            if returncode:
+                stderr = getattr(result, "stderr", "") or ""
+                tail = "\n".join(stderr.strip().splitlines()[-3:])
+                logger.warning(
+                    "fc-cache -f e' uscito con codice %s%s",
+                    returncode,
+                    f": {tail}" if tail else "",
+                )
 
         _REGISTERED = True
         return True

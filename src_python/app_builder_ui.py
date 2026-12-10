@@ -669,7 +669,7 @@ class AppBuilderUI(ctk.CTk):
             height=45,
             fg_color=ui_theme.color("success_fill"),
             hover_color=ui_theme.color("success_fill_hover"),
-            command=self.add_to_queue,
+            command=self.add_to_queue, border_width=1, border_color=ui_theme.color("line_control"),
         )
         self.btn_add_queue.pack(fill="x")
 

@@ -22,8 +22,12 @@ PAIRS = {
         ("--ink-3", "--raised", 4.5),
         ("--signal-ink", "--bg", 4.5),
         ("--signal-ink", "--surface", 4.5),
+        ("--signal-ink", "--raised", 4.5),
         ("--on-signal", "--signal-fill", 4.5),
+        ("--on-signal", "--signal", 4.5),
+        ("--ink-3", "--rail", 4.5),
         ("--signal", "--bg", 3.0),
+        ("--line-focus", "--surface", 3.0),
         ("--line-strong", "--bg", 3.0),
         ("--line-focus", "--bg", 3.0),
         ("--success", "--success-soft", 4.5),
@@ -42,8 +46,12 @@ PAIRS = {
         ("--ink-3", "--raised", 4.5),
         ("--signal-ink", "--bg", 4.5),
         ("--signal-ink", "--surface", 4.5),
+        ("--signal-ink", "--raised", 4.5),
         ("--on-signal", "--signal-fill", 4.5),
+        ("--on-signal", "--signal", 4.5),
+        ("--ink-3", "--rail", 4.5),
         ("--signal", "--bg", 3.0),
+        ("--line-focus", "--surface", 3.0),
         ("--line-strong", "--bg", 3.0),
         ("--line-focus", "--bg", 3.0),
         ("--success", "--success-soft", 4.5),
@@ -105,15 +113,35 @@ def test_contrast_pairs() -> None:
     assert not failures, "coppie sotto soglia:\n" + "\n".join(failures)
 
 
-def test_at_most_two_font_families() -> None:
+def test_single_font_family() -> None:
     dark, _ = themes()
     families = {
         value.split(",")[0].strip().strip('"')
         for name, value in dark.items()
         if name.startswith("--font-")
     }
-    assert len(families) <= 2, f"famiglie tipografiche: {sorted(families)}"
-    assert families == {"Atkinson Hyperlegible", "Barlow Condensed"}
+    assert families == {"Atkinson Hyperlegible"}, f"famiglie tipografiche: {sorted(families)}"
+    assert dark["--font-ui"] == dark["--font-display"]
+
+
+def test_type_scale_is_calibrated_for_atkinson() -> None:
+    dark, _ = themes()
+    expected = {
+        "--text-display": "32px",
+        "--text-h2": "23px",
+        "--text-number-xl": "40px",
+        "--text-number-l": "26px",
+    }
+    assert {name: dark[name] for name in expected} == expected
+    assert float(dark["--leading-tight"].rstrip("px")) >= 1.15
+
+
+def test_only_atkinson_fonts_are_declared() -> None:
+    fonts = (BUILD / "css" / "fonts.css").read_text(encoding="utf-8")
+    declared = set(re.findall(r'font-family:\s*"([^"]+)"', fonts))
+    assert declared == {"Atkinson Hyperlegible"}, f"famiglie @font-face: {sorted(declared)}"
+    assets = {path.name for path in (BUILD / "fonts").iterdir()}
+    assert not [name for name in assets if "barlow" in name.lower()], f"asset Barlow residui: {sorted(assets)}"
 
 
 def test_no_literal_hex_outside_tokens() -> None:

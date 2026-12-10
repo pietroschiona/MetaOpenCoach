@@ -28,7 +28,7 @@
   --line-focus: #FF6A4A;      /* anello di focus: 6.30:1 su canvas */
 
   /* --- segnale --- */
-  --signal: #EB3B1C;          /* vermiglio di marca: marchi, serie, rischio */
+  --signal: #E22F10;          /* vermiglio di marca: marchi, serie, rischio; bianco 4.52:1 */
   --signal-fill: #D9350F;     /* riempimento azione primaria: bianco 4.70:1 */
   --signal-ink: #FF6A4A;      /* vermiglio come testo su scuro: 6.30:1 */
   --signal-soft: #3A1710;     /* fondo badge di rischio */
@@ -44,17 +44,17 @@
 
   /* --- tipografia --- */
   --font-ui: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
 
-  --text-display: 34px;   /* titolo pagina, Condensed 700 */
-  --text-h2: 22px;        /* titolo sezione, Condensed 700 */
-  --text-h3: 17px;        /* titolo blocco, Barlow 600 */
-  --text-body: 16px;      /* corpo, Barlow 400 */
-  --text-small: 15px;     /* controlli, Barlow 500 */
-  --text-meta: 13px;      /* unità, note, Barlow 400 */
-  --text-micro: 12px;     /* etichetta maiuscola, Barlow 600, tracking .08em */
-  --text-number-xl: 44px; /* numero metrico, Condensed 600 tabular */
-  --text-number-l: 28px;  /* numero in tabella, Condensed 600 tabular */
+  --text-display: 32px;   /* titolo pagina, Atkinson 700 */
+  --text-h2: 23px;        /* titolo sezione, Atkinson 700 */
+  --text-h3: 17px;        /* titolo blocco, Atkinson 700 */
+  --text-body: 16px;      /* corpo, Atkinson 400 */
+  --text-small: 15px;     /* controlli, Atkinson 400 */
+  --text-meta: 13px;      /* unità, note, Atkinson 400 */
+  --text-micro: 12px;     /* etichetta maiuscola, Atkinson 700, tracking .08em */
+  --text-number-xl: 40px; /* numero metrico, Atkinson 700 tabular */
+  --text-number-l: 26px;  /* numero in tabella, Atkinson 700 tabular */
 
   --leading-tight: 1.15;
   --leading-snug: 1.35;
@@ -113,7 +113,7 @@ body.light-mode {
   --line-strong: #8A8478;     /* 3.26:1 su canvas */
   --line-focus: #A8270D;      /* 6.23:1 su canvas */
 
-  --signal: #EB3B1C;
+  --signal: #E22F10;      /* bianco 4.52:1, canvas 3.97:1 */
   --signal-fill: #D9350F;
   --signal-ink: #A8270D;      /* 6.23:1 su canvas, 7.09:1 su surface */
   --signal-soft: #FBE3DE;

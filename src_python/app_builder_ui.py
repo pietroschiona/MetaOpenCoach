@@ -7,6 +7,7 @@ import subprocess
 import re
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
+import ui_theme
 
 # ═══════════════════════════════════════════════════════════════
 # LOCALIZATION — UI strings (EN / IT)
@@ -190,8 +191,8 @@ class ToolTip:
             tw,
             text=self.text,
             justify="left",
-            fg_color=("gray85", "gray25"),
-            text_color=("black", "white"),
+            fg_color=ui_theme.color("raised"),
+            text_color=ui_theme.color("ink"),
             corner_radius=6,
             padx=10,
             pady=10,
@@ -207,12 +208,12 @@ class ToolTip:
 class Card(ctk.CTkFrame):
     def __init__(self, master, title, **kwargs):
         super().__init__(
-            master, fg_color=("gray85", "gray20"), corner_radius=10, **kwargs
+            master, fg_color=ui_theme.color("surface"), corner_radius=10, **kwargs
         )
         self.title_label = None
         if title:
             lbl = ctk.CTkLabel(
-                self, text=title, font=ctk.CTkFont(size=16, weight="bold")
+                self, text=title, font=ui_theme.font(16, "bold")
             )
             lbl.pack(anchor="w", padx=15, pady=(15, 5))
             self.title_label = lbl
@@ -226,8 +227,7 @@ DATA_INPUT_DIR = os.path.join(BASE_DIR, "data_input")
 ORCHESTRATORE_PATH = os.path.join(BASE_DIR, "src_python", "orchestrator.py")
 
 # Layout and Theme
-ctk.set_appearance_mode("System")
-ctk.set_default_color_theme("blue")
+ui_theme.apply_theme()
 
 # Map: module_id → env var produced for geco5gemini.py
 _MODULE_ENV_MAP = {
@@ -357,8 +357,8 @@ class AppBuilderUI(ctk.CTk):
         desc_lbl = ctk.CTkLabel(
             card.content,
             text=description,
-            font=ctk.CTkFont(size=12),
-            text_color=("gray50", "gray60"),
+            font=ui_theme.font(12),
+            text_color=ui_theme.color("ink_3"),
         )
         desc_lbl.pack(anchor="w", pady=(0, 8))
 
@@ -377,7 +377,7 @@ class AppBuilderUI(ctk.CTk):
         tb = ctk.CTkTextbox(
             card.content,
             height=textbox_height,
-            font=ctk.CTkFont(family="Consolas", size=11),
+            font=ui_theme.font(12),
         )
         tb.insert("1.0", default_content)
         tb.pack_forget()  # Nascosta di default (modalità AI)
@@ -421,7 +421,7 @@ class AppBuilderUI(ctk.CTk):
         # --- Language selector (top-right) ---
         lang_frame = ctk.CTkFrame(self, fg_color="transparent")
         lang_frame.pack(anchor="ne", padx=15, pady=5)
-        ctk.CTkLabel(lang_frame, text="\U0001f310", font=ctk.CTkFont(size=13)).pack(
+        ctk.CTkLabel(lang_frame, text="\U0001f310", font=ui_theme.font(13)).pack(
             side="left", padx=4
         )
         ctk.CTkOptionMenu(
@@ -451,7 +451,7 @@ class AppBuilderUI(ctk.CTk):
         self.lbl_title = ctk.CTkLabel(
             self.left_col,
             text="App Batch Generator",
-            font=ctk.CTkFont(size=24, weight="bold"),
+            font=ui_theme.font(24, "bold"),
         )
         self.lbl_title.pack(pady=(10, 20))
 
@@ -469,8 +469,8 @@ class AppBuilderUI(ctk.CTk):
         self.lbl_app_name_desc = ctk.CTkLabel(
             self.c_app_settings.content,
             text=S["app_name_desc"],
-            font=ctk.CTkFont(size=11),
-            text_color="gray",
+            font=ui_theme.font(12),
+            text_color=ui_theme.color("ink_3"),
             justify="left"
         )
         self.lbl_app_name_desc.pack(anchor="w")
@@ -548,7 +548,7 @@ class AppBuilderUI(ctk.CTk):
         self.lbl_adv = ctk.CTkLabel(
             self.c_ai.content,
             text=S["advanced"],
-            font=ctk.CTkFont(size=11, weight="bold"),
+            font=ui_theme.font(12, "bold"),
         )
         self.lbl_adv.pack(anchor="w")
 
@@ -556,7 +556,7 @@ class AppBuilderUI(ctk.CTk):
         adv_frame.pack(fill="x", pady=(0, 5))
 
         self.lbl_temp = ctk.CTkLabel(
-            adv_frame, text=S["ai_temp"] + ":", font=ctk.CTkFont(size=11)
+            adv_frame, text=S["ai_temp"] + ":", font=ui_theme.font(12)
         )
         self.lbl_temp.pack(side="left", padx=(0, 5))
         self.entry_temp = ctk.CTkEntry(
@@ -638,8 +638,8 @@ class AppBuilderUI(ctk.CTk):
         self.lbl_goal_hint = ctk.CTkLabel(
             self.c_goal.content,
             text=S["primary_goal_desc"],
-            font=ctk.CTkFont(size=11),
-            text_color=("gray50", "gray60"),
+            font=ui_theme.font(12),
+            text_color=ui_theme.color("ink_3"),
         )
         self.lbl_goal_hint.pack(anchor="w", pady=(0, 5))
         self.entry_primary_goal = ctk.CTkEntry(
@@ -665,10 +665,10 @@ class AppBuilderUI(ctk.CTk):
         self.btn_add_queue = ctk.CTkButton(
             self.c_export.content,
             text="➕ " + S["add_queue"],
-            font=ctk.CTkFont(size=16, weight="bold"),
+            font=ui_theme.font(16, "bold"),
             height=45,
-            fg_color="#2b7b41",
-            hover_color="#1e5c30",
+            fg_color=ui_theme.color("success_fill"),
+            hover_color=ui_theme.color("success_fill_hover"),
             command=self.add_to_queue,
         )
         self.btn_add_queue.pack(fill="x")
@@ -702,7 +702,7 @@ class AppBuilderUI(ctk.CTk):
             ctl_frame,
             text="\U0001f680 " + S["btn_start"],
             height=55,
-            font=ctk.CTkFont(size=18, weight="bold"),
+            font=ui_theme.font(18, "bold"),
             command=self.start_generation_loop,
         )
         self.btn_generate.grid(row=0, column=0, sticky="ew", padx=(0, 5))
@@ -711,9 +711,9 @@ class AppBuilderUI(ctk.CTk):
             ctl_frame,
             text="\U0001f6d1 " + S["btn_stop"],
             height=55,
-            font=ctk.CTkFont(size=18, weight="bold"),
-            fg_color="#b82121",
-            hover_color="#8a1717",
+            font=ui_theme.font(18, "bold"),
+            fg_color=ui_theme.color("danger_fill"),
+            hover_color=ui_theme.color("danger_fill_hover"),
             state="disabled",
             command=self.cancel_generation,
         )
@@ -738,7 +738,7 @@ class AppBuilderUI(ctk.CTk):
         self.console_textbox = ctk.CTkTextbox(
             self.c_logs.content,
             height=400,
-            font=ctk.CTkFont(family="Consolas", size=12),
+            font=ui_theme.font(12),
         )
         self.console_textbox.pack(fill="both", expand=True)
 
@@ -828,7 +828,7 @@ class AppBuilderUI(ctk.CTk):
 
         # Queue empty label (if visible)
         for w in self.queue_frame.winfo_children():
-            if isinstance(w, ctk.CTkLabel) and w.cget("text_color") == "gray":
+            if isinstance(w, ctk.CTkLabel) and w.cget("text_color") == ui_theme.color("ink_3"):
                 w.configure(text=S["queue_empty"])
 
         # Tooltip
@@ -869,7 +869,7 @@ class AppBuilderUI(ctk.CTk):
         if file_path:
             self.selected_file_path = file_path
             self.lbl_selected_file.configure(
-                text=f"✅ {os.path.basename(file_path)}", text_color="green"
+                text=f"✅ {os.path.basename(file_path)}", text_color=ui_theme.color("success")
             )
 
     def append_log(self, text):
@@ -884,7 +884,7 @@ class AppBuilderUI(ctk.CTk):
 
         if not self.generation_queue:
             ctk.CTkLabel(
-                self.queue_frame, text=self._S("queue_empty"), text_color="gray"
+                self.queue_frame, text=self._S("queue_empty"), text_color=ui_theme.color("ink_3")
             ).pack(pady=10)
             self.queue_frame.update_idletasks()  # Force UI refresh
             return
@@ -892,7 +892,7 @@ class AppBuilderUI(ctk.CTk):
         for index, item in enumerate(self.generation_queue):
             sport, doc_path, _ = item
             frame = ctk.CTkFrame(
-                self.queue_frame, fg_color=("gray85", "gray25"), corner_radius=5
+                self.queue_frame, fg_color=ui_theme.color("raised"), corner_radius=5
             )
             frame.pack(fill="x", padx=5, pady=2)
 
@@ -907,8 +907,8 @@ class AppBuilderUI(ctk.CTk):
                 frame,
                 text="🗑️",
                 width=30,
-                fg_color="#b82121",
-                hover_color="#8a1717",
+                fg_color=ui_theme.color("danger_fill"),
+                hover_color=ui_theme.color("danger_fill_hover"),
                 command=lambda i=index: self.remove_from_queue(i),
             )
             btn_remove.pack(side="right", padx=5, pady=5)
@@ -938,7 +938,7 @@ class AppBuilderUI(ctk.CTk):
             self.selected_file_path = doc_path
             if doc_path:
                 self.lbl_selected_file.configure(
-                    text=f"✅ {os.path.basename(doc_path)}", text_color="green"
+                    text=f"✅ {os.path.basename(doc_path)}", text_color=ui_theme.color("success")
                 )
 
             self.combo_url.set(ai_settings.get(
@@ -1070,7 +1070,7 @@ class AppBuilderUI(ctk.CTk):
             self.entry_sport.delete(0, "end")
             self.selected_file_path = None
             self.lbl_selected_file.configure(
-                text=self._S("no_file"), text_color="gray")
+                text=self._S("no_file"), text_color=ui_theme.color("ink_3"))
             self.app_name_var.set("")
             self.append_log(f"✅ Added to queue: '{sport_name}'\n")
         except Exception as e:
@@ -1344,6 +1344,7 @@ class AppBuilderUI(ctk.CTk):
 
 
 if __name__ == "__main__":
+    ui_theme.register_fonts()
     try:
         app = AppBuilderUI()
         app.update_queue_ui()

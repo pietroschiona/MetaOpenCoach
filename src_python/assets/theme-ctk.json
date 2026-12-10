@@ -1,6 +1,11 @@
 {
-  "_commenta": "Tema CustomTkinter del compilatore, derivato da tokens.css. CustomTkinter legge ogni colore come [light, dark]. Le famiglie Barlow sono richieste: se assenti il tema resta valido ma il testo cade sul fallback di sistema.",
+  "_commenta": {
+    "testo": "Tema CustomTkinter del compilatore, derivato da tokens.css. CustomTkinter legge ogni colore come [light, dark]: il primo valore e' il chiaro. La famiglia Atkinson Hyperlegible e' quella registrata da src_python/assets/fonts; se manca, il tema resta valido ma il testo cade sul fallback di sistema."
+  },
   "CTk": {
+    "fg_color": ["#F2F0EB", "#14181C"]
+  },
+  "CTkToplevel": {
     "fg_color": ["#F2F0EB", "#14181C"]
   },
   "CTkFrame": {
@@ -8,27 +13,29 @@
     "border_width": 0,
     "fg_color": ["#FFFFFF", "#1C2228"],
     "top_fg_color": ["#E7E3DA", "#26303A"],
-    "border_color": ["#C9C3B8", "#33404C"]
+    "border_color": ["#55606A", "#8C97A2"]
   },
   "CTkButton": {
     "corner_radius": 4,
     "border_width": 0,
     "fg_color": ["#D9350F", "#D9350F"],
-    "hover_color": ["#B82A0C", "#B82A0C"],
-    "border_color": ["#8A8478", "#5A6874"],
+    "hover_color": ["#E22F10", "#E22F10"],
+    "border_color": ["#55606A", "#8C97A2"],
     "text_color": ["#FFFFFF", "#FFFFFF"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#FFFFFF", "#FFFFFF"]
   },
   "CTkLabel": {
     "corner_radius": 0,
+    "border_width": 0,
     "fg_color": "transparent",
+    "border_color": ["#55606A", "#8C97A2"],
     "text_color": ["#14181C", "#F2F0EB"]
   },
   "CTkEntry": {
     "corner_radius": 4,
     "border_width": 1,
     "fg_color": ["#FFFFFF", "#26303A"],
-    "border_color": ["#8A8478", "#5A6874"],
+    "border_color": ["#55606A", "#8C97A2"],
     "text_color": ["#14181C", "#F2F0EB"],
     "placeholder_text_color": ["#55606A", "#8C97A2"]
   },
@@ -36,11 +43,11 @@
     "corner_radius": 4,
     "border_width": 2,
     "fg_color": ["#D9350F", "#D9350F"],
-    "border_color": ["#8A8478", "#5A6874"],
-    "hover_color": ["#B82A0C", "#B82A0C"],
+    "border_color": ["#55606A", "#8C97A2"],
+    "hover_color": ["#E22F10", "#E22F10"],
     "checkmark_color": ["#FFFFFF", "#FFFFFF"],
     "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#55606A", "#8C97A2"]
   },
   "CTkSwitch": {
     "corner_radius": 1000,
@@ -51,24 +58,24 @@
     "button_color": ["#FFFFFF", "#F2F0EB"],
     "button_hover_color": ["#F2F0EB", "#A8B0B8"],
     "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#55606A", "#8C97A2"]
   },
   "CTkRadioButton": {
     "corner_radius": 1000,
     "border_width_checked": 6,
     "border_width_unchecked": 2,
     "fg_color": ["#D9350F", "#D9350F"],
-    "border_color": ["#8A8478", "#5A6874"],
-    "hover_color": ["#B82A0C", "#B82A0C"],
+    "border_color": ["#55606A", "#8C97A2"],
+    "hover_color": ["#E22F10", "#E22F10"],
     "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#55606A", "#8C97A2"]
   },
   "CTkProgressBar": {
     "corner_radius": 0,
     "border_width": 0,
     "fg_color": ["#C9C3B8", "#33404C"],
     "progress_color": ["#EB3B1C", "#EB3B1C"],
-    "border_color": ["#8A8478", "#5A6874"]
+    "border_color": ["#55606A", "#8C97A2"]
   },
   "CTkSlider": {
     "corner_radius": 1000,
@@ -86,17 +93,17 @@
     "button_color": ["#DCD7CC", "#33404C"],
     "button_hover_color": ["#C9C3B8", "#5A6874"],
     "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#55606A", "#8C97A2"]
   },
   "CTkComboBox": {
     "corner_radius": 4,
     "border_width": 1,
     "fg_color": ["#FFFFFF", "#26303A"],
-    "border_color": ["#8A8478", "#5A6874"],
+    "border_color": ["#55606A", "#8C97A2"],
     "button_color": ["#E7E3DA", "#33404C"],
     "button_hover_color": ["#C9C3B8", "#5A6874"],
     "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#55606A", "#8C97A2"]
   },
   "CTkScrollbar": {
     "corner_radius": 1000,
@@ -110,17 +117,17 @@
     "border_width": 1,
     "fg_color": ["#E7E3DA", "#1C2228"],
     "selected_color": ["#D9350F", "#D9350F"],
-    "selected_hover_color": ["#B82A0C", "#B82A0C"],
+    "selected_hover_color": ["#E22F10", "#E22F10"],
     "unselected_color": ["#E7E3DA", "#1C2228"],
     "unselected_hover_color": ["#DCD7CC", "#26303A"],
     "text_color": ["#14181C", "#F2F0EB"],
-    "text_color_disabled": ["#8A8478", "#5A6874"]
+    "text_color_disabled": ["#55606A", "#8C97A2"]
   },
   "CTkTextbox": {
     "corner_radius": 4,
     "border_width": 1,
     "fg_color": ["#FFFFFF", "#1C2228"],
-    "border_color": ["#8A8478", "#5A6874"],
+    "border_color": ["#55606A", "#8C97A2"],
     "text_color": ["#14181C", "#F2F0EB"],
     "scrollbar_button_color": ["#9A9488", "#4A5864"],
     "scrollbar_button_hover_color": ["#7E786D", "#5A6874"]
@@ -129,9 +136,9 @@
     "label_fg_color": ["#E7E3DA", "#26303A"]
   },
   "CTkFont": {
-    "macOS": { "family": "Barlow", "size": 15, "weight": "normal" },
-    "Windows": { "family": "Barlow", "size": 15, "weight": "normal" },
-    "Linux": { "family": "Barlow", "size": 15, "weight": "normal" }
+    "macOS": { "family": "Atkinson Hyperlegible", "size": 15, "weight": "normal" },
+    "Windows": { "family": "Atkinson Hyperlegible", "size": 15, "weight": "normal" },
+    "Linux": { "family": "Atkinson Hyperlegible", "size": 15, "weight": "normal" }
   },
   "CTkToolTip": {
     "corner_radius": 4,

@@ -59,7 +59,7 @@ class QueueRow(ctk.CTkFrame):
     def __init__(self, master, index: int, sport: str, filename: str, on_edit, on_remove): ...
 
 class PreviewTree(ctk.CTkTextbox):
-    """Anteprima iniezione: testo monospazio, sola lettura, 240 px."""
+    """Anteprima iniezione: testo Atkinson, sola lettura, 240 px."""
 ```
 
 `Section` sostituisce `Card` (`app_builder_ui.py:180-230`) ma non usa `corner_radius`: le sezioni si
@@ -111,7 +111,7 @@ Due sotto-colonne dentro la colonna form (480):
 |---|---|
 | `CTkFrame` + 8 `CTkButton` quiet allineati a sinistra | l'attivo ha barra vermiglia a sinistra |
 | `CTkSegmentedButton(["Genera con AI", "Scrivo io"])` | sostituisce i 7 segmented identici |
-| `CTkTextbox` altezza 200, monospazio 12 | visibile solo in "Scrivo io" |
+| `CTkTextbox` altezza 200, Atkinson 12 | visibile solo in "Scrivo io" |
 | `CTkLabel` meta con conteggio caratteri | 13px `--ink-3` |
 | `Field` obiettivo primario | in fondo, dentro la stessa sezione |
 
@@ -139,7 +139,7 @@ Colonna destra, dall'alto:
 |---|---|---|
 | Anteprima iniezione | 240 | `PreviewTree` sola lettura: coppie chiave/valore di ciò che verrà scritto |
 | Coda compatta | 160 | numero, sport, file, stato (in attesa / in corso / fatto / errore) |
-| Log | resto | console monospazio con scroll, autoscroll solo se l'utente è in fondo |
+| Log | resto | console Atkinson con scroll, autoscroll solo se l'utente è in fondo |
 
 ## 7. Threading e stato
 
@@ -185,9 +185,9 @@ Sostituisce i `messagebox` a `app_builder_ui.py:980, 985, 994, 1077, 1143, 1149,
 | Voce del rail passi | 44 | 15/500 |
 | Campo (input) | 40 | 15/400 |
 | Etichetta campo | 20 | 15/500 |
-| Riga coda | 48 | 15/400 + 28/600 per il numero |
+| Riga coda | 48 | 15/400 + 28/700 per il numero |
 | Bottone | 40 (primario 44) | 15/500 |
-| Console | 260 | 12 monospazio |
+| Console | 260 | 12 Atkinson |
 
 Padding: 16 orizzontale nel form, 12 tra campi, 24 tra sezioni. Nessun `pady=15` sparso: le costanti
 vivono in un dizionario `SPACE = {1:4, 2:8, 3:12, 4:16, 5:24, 6:32}`.

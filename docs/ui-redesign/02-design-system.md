@@ -107,11 +107,11 @@ faccia. Nessuna seconda famiglia, nemmeno per la console.
 | Token | Famiglia | Peso | Dimensione / interlinea | Uso |
 |---|---|---|---|---|
 | `--text-display` | Atkinson Hyperlegible | 700 | 32 / 1.15 | Titolo pagina (una per schermata) |
-| `--text-h2` | Atkinson Hyperlegible | 700 | 23 / 1.2 | Titolo di sezione |
+| `--text-h2` | Atkinson Hyperlegible | 700 | 23 / 1.15 | Titolo di sezione |
 | `--text-h3` | Atkinson Hyperlegible | 700 | 17 / 1.35 | Titolo di blocco, nome atleta in tabella |
 | `--text-body` | Atkinson Hyperlegible | 400 | 16 / 1.55 | Paragrafi, chat, descrizioni |
-| `--text-small` | Atkinson Hyperlegible | 400 | 15 / 1.4 | Etichette di campo, voci di navigazione |
-| `--text-meta` | Atkinson Hyperlegible | 400 | 13 / 1.4 | Unità, timestamp, aiuto |
+| `--text-small` | Atkinson Hyperlegible | 400 | 15 / 1.55 | Etichette di campo, voci di navigazione |
+| `--text-meta` | Atkinson Hyperlegible | 400 | 13 / 1.55 | Unità, timestamp, aiuto |
 | `--text-micro` | Atkinson Hyperlegible | 700 | 12 / 1.2, tracking `.08em`, maiuscolo | Etichetta di sezione, colonna di tabella |
 | `--text-number-xl` | Atkinson Hyperlegible | 700 | 40 / 1, tabular | Numero metrico |
 | `--text-number-l` | Atkinson Hyperlegible | 700 | 26 / 1, tabular | Numero in tabella |

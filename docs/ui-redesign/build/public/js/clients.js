@@ -536,6 +536,9 @@ const profileQuestions = [
                     }
                 } else {
                     const radarCtx = document.getElementById('clientRadarChart').getContext('2d');
+                    // A 390 px la card e' larga 173 px: le due etichette lunghe vanno a capo
+                    // e la card mobile e' piu' alta (app.css), altrimenti "Sleep Quality" e
+                    // "Goal Progress" escono dal canvas.
                     clientCharts.radar = new Chart(radarCtx, {
                         type: 'radar',
                         data: {
@@ -552,7 +555,7 @@ const profileQuestions = [
                                 borderColor: chartColors.line1,
                             }]
                         },
-                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: T('--ink-3', 'gray') } } }, scales: { r: { angleLines: { color: T('--line', 'gray') }, grid: { color: T('--line', 'gray') }, pointLabels: { color: T('--ink-3', 'gray') }, ticks: { display: false, backdropColor: 'transparent' }, suggestedMin: 0, suggestedMax: 100 } } }
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: T('--ink-3', 'gray') } } }, scales: { r: { angleLines: { color: T('--line', 'gray') }, grid: { color: T('--line', 'gray') }, pointLabels: { color: T('--ink-3', 'gray'), callback: function (label) { if (this.chart.width >= 260) return label; return { 'Sleep Quality': ['Sleep', 'Quality'], 'Goal Progress': ['Goal', 'Progress'] }[label] || label; } }, ticks: { display: false, backdropColor: 'transparent' }, suggestedMin: 0, suggestedMax: 100 } } }
                     });
                 }
             }

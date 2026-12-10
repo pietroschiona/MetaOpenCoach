@@ -8,6 +8,7 @@ docs/ui-redesign/build/screens/2026-12-10/.
 
 import json
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -30,26 +31,35 @@ def post(path, data, token=None):
         return json.loads(res.read() or b"{}")
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    post("/api/auth/register", CREDS)
-    token = post("/api/auth/login", CREDS)["token"]
-    post(
-        "/api/settings/ai-config",
-        {"apiKey": "test-key", "aiProvider": "custom", "aiBaseUrl": "http://127.0.0.1:9/v1", "aiModel": "test-model"},
-        token,
-    )
-    post(
-        "/api/users",
-        {
-            "id": ATHLETE,
-            "name": "Marco Rossi",
-            "emoji": "🏋",
-            "profile": {"1_primary_goal": "10 trazioni", "2_specific_goal": "10 trazioni", "3_experience": "6 anni"},
-            "benchmarkProfile": {"initialWeight": 80, "targetWeight": 75},
-        },
-        token,
-    )
+def register_or_reuse(creds):
+    """Registra il coach; su un server gia' seminato accetta "already exists"."""
+    try:
+        post("/api/auth/register", creds)
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode(errors="replace")
+        if exc.code != 400 or "already exists" not in body:
+            raise
+
+
+def seed_athlete(token):
+    """Crea atleta e primo check-in; su un server gia' seminato non li duplica."""
+    try:
+        post(
+            "/api/users",
+            {
+                "id": ATHLETE,
+                "name": "Marco Rossi",
+                "emoji": "🏋",
+                "profile": {"1_primary_goal": "10 trazioni", "2_specific_goal": "10 trazioni", "3_experience": "6 anni"},
+                "benchmarkProfile": {"initialWeight": 80, "targetWeight": 75},
+            },
+            token,
+        )
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode(errors="replace")
+        if exc.code == 400 and "already exists" in body:
+            return
+        raise
     post(
         f"/api/users/{ATHLETE}/progress",
         {
@@ -66,6 +76,18 @@ def main():
         },
         token,
     )
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    register_or_reuse(CREDS)
+    token = post("/api/auth/login", CREDS)["token"]
+    post(
+        "/api/settings/ai-config",
+        {"apiKey": "test-key", "aiProvider": "custom", "aiBaseUrl": "http://127.0.0.1:9/v1", "aiModel": "test-model"},
+        token,
+    )
+    seed_athlete(token)
 
     pages = [
         ("onboarding", "/onboarding.html"),

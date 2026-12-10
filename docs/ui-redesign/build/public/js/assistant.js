@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const riskLevel = (u.riskFactors?.riskLevel || 'unknown').toLowerCase();
                     if (riskLevel === 'high') opt.style.color = T('--signal-ink', 'gray');
                     else if (riskLevel === 'medium') opt.style.color = T('--signal-ink', 'gray');
-                    else if (riskLevel === 'low') opt.style.color = T('--line-strong', 'gray');
+                    else if (riskLevel === 'low') opt.style.color = T('--ink-2', 'gray');
 
                     userSelect.appendChild(opt);
                 });

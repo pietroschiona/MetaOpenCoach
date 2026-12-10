@@ -315,7 +315,7 @@ document.querySelectorAll('[id^="prompt-btn-"]').forEach(btn => {
                     } catch(e) {}
                 };
                 ws.onclose = () => {
-                    document.body.innerHTML = '<div style="display:flex; height:100vh; align-items:center; justify-content:center; background:var(--bg); color:var(--ink);"><h1>Server Disconnected</h1></div>';
+                    document.body.innerHTML = '<div class="disconnect-overlay"><h1>Server Disconnected</h1></div>';
                 };
             }
 

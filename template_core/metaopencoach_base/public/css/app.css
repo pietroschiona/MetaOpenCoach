@@ -650,6 +650,14 @@ textarea::placeholder {
   gap: var(--s-5);
 }
 
+.charts-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--ink-3);
+  font-size: 0.95em;
+  grid-column: 1 / -1;
+}
+
 .chart-frame {
   min-width: 0;
   /* Definite height: Chart.js (maintainAspectRatio:false) reads the parent's
@@ -982,6 +990,15 @@ textarea::placeholder {
   display: none !important;
 }
 
+.disconnect-overlay {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 /* ---------- roster ---------- */
 .roster-toolbar {
   display: flex;
@@ -1121,22 +1138,21 @@ textarea::placeholder {
   margin-bottom: var(--s-4);
 }
 
-/* Wrapper aggiunto da clients.js: a desktop resta aperto, a 390 si chiude
-   (il contenuto resta a un tocco di distanza). */
+/* Disclosure statico (nessun JS): a desktop i campi sono sempre visibili e il
+   controllo resta nascosto; a 390 il gruppo parte chiuso e la label lo apre. */
 .profile-fields-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 
-.profile-fields-details > summary {
-  cursor: pointer;
-  font-weight: 700;
-  padding: var(--s-3) 0;
-  border-top: var(--border) solid var(--line);
+.profile-toggle,
+.profile-toggle-label {
+  display: none;
 }
 
-.profile-fields-details > summary:hover {
-  color: var(--signal-ink);
+.profile-toggle:focus-visible + .profile-toggle-label {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .profile-form-group label {
@@ -1349,12 +1365,39 @@ textarea::placeholder {
 }
 
 .db-user-card {
-  padding: var(--s-4) 0;
-  border-top: var(--border) solid var(--line);
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-panel);
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-pop);
+}
+
+.db-user-card .card-header {
+  border-bottom: 2px solid var(--signal-ink);
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.db-user-card h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--signal-ink);
 }
 
 .db-user-card h3 {
   margin-bottom: var(--s-2);
+}
+
+.db-history-title {
+  margin-top: 20px;
+}
+
+.db-error {
+  color: var(--danger);
 }
 
 .db-cards-container {
@@ -1555,6 +1598,38 @@ textarea::placeholder {
 
   .progress-inputs .field {
     margin-bottom: var(--s-2);
+  }
+
+  .profile-toggle-label {
+    display: block;
+    cursor: pointer;
+    font-weight: 700;
+    padding: var(--s-3) 0;
+    border-top: var(--border) solid var(--line);
+  }
+
+  .profile-toggle-label:hover {
+    color: var(--signal-ink);
+  }
+
+  /* Checkbox nascosto ma ancora focusabile (niente display:none). */
+  .profile-toggle {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Default non spuntato = profilo chiuso; la label lo apre. Il contenitore
+     segue la .profile-disclosure, quindi lo stato va letto con :has(). */
+  .profile-disclosure:has(.profile-toggle:not(:checked)) + #profile-fields-container .profile-fields-grid {
+    display: none;
   }
 
   .profile-form-group {

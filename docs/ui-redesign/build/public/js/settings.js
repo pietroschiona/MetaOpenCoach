@@ -68,16 +68,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         return `<dt>${key}</dt><dd>${displayValue}</dd>`;
                     }).join('');
                     return `
-                        <div class="db-user-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 25px; margin-bottom: 30px; box-shadow: var(--shadow-pop);">
-                            <div class="card-header" style="border-bottom: 2px solid var(--signal-ink); padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
-                               <h2 style="margin:0; font-size: 1.5rem; color: var(--signal-ink);">${user.name}</h2>
+                        <div class="db-user-card">
+                            <div class="card-header">
+                               <h2>${user.name}</h2>
                                <span class="risk-label risk-${(user.riskFactors?.riskLevel || 'unknown').toLowerCase()}">${user.riskFactors?.riskLevel || 'N/A'}</span>
                             </div>
                             <div class="card-body">
                                 <div class="db-section">
                                     <h4>Profile & Background</h4>
                                     <dl>${profileHTML}</dl>
-                                    <h4 style="margin-top:20px">Historical Weight</h4>
+                                    <h4 class="db-history-title">Historical Weight</h4>
                                     <ul>${weightHistoryHTML || '<li>No data.</li>'}</ul>
                                 </div>
                                 <div class="db-section">
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     renderDatabaseView();
                 } catch (error) {
-                    dbContentWrapper.innerHTML = `<p class="no-alerts" style="color:var(--danger);">Unable to load database: ${error.message}</p>`;
+                    dbContentWrapper.innerHTML = `<p class="no-alerts db-error">Unable to load database: ${error.message}</p>`;
                 }
             }
 

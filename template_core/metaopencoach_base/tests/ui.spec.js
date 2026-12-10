@@ -118,6 +118,22 @@ test.describe.serial('Tabellone', () => {
     }
   });
 
+  test('4b. scheda: disclosure statico del profilo a 390 e 1440', async ({ page }) => {
+    await boot(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/scheda-atleta.html?id=${ATHLETE_ID}`);
+    await expect(page.locator('#athlete-title')).toHaveText('Marco Rossi');
+    const grid = page.locator('#profile-fields-container .profile-fields-grid');
+    const toggleLabel = page.locator('.profile-toggle-label');
+    await expect(grid).toHaveCount(1);
+    await expect(grid).toBeHidden();
+    await toggleLabel.click();
+    await expect(grid).toBeVisible();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(grid).toBeVisible();
+    await expect(toggleLabel).toBeHidden();
+  });
+
   test('5. check-in salva e aggiorna i grafici', async ({ page, request }) => {
     await request.post('/api/users', {
       headers: { Authorization: `Bearer ${token}` },

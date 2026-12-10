@@ -175,15 +175,14 @@ const profileQuestions = [
             }
 
             function generateFormFields() {
-                let html = '<details class="profile-fields-details" open><summary>Profilo atleta</summary><div class="profile-fields-grid">';
+                let html = '<div class="profile-fields-grid">';
                 let currentSection = '';
                 profileQuestions.forEach(q => {
                     if (q.section && q.section !== currentSection) {
                         currentSection = q.section;
                         html += `<h3 class="section-title">${currentSection}</h3>`;
                     }
-                    const wide = q.type === 'textarea' ? ' profile-form-group-wide' : '';
-                    html += `<div class="profile-form-group${wide}"><label for="${q.key}"><span class="question-title">${q.title}</span><span class="question-text">${q.question}</span></label>`;
+                    html += `<div class="profile-form-group"><label for="${q.key}"><span class="question-title">${q.title}</span><span class="question-text">${q.question}</span></label>`;
                     if (q.type === 'textarea') {
                         html += `<textarea id="${q.key}" class="form-control"></textarea>`;
                     } else if (q.type === 'select') {
@@ -199,10 +198,8 @@ const profileQuestions = [
                     }
                     html += `</div>`;
                 });
-                html += `</div></details>`;
+                html += `</div>`;
                 profileFieldsContainer.insertAdjacentHTML('afterbegin', html);
-                const details = profileFieldsContainer.querySelector('.profile-fields-details');
-                if (details && window.matchMedia('(max-width: 720px)').matches) details.open = false;
             }
 
             function updateClientDashboard(user) {
@@ -339,7 +336,7 @@ const profileQuestions = [
                 if (weightData.length === 0 && adherenceData.length === 0) {
                     const grids = document.querySelectorAll('.client-main-charts-grid, .client-secondary-charts-grid');
                     grids.forEach(g => g.innerHTML = `
-                    <div style="text-align:center;padding:2rem;color:var(--ink-3);font-size:0.95em;grid-column:1/-1;">
+                    <div class="charts-empty">
                         <p>📊 No data yet.</p>
                         <p>Add your first <strong>Weekly Check-in</strong> to see charts.</p>
                     </div>`);

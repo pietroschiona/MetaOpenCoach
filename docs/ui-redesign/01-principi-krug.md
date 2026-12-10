@@ -34,8 +34,8 @@ appearance of the things on the page accurately portray the relationships betwee
 lista hanno tutti lo stesso peso; `dashboard.html:25-42` quattro card identiche anche se una è una
 metrica di rischio. `style.css` usa ombre e bordi su quasi ogni contenitore.
 
-**Regola** — Un solo livello di rilievo per schermata: titolo in Barlow Condensed 34/700, numeri in
-Condensed 600 tabulare, corpo 16/400. Le sezioni si separano con una regola da 1px, non con una
+**Regola** — Un solo livello di rilievo per schermata: titolo in Atkinson Hyperlegible 32/700,
+numeri in Atkinson 40/700 tabulare, corpo 16/400. Le sezioni si separano con una regola da 1px, non con una
 card. Un solo bottone pieno vermiglio per schermata; tutti gli altri sono testo o contorno. Ombra
 solo su strati sovrapposti (modal, dropdown).
 

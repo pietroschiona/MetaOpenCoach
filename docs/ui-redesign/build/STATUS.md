@@ -6,7 +6,7 @@ Aggiornato: 2026-11-06
 
 - Fase 0: inventario bidirezionale, autoprove P1-P6, igiene pytest.
 - Fase 1: `contract.json` con id, segnaposto, endpoint, hook, hash; test contratto e config inject.
-- Fase 2: token Atkinson/Barlow Condensed, `app.css`, `components.html`, test contrasto (39 pytest verdi).
+- Fase 2: token Atkinson, `app.css`, `components.html`, test contrasto (39 pytest verdi).
 - Fase 3: sei pagine in `docs/ui-redesign/build/public` (onboarding, assistente, roster, scheda, panoramica, impostazioni) + 1440/390 screenshot.
 - Fase 4: JS legacy spostato in `js/`, colori tokenizzati; `test_scripts_moved.py` verde.
 - Fase 5: `tools/e2e_env.py`, 11 test Playwright verdi (9 flussi + invarianti + base visiva).

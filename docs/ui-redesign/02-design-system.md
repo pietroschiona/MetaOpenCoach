@@ -1,7 +1,7 @@
 # 02 · Design system "Tabellone"
 
 Un solo sistema per due superfici: app web generata (HTML/CSS) e compilatore (CustomTkinter). Gli
-stessi nomi di token valgono in `tokens.css` e in `theme-ctk.json`; cambia solo il formato.
+stessi nomi di token valgono in `tokens.css` e in `src_python/assets/theme-ctk.json`; cambia solo il formato.
 
 Perché "Tabellone": il coach lavora su numeri, nomi e stati. Il tabellone da palestra è grafite,
 gesso, un solo colore che segnala il pericolo. Il tema chiaro è lo stesso tabellone stampato su carta.
@@ -28,10 +28,11 @@ gesso, un solo colore che segnala il pericolo. Il tema chiaro è lo stesso tabel
 | Segnale testuale | `--signal-ink` | Link e testo vermiglio |
 | Successo/Attenzione/Pericolo | `--success` / `--warning` / `--danger` | Solo testo di badge e feedback, mai decorazione |
 
-Il vermiglio `#EB3B1C` resta il colore di marca. Due derivati sono obbligatori per contrasto, non
-per gusto: `--signal-fill` `#D9350F` (il bianco su `#EB3B1C` dà 4.06:1, insufficiente) e
-`--signal-ink` (il vermiglio come testo dà 4.40:1 su scuro e 3.56:1 su chiaro). Stessa tinta, stesso
-ruolo, valori misurati.
+Il vermiglio di marca è `#E22F10`: il bianco sopra dà 4.52:1, appena sopra AA. Due derivati sono
+obbligatori per contrasto, non per gusto: `--signal-fill` `#D9350F` (il bianco dà 4.70:1) per i
+bottoni pieni e `--signal-ink` (`#FF6A4A` su scuro, `#A8270D` su chiaro) per il vermiglio come
+testo, 6.30:1 sul canvas scuro e 6.23:1 su quello chiaro. Stessa tinta, stesso ruolo, valori
+misurati.
 
 ### 1.2 Contrasto calcolato (WCAG 2.1, formula ufficiale, non a occhio)
 
@@ -51,7 +52,7 @@ Tema scuro:
 | Scuro | bianco su signal-fill | `#FFFFFF` | `#D9350F` | **4.70:1** | testo | PASS |
 | Scuro | signal-ink su bg | `#FF6A4A` | `#14181C` | **6.30:1** | testo/icona | PASS |
 | Scuro | signal-ink su surface | `#FF6A4A` | `#1C2228` | **5.66:1** | testo/icona | PASS |
-| Scuro | signal su bg | `#EB3B1C` | `#14181C` | **4.40:1** | grafica | PASS (≥3) |
+| Scuro | signal su bg | `#E22F10` | `#14181C` | **3.95:1** | grafica | PASS (≥3) |
 | Scuro | line-strong su bg | `#5A6874` | `#14181C` | **3.12:1** | bordo | PASS (≥3) |
 | Scuro | line su bg | `#33404C` | `#14181C` | **1.68:1** | separatore | esente: decorativo |
 | Scuro | success su success-soft | `#2FBF71` | `#16301F` | **5.97:1** | badge | PASS |
@@ -75,7 +76,7 @@ Tema chiaro:
 | Chiaro | bianco su signal-fill | `#FFFFFF` | `#D9350F` | **4.70:1** | testo | PASS |
 | Chiaro | signal-ink su bg | `#A8270D` | `#F2F0EB` | **6.23:1** | testo/icona | PASS |
 | Chiaro | signal-ink su surface | `#A8270D` | `#FFFFFF` | **7.09:1** | testo/icona | PASS |
-| Chiaro | signal su bg | `#EB3B1C` | `#F2F0EB` | **3.56:1** | grafica | PASS (≥3) |
+| Chiaro | signal su bg | `#E22F10` | `#F2F0EB` | **3.97:1** | grafica | PASS (≥3) |
 | Chiaro | line-strong su bg | `#8A8478` | `#F2F0EB` | **3.26:1** | bordo | PASS (≥3) |
 | Chiaro | line su bg | `#C9C3B8` | `#F2F0EB` | **1.54:1** | separatore | esente: decorativo |
 | Chiaro | success su success-soft | `#17663F` | `#DFEAE4` | **5.66:1** | badge | PASS |
@@ -100,20 +101,20 @@ Unico valore sotto soglia: `--line`, che è un separatore e non identifica alcun
 
 ## 2. Tipografia
 
-Una superfamiglia, due ruoli. Barlow per corpo e controlli; Barlow Condensed per titoli e numeri.
-Nessuna terza faccia.
+Una sola famiglia, Atkinson Hyperlegible. Titoli, numeri e corpo cambiano peso e dimensione, non
+faccia. Nessuna seconda famiglia, nemmeno per la console.
 
 | Token | Famiglia | Peso | Dimensione / interlinea | Uso |
 |---|---|---|---|---|
-| `--text-display` | Barlow Condensed | 700 | 34 / 1.15 | Titolo pagina (una per schermata) |
-| `--text-h2` | Barlow Condensed | 700 | 22 / 1.2 | Titolo di sezione |
-| `--text-h3` | Barlow | 600 | 17 / 1.35 | Titolo di blocco, nome atleta in tabella |
-| `--text-body` | Barlow | 400 | 16 / 1.55 | Paragrafi, chat, descrizioni |
-| `--text-small` | Barlow | 500 | 15 / 1.4 | Etichette di campo, voci di navigazione |
-| `--text-meta` | Barlow | 400 | 13 / 1.4 | Unità, timestamp, aiuto |
-| `--text-micro` | Barlow | 600 | 12 / 1.2, tracking `.08em`, maiuscolo | Etichetta di sezione, colonna di tabella |
-| `--text-number-xl` | Barlow Condensed | 600 | 44 / 1, tabular | Numero metrico |
-| `--text-number-l` | Barlow Condensed | 600 | 28 / 1, tabular | Numero in tabella |
+| `--text-display` | Atkinson Hyperlegible | 700 | 32 / 1.15 | Titolo pagina (una per schermata) |
+| `--text-h2` | Atkinson Hyperlegible | 700 | 23 / 1.2 | Titolo di sezione |
+| `--text-h3` | Atkinson Hyperlegible | 700 | 17 / 1.35 | Titolo di blocco, nome atleta in tabella |
+| `--text-body` | Atkinson Hyperlegible | 400 | 16 / 1.55 | Paragrafi, chat, descrizioni |
+| `--text-small` | Atkinson Hyperlegible | 400 | 15 / 1.4 | Etichette di campo, voci di navigazione |
+| `--text-meta` | Atkinson Hyperlegible | 400 | 13 / 1.4 | Unità, timestamp, aiuto |
+| `--text-micro` | Atkinson Hyperlegible | 700 | 12 / 1.2, tracking `.08em`, maiuscolo | Etichetta di sezione, colonna di tabella |
+| `--text-number-xl` | Atkinson Hyperlegible | 700 | 40 / 1, tabular | Numero metrico |
+| `--text-number-l` | Atkinson Hyperlegible | 700 | 26 / 1, tabular | Numero in tabella |
 
 Numeri sempre `font-variant-numeric: tabular-nums` quando stanno in colonna. Maiuscolo solo per le
 micro-etichette: mai per titoli o bottoni.
@@ -240,12 +241,13 @@ nessun skeleton animato: uno stato "Caricamento…" scritto è più chiaro. Con
 
 ## 9. Come si traduce in CustomTkinter
 
-`theme-ctk.json` contiene gli stessi ruoli. Note obbligatorie per l'implementazione:
+`src_python/assets/theme-ctk.json` contiene gli stessi ruoli, caricato da `src_python/ui_theme.py`.
+Note obbligatorie per l'implementazione:
 
 1. CustomTkinter vuole coppie `[light, dark]`. Nel JSON il primo valore è sempre il chiaro.
 2. `CTkFont` contiene solo la famiglia; dimensioni e pesi si passano per widget con
-   `ctk.CTkFont(family="Barlow", size=..., weight=...)` e per i titoli
-   `family="Barlow Condensed"`, `weight="bold"`.
+   `ui_theme.font(size, weight)`, che usa `FONT_FAMILY = "Atkinson Hyperlegible"` per ogni ruolo,
+   titoli e console compresi.
 3. Non esistono stati hover/focus configurabili per `CTkEntry`: il focus si rende con
    `bind("<FocusIn>", ...)` che cambia `border_color` a `--line-focus`. È l'unico modo e va fatto
    in `05-compilatore-ctk.md §Passo 1`.

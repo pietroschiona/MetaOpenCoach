@@ -23,7 +23,7 @@ verde.
 
 1. `tokens.css` → sostituire il blocco `:root` di `style.css:2-27`, aggiungere il blocco chiaro,
    mantenere `body.light-mode` come alias.
-2. Caricare Barlow e Barlow Condensed come `@font-face` da file locali (`public/fonts/`), con
+2. Caricare Atkinson Hyperlegible come `@font-face` da file locali (`public/fonts/`), con
    `font-display: swap` e fallback di sistema.
 3. Creare `chrome.css`: rail, page header, section, table, badge, button, field, tabs, empty state,
    banner, toast. Nessuna pagina usa più stili inline per questi elementi.
@@ -112,7 +112,7 @@ tocca aspetta F0 chiusa. F3 dipende da F2 per le liste "da richiamare" e "check-
 
 | Rischio | Impatto | Mitigazione |
 |---|---|---|
-| Barlow assente sulla macchina | Testo su fallback, layout diverso | `@font-face` locale + `font-display: swap`; i due font pesano ~530 KB in totale. Il sistema resta leggibile anche senza |
+| Atkinson assente sulla macchina | Testo su fallback, layout diverso | `@font-face` locale + `font-display: swap`; i due woff2 pesano ~34 KB in totale. Il sistema resta leggibile anche senza |
 | `.fig` sperimentale di FigCraft | I sorgenti dei mockup non si riaprono | **Verificato in questo lavoro:** un file `.fig` con frame e testo è stato esportato e riaperto senza perdite. In ogni caso la fonte di verità è `tokens.css` + `04-schermate.md` + i PNG |
 | `[APP_NAME]` è un segnaposto sostituito dal generatore | Mockup con nome sbagliato | I mockup usano "MetaOpenCoach" e la nota che il nome è sostituito in fase di build |
 | Il JS attuale scrive `document.body.innerHTML` (index:423) | Il nuovo stato di errore richiede di non farlo | F1 include la sostituzione; test offline obbligatorio |
@@ -204,7 +204,7 @@ produce gli artefatti di verifica di §5 prima di chiudersi.
 | `01-principi-krug.md` | Perché ogni regola esiste |
 | `02-design-system.md` | Token, tipografia, stati, accessibilità |
 | `tokens.css` | Implementazione dei token |
-| `theme-ctk.json` | Gli stessi token per CustomTkinter |
+| `src_python/assets/theme-ctk.json` | Gli stessi token per CustomTkinter |
 | `03-mappa-informazione.md` | IA, URL, responsive |
 | `04-schermate.md` | Wireframe, tracciamento, stati, tastiera |
 | `05-compilatore-ctk.md` | Traduzione in widget |

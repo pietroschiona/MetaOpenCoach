@@ -3,11 +3,11 @@
 Questa è la specifica di traduzione: ogni frame del mockup diventa un widget concreto. Nessuna
 modifica al codice esistente qui; le firme sono per l'implementazione successiva.
 
-Font: `theme-ctk.json` imposta la famiglia. Titoli con
-`ctk.CTkFont(family="Barlow Condensed", size=22, weight="bold")`; corpo
-`ctk.CTkFont(family="Barlow", size=15)`; numeri di coda
-`ctk.CTkFont(family="Barlow Condensed", size=28, weight="bold")`; console
-`ctk.CTkFont(family="Cascadia Mono", size=12)`.
+Font: `src_python/ui_theme.py` centralizza la famiglia (`FONT_FAMILY = "Atkinson Hyperlegible"`) e
+la crea con `font(size, weight)`; `src_python/assets/theme-ctk.json` imposta colori e geometria.
+Titoli con `ui_theme.font(22, "bold")`; corpo `ui_theme.font(15)`; numeri di coda
+`ui_theme.font(28, "bold")`; console `ui_theme.font(12)`, anch'essa Atkinson: nessuna faccia
+monospaziata separata.
 
 ---
 
@@ -15,7 +15,7 @@ Font: `theme-ctk.json` imposta la famiglia. Titoli con
 
 ```python
 ctk.set_appearance_mode("dark")          # o "light"; stesso layout
-ctk.set_default_color_theme("docs/ui-redesign/theme-ctk.json")
+ctk.set_default_color_theme("src_python/assets/theme-ctk.json")
 
 root.geometry("1280x800")
 root.minsize(1120, 720)
@@ -69,7 +69,7 @@ separano con una regola da 1px (`--line`). Il pannello `--surface` si usa solo p
 
 | Riga | Widget | Note |
 |---|---|---|
-| Titolo | `CTkLabel` 22/700 Condensed | "Passo 1 · Identità" |
+| Titolo | `CTkLabel` 22/700 | "Passo 1 · Identità" |
 | Nome app | `Field(kind="entry")` | `textvariable=app_name_var`; obbligatorio |
 | Sport | `Field(kind="entry")` | obbligatorio |
 | Lingua contenuti | `Field(kind="combobox")` | Italiano, English, Español, Français, Deutsch |
@@ -181,7 +181,7 @@ Sostituisce i `messagebox` a `app_builder_ui.py:980, 985, 994, 1077, 1143, 1149,
 
 | Elemento | Altezza | Font |
 |---|---|---|
-| Header | 56 | 22/700 Condensed |
+| Header | 56 | 22/700 |
 | Voce del rail passi | 44 | 15/500 |
 | Campo (input) | 40 | 15/400 |
 | Etichetta campo | 20 | 15/500 |

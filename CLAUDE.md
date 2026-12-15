@@ -34,13 +34,14 @@ Tutti da `/home/pietro/metaopencoach`, con il venv locale.
 - Playwright (da `template_core/metaopencoach_base/`): `npx playwright test`
 - Sintassi JS: `node --check <file.js>`
 
-## Stato al 2026-12-11
+## Stato al 2026-12-15
 
-- Branch corrente `design/atkinson-contrast`, 45 commit; ultimo `27d2183`. Il branch non e' stato unito ne' pubblicato.
+- Pubblicato su `origin/main` (github.com/pietroschiona/MetaOpenCoach): `design/atkinson-contrast` e' stato committato tutto (release hardening `1390e7e`, esempi `6b13734`, mappa `CLAUDE.md` aggiornata), unito fast-forward e pushato; working tree pulito.
 - Design pass chiuso: sei pagine web + builder Python con Atkinson Hyperlegible self-hosted (OFL 1.1), contrasto AA verificato da test, tema chiaro/scuro, responsive 390/768/1440.
-- Verifiche dichiarate dall'ultimo run: `pytest tests -q` verde, `promote_ui.py --check` exit 0 (pytest ui_contract + 12 Playwright), `node --check` pulito, nessun segreto nel diff.
-- Non verificato in questa sessione: rendering reale della UI customtkinter (ambiente Wayland senza display utilizzabile); i baseline Playwright `*-chromium-win32.png` sono stantii e vanno rigenerati su Windows.
-- Noto e fuori perimetro: `public/js/settings.js` inietta nome utente, profilo e chat con `innerHTML` senza escape (stored XSS se il database importato e' ostile). Richiede un pass di hardening separato.
+- Release hardening 2026-12-11 (quattro cicli di review adversariale): chiusi perdita dati sul profilo atleta, XSS e chiavi esposte, scritture DB/sessioni/auth atomiche, first-run cifrato con marker anti-sovrascrittura, lock di singola istanza con stale per pid riuso, serializzazione read-modify-write, week ISO al confine d'anno, etichette dei comandi rapidi anche nelle app generate, accessibilita' e copy italiane.
+- Verifiche dichiarate dall'ultimo run: `pytest tests -q` verde (327 test), `promote_ui.py --check` exit 0 (pytest ui_contract + 51 Playwright headless), `node --check` pulito, test ASCII verde, nessuna chiave API nel working tree.
+- Non verificato in questa sessione: rendering reale della UI customtkinter (Wayland senza display); comportamento reale Windows di `taskkill`, lock e nomi `pkg` multi-OS (simulato su Linux); i baseline Playwright `*-chromium-win32.png` restano stantii.
+- Residui noti: l'inventario cita righe puntuali di `app_builder_ui.py` e va riallineato a ogni rewrite; i metadati di sessione restano leggibili su disco; il lock non copre host NFS condivisi.
 
 ## Regole e rischi
 

@@ -1,74 +1,96 @@
-# Usage: Getting Started with MetaOpenCoach
-
-MetaOpenCoach provides an automated environment for elite professionals to build and deploy their proprietary software.
-
-## TL;DR
-
-Setup is minimal: ensure you have Python and Node.js installed, clone the repository, install dependencies, and run the Python GUI to begin the generation process.
+# Usage
 
 ## Prerequisites
 
-- **Python 3.10+**: Required for the orchestrator and build scripts.
-- **Node.js 18+**: Required during the build phase (not required for the final `.exe`).
+- Python 3.10+ (verified on 3.14.4)
+- Node.js 18+ with npm (verified on 24.22.3)
+- A display for the customtkinter builder, or a terminal for the orchestrator scripts
+- An LLM provider only when generating a new app: API key for a cloud provider or base URL of
+  a local OpenAI-compatible server
 
-## Installation
+## Start the builder
 
-1. **Clone the Repository**:
-
-   ```bash
-   git clone https://github.com/MetaOpenCoach/MetaOpenCoach.git
-   cd MetaOpenCoach
-   ```
-2. **Quick Start (One-Click)**:
-   The easiest way is to use the double-clickable scripts:
-
-   - **Windows**: [start_here_windows.bat](file:///c:/Users/pietr/Desktop/github/metaopencoach/start_here_windows.bat)
-   - **Linux**: [start_here_linux.sh](file:///c:/Users/pietr/Desktop/github/metaopencoach/start_here_linux.sh)
-   - **macOS**: [start_here_macos.command](file:///c:/Users/pietr/Desktop/github/metaopencoach/start_here_macos.command)
-3. **Manual Setup**:
-   (Only if you don't use the scripts above)
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## The Generation Workflow
-
-### 1. Launch the Builder Interface
-
-MetaOpenCoach includes a specialized GUI for managing the injection process:
+The launchers create `.venv`, install Python dependencies and open the desktop UI:
 
 ```bash
-python src_python/app_builder_ui.py
+./start_here_linux.sh        # Linux
+./start_here_macos.command   # macOS
+start_here_windows.bat       # Windows
 ```
 
-From this interface, you can upload your methodology files, configure your AI provider (**LM Studio/Ollama** are recommended for total privacy), and customize your app's identity.
-
-> [!TIP]
-> **LM Studio** is the suggested local provider as it offers high performance with models like `qwen3.5-2b` by default.
-
-### 2. Run the Orchestrator
-
-Once configured, the orchestrator handles the heavy lifting of distillation and injection:
+Manual equivalent:
 
 ```bash
-python src_python/orchestrator.py
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python src_python/app_builder_ui.py
 ```
 
-### 3. Access Your Application
+In the builder:
 
-After a successful build, your standalone application will be located in the `generated_output/` folder. Simply run the `.exe` (or the `npm start` equivalent for dev) to launch your coaching environment.
+1. Pick the interface language and the methodology document.
+2. Choose the AI provider and model; enter the base URL and API key if required.
+3. Enter the app name and start generation.
+4. The orchestrator writes the generated app to `generated_output/<AppName>/`, runs
+   `npm install` and attempts packaging with `pkg` for the chosen `OS_TARGET` (default
+   `windows`). The source folder is runnable with `npm start` even without packaging.
 
-## Advanced: Demo Mode
-
-To experience the full capabilities without manually adding data, use the integrated Mock Data Generators in the `tools` folder:
+The orchestrator can also be run from the terminal:
 
 ```bash
-python tools/generator-mock-escalada-fr.py
+.venv/bin/python src_python/orchestrator.py
 ```
 
-This script populates your application with 30 "Digital Twin" users, 15,000 tokens of historical chat per profile, and simulated risk scenarios to test the dashboard and analytics.
+Environment variables used during generation: `AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`,
+`AI_API_KEY`. Do not commit them or paste them into logs.
 
----
+## Run the generated app
 
-← [Back: Documentation Index](./Documentation_Index.md) | [Next: Technical Structure →](./structure.md)
+From `generated_output/<AppName>/`:
+
+```bash
+npm install --omit=dev
+npm start
+```
+
+Then open the local URL printed by the server (default port `3000` unless `PORT` is set).
+
+## Optional single-file executable
+
+The generated `package.json` contains an `npm run build` script that uses `pkg`:
+
+```bash
+npm install
+npm run build
+```
+
+This is optional and is left to the user: no `.exe` or installer is published in this
+repository. Packaging support depends on the target platform; Windows/macOS packaging has not
+been verified in the latest Linux session.
+
+## Tests
+
+Install Node dependencies once for the template's Playwright tests, then:
+
+```bash
+cd template_core/metaopencoach_base && npm ci && cd ../..
+.venv/bin/python -m pytest tests -q
+.venv/bin/python tools/promote_ui.py --check
+```
+
+## Demo data
+
+`tools/generator-mock-*.py` scripts populate a generated app with sample athletes and check-ins
+for local testing.
+
+## Screenshots
+
+`tools/shots_tabellone.py` captures the six pages served by `tools/e2e_env.py` in dark/light
+theme at 1440 and 390 px:
+
+```bash
+.venv/bin/python tools/e2e_env.py --serve --port 3100 &
+.venv/bin/python tools/shots_tabellone.py --out docs/assets/screenshots
+```
+
+Next: [Lifecycle](lifecycle.md) | [Deployment](deployment.md) | [Index](Documentation_Index.md)

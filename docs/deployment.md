@@ -1,69 +1,62 @@
-# Deployment: Production Hardening
+# Deployment
 
-MetaOpenCoach apps are designed for performance and reliability. Following these procedures ensures a secure and stable production environment.
+MetaOpenCoach generates local applications; there is no hosted MetaOpenCoach server to deploy.
+This page covers running a generated app and where its files live.
 
-## TL;DR
-Production deployment requires specific environment variables, a process manager like PM2, a reverse proxy like NGINX for SSL termination, and a robust logging and backup strategy.
+## Run the generated app locally
 
-## Prerequisites
-- **Node.js**: Version 18.x or higher (LTS recommended).
-- **Process Manager**: PM2 is highly recommended for uptime.
-- **Web Server**: NGINX for handling HTTPS and load balancing.
-
-## 1. Environment Configuration
-Create a `.env` file in the application root with the following variables:
-
-```env
-PORT=3000
-NODE_ENV=production
-DB_SECRET=your_super_secret_AES_key_here
-AI_API_KEY=your_optional_api_key
-AI_MODEL=qwen3.5-2b
-AI_BASE_URL=http://localhost:1234/v1
-```
-> [!IMPORTANT]
-> Change the `DB_SECRET` before the first run. If changed later, existing data in the encrypted database will become unreadable.
-
-## 2. Running in Production
-While `npm run dev` is suitable for testing, use the production start command for deployment:
+From `generated_output/<AppName>/`:
 
 ```bash
-# Using npm
+npm install --omit=dev
 npm start
-
-# Using PM2 (Recommended)
-pm2 start server.js --name "metaopencoach-app"
 ```
 
-## 3. Production Hardening
+The server listens on `PORT` (default `3000`). Open the local URL in a browser.
 
-### NGINX Reverse Proxy
-Use NGINX to handle SSL and proxy requests to your Node.js application.
-```nginx
-server {
-    listen 443 ssl;
-    server_name coaching.yourdomain.com;
+## Configuration
 
-    ssl_certificate /path/to/cert.pem;
-    ssl_certificate_key /path/to/key.pem;
+The generated folder contains a `.env` written during injection with the provider settings
+(`AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`). The file is gitignored and must never
+be committed or shared. Keep it next to `server.js`; changing provider settings in the app's
+settings page updates the runtime settings store.
 
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
+## Single-file executable (optional)
+
+The builder's orchestrator runs `npm install` and `pkg` for the selected `OS_TARGET` (default
+`windows`) after injection. You can also build manually from the generated folder:
+
+```bash
+npm install
+npm run build
 ```
 
-### SSL Termination
-Always use HTTPS. The use of **Let's Encrypt** via Certbot is recommended for automated certificate management.
+Output goes to `dist/`. No binaries are published in this repository; build them on the
+machine that will run them. Packaging support depends on the target platform and was not
+re-verified on Windows/macOS in the latest Linux session.
 
-### Logging & Backups
-- **PM2 Logs**: Monitor your app with `pm2 logs`.
-- **Database Backup**: Regularly backup the `database.json` file. Since it is encrypted with `AES-256`, backups can be safely stored on cloud storage.
+## Backups
 
----
-← [Back: Documentation Index](./Documentation_Index.md) | [Next: Contributing →](./contributing.md)
+The generated app keeps its state in the app folder:
+
+- `database.json` (encrypted athlete data)
+- `auth.json` (encrypted key material / credentials)
+- `sessions.json` (encrypted session records)
+
+Back up the whole folder while the app is stopped, or keep consistent snapshots of these
+three files. Losing the auth/key files makes the encrypted database unreadable, so treat the
+folder as the unit of backup.
+
+## Exposing beyond localhost
+
+If you need access from another device, put the app behind a TLS reverse proxy (for example
+Caddy or NGINX) on a trusted network. The app was not tested as an internet-facing,
+multi-tenant service. Keep it bound to localhost or a trusted LAN unless you add the missing
+hardening yourself.
+
+## What was not verified
+
+- Native rendering of the customtkinter builder on Wayland without a display.
+- Real Windows `taskkill`, lock behavior and multi-OS `pkg` artifact names (simulated on
+  Linux only).
+- Playwright visual baselines for Windows (`*-chromium-win32.png`) are stale.

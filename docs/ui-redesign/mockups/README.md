@@ -1,5 +1,9 @@
 # Mockup
 
+> Questi sono mockup di design, non screenshot dell'app in esecuzione. Gli screenshot reali e
+> aggiornati delle sei pagine sono in [`docs/assets/screenshots/`](../../assets/screenshots/) e
+> nella galleria [`docs/gallery.md`](../../gallery.md).
+
 Venti PNG esportati da FigCraft, scala 1:1 sul desktop e 2× sul mobile. I file SVG che li hanno
 generati vivono nella cartella temporanea della sessione: non sono versionati. La fonte di verità
 resta `tokens.css` + `04-schermate.md`; se un PNG diverge da un documento, vince il documento.

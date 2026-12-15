@@ -1,39 +1,64 @@
-# Technical Structure: Architecture & Hierarchical Metaprompting
+# Architecture
 
-MetaOpenCoach is a polymorphic application generator that coordinates two distinct software realms: Python for orchestration and Node.js for runtime.
+MetaOpenCoach has two runtimes: Python for generation, Node.js for the generated app.
 
-## TL;DR
-The system uses a Python-based orchestrator to inject methodology-derived intelligence into a hardened Node.js/Express template core. The core innovation lies in the **Hierarchical Metaprompting** approach, which ensures scientific precision and data sovereignty.
+```mermaid
+flowchart TD
+    UI[app_builder_ui.py<br/>customtkinter] --> OR[orchestrator.py]
+    OR --> GC[generate_config.py]
+    GC --> LLM[LLM provider<br/>OpenAI-compatible / Anthropic / Gemini]
+    GC --> CFG[generated_output/config_*.py]
+    CFG --> CI[config_inject.py]
+    TP[template_core/metaopencoach_base] --> CI
+    CI --> APP[generated_output/AppName]
+    APP --> SRV[server.js + Express]
+    SRV --> DB[(database.json<br/>AES-256-GCM)]
+    SRV --> WEB[public/<br/>6 pages + JS/CSS]
+```
 
-## System Architecture
+## Generation side (Python)
 
-MetaOpenCoach operates as a coordinate system:
-- **Orchestrator (Python)**: Manages knowledge extraction (RAG), configuration injection via regex overwriting, and binary compilation via `pkg`.
-- **Runtime Core (Node.js)**: A standalone, high-performance Express server serving as the engine for the generated coaching apps.
+| Module | Role |
+|---|---|
+| `src_python/app_builder_ui.py` | Desktop wizard: language, document, provider, app name, progress, output folder |
+| `src_python/orchestrator.py` | Runs configuration generation with retries, then injection, then optional packaging |
+| `src_python/generate_config.py` | Extracts text from PDF/DOCX/MD/TXT, calls the LLM provider and writes `config_*.py` |
+| `src_python/config_inject.py` | Copies the template and injects prompts, questions, quick commands, labels and settings |
 
-### The Atomic Injection Process
-The power of the system lies in how it handles variables. Instead of a database lookup for base rules, the system performs **Regex Variable Overwriting** in the template JS files during the build phase. This hardcodes the methodology into the logic, making the binary completely self-contained.
+`config_inject.py` writes `.env` with the provider settings and a generated `package.json`.
+Markers such as `..._START`/`..._END` in HTML and JS files delimit the injected blocks. If a
+required marker or placeholder is missing or a generated JS file fails syntax validation, the
+injection fails instead of producing a broken app.
 
-## Hierarchical Metaprompting Approach
+## Runtime side (Node.js)
 
-To achieve elite performance and eliminate hallucinations, MetaOpenCoach implements a multi-layered prompt architecture known as **Hierarchical Metaprompting**.
+| File | Role |
+|---|---|
+| `template_core/metaopencoach_base/server.js` | Express API, static files, WebSocket updates, chat proxy, analytics |
+| `server-auth.js` | Registration, login, session tokens, encrypted settings/profile storage |
+| `db-crypto.js` | AES-256-GCM encryption and PBKDF2-HMAC-SHA512 key derivation |
+| `rag_engine.js` | Optional embedding-based ranking of older chat messages |
+| `public/` | Six HTML pages, CSS tokens, JS modules, bundled Chart.js, marked and fonts |
 
-| Level | Component | Purpose |
-|---|---|---|
-| **L1** | Professional Identity | Definitive persona, voice, and ethical boundaries of the coach. |
-| **L2** | Methodological Core | Injected rules, training principles, and scientific protocols derived from the documentation. |
-| **L3** | Task-Specific Logic | Operational context for specific actions (e.g., assessment vs. prescription). |
-| **L4** | Athlete History | Dynamic context including latest check-ins, biometrics, and psychological sentiment. |
+### HTTP API (main routes)
 
-This hierarchy ensures that the AI's "thought process" is perpetually anchored to the professional's methodology before it even considers the athlete's specific query.
+`/api/auth/*` (status, register, login, logout), `/api/users` and `/api/users/:id` (CRUD and
+progress), `/api/analytics/dashboard`, `/api/settings/ai-config`, `/api/settings/test-ai`,
+`/api/database` and `POST /api/chat`. WebSocket upgrades are origin-checked.
 
-## Tech Stack
+## UI single source of truth
 
-- **Orchestration**: Python 3.10+ (Knowledge distillation & Build automation).
-- **Core Engine**: Node.js & Express (High-concurrency runtime).
-- **Security Logic**: AES-256-GCM, PBKDF2 (Sovereign encryption).
-- **Real-Time Layer**: WebSockets (Live dashboard synchronization).
-- **Frontend Layer**: Vanilla CSS & Modern components (No external CDNs).
+The runtime web UI is authored in `docs/ui-redesign/build/public/` and copied mechanically to
+`template_core/metaopencoach_base/public/` by `tools/promote_ui.py --apply`.
+`tests/ui_contract/freeze.json` pins hashes and `tests/ui_contract/test_build_parity.py`
+compares the two trees. Do not edit `template_core/metaopencoach_base/public/` by hand.
 
----
-← [Back: Documentation Index](./Documentation_Index.md) | [Next: Security & Privacy →](./security.md)
+## Design system
+
+- Tokens in `public/css/tokens.css`, components in `public/css/app.css`.
+- Dark theme by default, light variant; text contrast AA and boundaries at least 3:1.
+- Atkinson Hyperlegible 400/700 only, self-hosted; no CDN, no inline styles, no hex outside
+  tokens.
+- Responsive layouts checked at 390, 768 and 1440 px.
+
+Next: [Usage](usage.md) | [Security](security.md) | [Index](Documentation_Index.md)

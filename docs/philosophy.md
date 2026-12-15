@@ -1,32 +1,30 @@
-# Vision & Philosophy: Elite AI Engineering
+# Vision and Principles
 
-MetaOpenCoach represents the industrialization of elite coaching expertise, elevating human skills through high-performance software automation.
+MetaOpenCoach explores a simple idea: a professional's method should work as software without
+requiring a subscription or handing data to a third party.
 
-## TL;DR
-MetaOpenCoach is built on the pillars of zero-trust privacy, hyper-engineered precision, and a methodology-first approach. The guiding principle is that professional knowledge should be protected and that AI should be a direct extension of a professional's identity, not a generic replacement.
+## Principles
 
-## Core Pillars
+1. **Local-first by default.** Athlete data, settings and chats live on the machine running
+   the generated app. The database is encrypted at rest and works without a network
+   connection, except for optional AI responses.
+2. **Method before model.** The generated configuration carries the professional's prompts,
+   questions and quick commands. The model is a pluggable component (local or cloud), not the
+   product.
+3. **Inspectable generation.** The pipeline is plain Python and Node.js: read the document,
+   generate a configuration file, inject it, validate syntax. There is no hidden magic layer.
+4. **Honest claims.** Documentation and tests state what was verified and what was not. Known
+   limits are documented instead of hidden.
 
-### 1. Zero-Trust Interaction
-Privacy is the foundation of the coach-athlete relationship. The architecture ensures:
-- **Local-First Processing**: A drastic reduction in external dependencies. Every byte of logic runs on your controlled hardware.
-- **Privacy Shield Architecture**: Encrypted databases and PII (Personally Identifiable Information) anonymization are active by default.
-- **Transparent Logic**: Every AI response is anchored to your specific methodology, ensuring scientific accuracy.
+## Non-goals
 
-### 2. Hyper-Engineered Precision
-Generic AI is not suitable for elite performance tasks. MetaOpenCoach uses optimized prompts and context injection to:
-- Embody the **Professional Identity** of the coach.
-- Enforce strict **Coaching Frameworks** (assessment, prescription, feedback).
-- Ensure **Data Continuity** by remembering critical physiological and psychological variables across sessions.
+- A hosted multi-tenant SaaS.
+- A general-purpose chatbot wrapper.
+- A marketplace of prebuilt binaries.
+- Locking users to a single AI provider.
 
-### 3. Methodology-First
-The soul of the application is your methodology. Whether it's Powerlifting, Rehabilitation, or Corporate Wellness, the system:
-1. **Ingests** the technical core (PDF/DOCX).
-2. **Distills** the logic into structured configuration blocks.
-3. **Injects** that intelligence into a specialized runtime environment.
+The project started in sports coaching and ships a coaching console as its reference app. The
+architecture can be forked for other domains, but each fork is responsible for its own prompts,
+data model and validation.
 
-## The Future of Coaching
-MetaOpenCoach is not just software; it is a transformation engine. It allows experts to scale their impact without compromising the privacy of their clients or the integrity of their intellectual property.
-
----
-← [Back: Documentation Index](./Documentation_Index.md) | [Next: Lifecycle →](./lifecycle.md)
+Next: [Overview](overview.md) | [Index](Documentation_Index.md)

@@ -1,29 +1,30 @@
-# MetaOpenCoach: Documentation Index
+# Documentation Index
 
-Welcome to the technical index of MetaOpenCoach. This ecosystem is built as a **Sovereign Application Generator (SAG)**—a foundation for creating entirely new, fully functional software categories that run locally and remain under absolute user control.
+Start from the [README](../README.md) ([italiano](../README.it.md)) for the project overview,
+quick start and screenshots.
 
-## The SAG Documentation Map
+## Guides
 
-Use the table below to navigate the core components of the **Generator as a Software (GAS)** philosophy.
+| Guide | What it covers |
+|---|---|
+| [Screenshots](gallery.md) | Current real screenshots of the six pages (dark/light, 1440/390) |
+| [Overview](overview.md) | What MetaOpenCoach does, repository map and scope |
+| [Architecture](structure.md) | Generation pipeline, runtime core, UI source of truth |
+| [Usage](usage.md) | Requirements, builder, orchestrator, running and testing |
+| [Generation lifecycle](lifecycle.md) | From methodology document to generated app |
+| [Security and privacy](security.md) | Encryption, sessions, PII redaction and limits |
+| [Deployment](deployment.md) | Local run, configuration, packaging, backups |
+| [Contributing](contributing.md) | Development setup, test rules and UI promotion |
+| [Philosophy](philosophy.md) | Design principles and non-goals |
 
-| Module | Core Purpose | Direct Link |
-|:---|:---|:---|
-| **Sovereign Overview** | High-level introduction to the GAS ecosystem and the "Chef & Recipe" architecture. | [**View Overview**](./overview.md) |
-| **Vision & Philosophy** | The pillars of digital sovereignty: Data ownership, precision, and total privacy. | [**Read Vision**](./philosophy.md) |
-| **The AI Lifecycle** | The step-by-step injection protocol: From specific methodologies to compiled code. | [**View Lifecycle**](./lifecycle.md) |
-| **Builder Guide** | Installation, environment setup, and how to use the Orchestrator GUI. | [**Start Building**](./usage.md) |
-| **Technical Stack** | A deep-dive into the polymorphic architecture and Hierarchical Metaprompting. | [**View Structure**](./structure.md) |
-| **Security Shield** | Details on AES-256-GCM encryption, PBKDF2 hashing, and local PII redaction. | [**Check Security**](./security.md) |
-| **Deployment Engine** | Instructions for production hardening, binary compilation, and local hosting. | [**View Deployment**](./deployment.md) |
-| **Expanding the Concept** | **Viral Forking Guide**: How to create category-specific SAG forks from the core engine. | [**Join the Revolution**](./contributing.md) |
+## Design records
 
----
+The UI redesign documents (in Italian) live in [ui-redesign/](ui-redesign/). The files under
+`ui-redesign/mockups/` are design mockups; the images under `assets/screenshots/` are captures
+of the running application.
 
-## Technical Support & Evolution
-This project is an evolving engineering experiment. If issues are encountered while distilling methodologies or generating binaries, please open an issue in the main repository.
+## Project map
 
-> **Join the Sovereign Software Movement.** This system is created to be forked. If a potential use case outside of coaching is identified, forking the repository and modifying the prompts to launch a specialized software category is strongly encouraged.
+Development commands, structure and current status are tracked in [CLAUDE.md](../CLAUDE.md).
 
----
-
-← [Back to Repository Home](../README.md)
+Back to [README](../README.md).

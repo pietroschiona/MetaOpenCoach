@@ -1,32 +1,49 @@
-# Project Overview: Professional AI Coaching Engineering
+# Project Overview
 
-MetaOpenCoach is an industrial-grade application generation ecosystem designed for coaches, athletes, and performance professionals who demand computational power, data sovereignty, and technological independence.
+MetaOpenCoach is a local-first application generator for professionals who work with a
+methodology (for example coaches, trainers and consultants). It turns a methodology document
+into a working web application that keeps its data on the local machine.
 
-## TL;DR
-MetaOpenCoach is a methodology-to-code transformation engine that turns your professional coaching manuals (PDF/DOCX) into a standalone, private, and encrypted software application. It bridges the gap between a coach's expertise and an athlete's screen without relying on mandatory cloud infrastructure.
+## What it does
 
-## The "Chef & Recipe" Analogy
+1. Reads a methodology document: PDF, DOCX, Markdown or plain text.
+2. Uses an LLM provider to turn the document into a structured configuration: system prompt,
+   profile questions, quick commands, labels and suggested metrics.
+3. Copies the bundled Node.js/Express template, injects that configuration and writes a
+   ready-to-run application under `generated_output/<AppName>/`.
 
-To understand MetaOpenCoach, think of it like a high-end restaurant:
+The bundled template is a coaching console with six pages: onboarding, AI assistant, athlete
+roster, athlete card (check-ins and charts), dashboard and settings. The generated application
+can also be forked and adapted to other domains, but the coaching app is the shipped example.
 
-- **The Chef (Template Core)**: This is the base software engine. It knows how to manage a kitchen (server), serve clients (front-end), and handle data. By itself, it has no menu.
-- **The Recipe Book (Your Methodology)**: This is your PDF or document where you explain your coaching method (e.g., strength protocols, nutrition rules).
-- **The Sous-Chef (Python Orchestrator)**: This assistant reads your recipe book, creates a custom menu, and "teaches" the Chef exactly how to execute your specific method.
-- **The Final Restaurant (Generated EXE)**: The result is a specialized, standalone restaurant (executable) that only serves your elite recipes, operating completely independently and privately.
+## What you get
 
-## Data Sovereignty by Design
+- A desktop builder (`src_python/app_builder_ui.py`) for non-technical users.
+- A generated Node.js server with a local JSON database encrypted at rest.
+- A browser UI with dark/light themes, responsive layouts and bundled assets (no CDN).
+- An optional single-file executable you can build locally with `pkg`. No prebuilt binaries
+  are distributed in this repository.
 
-Unlike generic AI wrappers, MetaOpenCoach prioritizes **Data Sovereignty**:
-- **Local-First**: Patient and athlete data reside in a local encrypted vault, not a third-party cloud.
-- **AI-Agnostic**: Use local LLMs via LM Studio/Ollama for 100% offline operations, or connect to high-performance cloud providers.
-- **Sovereign Storage**: Advanced AES-256 encryption ensures that even if the hardware is accessed, the data remain protected.
+## Repository map
 
-## Core Capabilities
+| Path | Purpose |
+|---|---|
+| `src_python/` | Builder UI, orchestrator, configuration generation and injection |
+| `template_core/metaopencoach_base/` | Base web app: server, UI, local tests |
+| `docs/` | Technical documentation, design records and screenshots |
+| `examples/` | Example generated configs and methodology documents |
+| `prompts/` | Hierarchical metaprompts used to build the configuration |
+| `tools/` | UI promotion, screenshot capture, mock data and contract tools |
+| `tests/` | Python unit, contract, generation and end-to-end tests |
 
-- **App Builder UI**: A professional graphical interface (`app_builder_ui.py`) to manage methodology ingestion and AI configuration.
-- **Standalone Binaries**: Distribute your coaching method as a single `.exe` file that requires zero installation from the athlete.
-- **Methodology Injection**: Your specific knowledge is distilled into the AI's core logic, eliminating generic "hallucinations."
-- **Real-Time Analytics**: Monitor athlete adherence and churn risk via a modern, responsive dashboard.
+## Scope and limits
 
----
-← [Back to docs index](./Documentation_Index.md) | [Next: Vision & Philosophy →](./philosophy.md)
+- The project targets single-user or small trusted deployments. It is not a multi-tenant
+  hosted service.
+- PDF/DOCX documents are read during generation; the running app does not ingest arbitrary
+  documents.
+- The assistant needs an external LLM endpoint (local or cloud) to answer; the rest of the app
+  works without it.
+- See [Status and limitations](../README.md#status-and-limitations) for what was verified.
+
+Next: [Architecture](structure.md) | [Usage](usage.md) | [Index](Documentation_Index.md)

@@ -1,19 +1,18 @@
 {
-    "name": "ironmind-ai",
+    "name": "metaopencoach-base",
     "version": "1.0.0",
-    "description": "AI Coaching Software for MetaOpenCoach_Base",
+    "description": "MetaOpenCoach generated application template",
     "main": "server.js",
     "bin": "server.js",
     "scripts": {
         "start": "node server.js",
         "test": "npx playwright test",
         "test:ui": "python -m pytest ../../tests/ui_contract -q",
-        "build": "pkg . --targets node18-win-x64 --no-bytecode --public --output dist/IronmindAi.exe"
+        "build": "pkg . --targets node18-win-x64 --no-bytecode --public --output dist/metaopencoach-base.exe"
     },
     "pkg": {
         "assets": [
-            "public/**/*",
-            ".env"
+            "public/**/*"
         ]
     },
     "dependencies": {

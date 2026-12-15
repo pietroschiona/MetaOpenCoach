@@ -1,34 +1,59 @@
-# Security & Privacy Shield: Data Sanctity
+# Security and Privacy
 
-In MetaOpenCoach, the project operates on an inviolable principle: **health and performance data are sacred**. The architecture is designed to protect both the professional (IP) and the athlete (Privacy).
+MetaOpenCoach is built for local-first use: the data created by the generated coaching app
+stays on the machine where the app runs. This page describes what the code actually does and
+where the limits are.
 
-## TL;DR
-MetaOpenCoach implements a multi-layered security strategy including local-first data sovereignty, military-grade encryption (AES-256), a PII redaction engine, and complete intellectual property protection for the coach's methodology.
+## Data at rest
 
-## 1. Sovereignty by Design (Local-First)
-Every generated application is a technological island:
-- **Local Assets**: Critical libraries like `Chart.js` and `marked.js` are served internally. External CDNs are avoided to prevent tracking via script injection or analytics.
-- **Offline Operations**: The core management system operates independently of cloud backends. The only external connection is to the chosen AI provider, which is gated by the integrated sanitization engine.
+- The generated app stores athletes, check-ins and settings in a local JSON database.
+- The database is encrypted with **AES-256-GCM** (`db-crypto.js`).
+- Keys are derived with **PBKDF2-HMAC-SHA512** at 100,000 iterations.
+- First run creates the key material; subsequent runs unlock it with the user's credentials.
+- Database, auth and session writes are atomic (temporary file + rename) and guarded by a
+  single-instance lock with stale-PID handling.
 
-## 2. PII Redaction Shield
-The integrated **PII Redaction Engine** (located in `server.js`) acts as a textual firewall. Before any message is sent to an external AI provider (OpenAI, Gemini), the system:
-1. **Scans**: Identifies emails, phone numbers, and sensitive identifiers using the `redact-pii` production-grade library.
-2. **Masks**: Replaces sensitive data with redaction placeholders (e.g., `[EMAIL_REDACTED]`).
-3. **Reconstructs**: Only the professional's protected instance interface can re-associate the query with the athlete's real identity.
+## Authentication and sessions
 
-## 3. Military-Grade Encryption
-Athlete profiles and history are stored in a local JSON database protected by:
-- **AES-256-GCM**: Authenticated encryption that guarantees both confidentiality and data integrity.
-- **PBKDF2 Hashing**: Secure key derivation with **100,000 iterations** of **SHA-512**, making brute-force attacks computationally prohibitive.
-- **Random IVs**: Every write operation generates a unique initialization vector to defeat pattern analysis.
+- Passwords are never stored in clear text; the auth module derives and wraps keys as
+  described in `server-auth.js`.
+- Session tokens are random 256-bit values; the server stores only a SHA-256 hash of each token
+  and verifies it on every request.
+- Logout revokes the session token.
 
-## 4. IP Protection for Methodology
-For the professional, their method is their market value. MetaOpenCoach ensures:
-- **Private Injection**: The methodology is distilled into hardcoded prompts that never leave the instance.
-- **No Global Training**: Conversation data is processed within the instance context and is not used to train third-party models.
+## Network and AI provider
 
-> [!CAUTION]
-> MetaOpenCoach provides the shield, but the professional is responsible for the secure management of API keys and the host execution environment.
+- The console is served locally. Chart.js, marked and fonts are bundled in `public/`; there are
+  no external CDNs, analytics or telemetry.
+- WebSocket upgrades reject cross-origin requests.
+- Prompts sent to an external AI provider pass through the built-in **PII redaction** layer
+  (`redact-pii`) before being forwarded. If you use a local OpenAI-compatible server (for
+  example LM Studio or Ollama), prompts never leave your machine.
+- The AI provider key is stored in the generated app's `.env` (gitignored) and in the local
+  settings store. Protect access to the machine and never commit `.env`.
 
----
-← [Back: Documentation Index](./Documentation_Index.md) | [Next: Deployment Guide →](./deployment.md)
+## Input handling
+
+- Generated UI pages escape user-controlled values before inserting them into the DOM; stored
+  XSS regressions are covered by tests.
+- Markers and placeholders missing during injection abort the build instead of producing a
+  partially configured app.
+- Generated JavaScript is syntax-checked before the app is declared ready.
+
+## Limits and known residuals
+
+- The generated app targets a single user or a small trusted network. It is not hardened as an
+  internet-facing multi-tenant service; use a TLS reverse proxy and additional controls if you
+  expose it beyond localhost.
+- The single-instance lock does not cover shared network filesystems (NFS).
+- Session metadata stored on disk (not token values) remains readable by local users with
+  filesystem access.
+- PDF/DOCX parsing runs during generation, not at runtime; treat untrusted input documents as
+  you would any local file.
+- No security audit or penetration test has been performed on this repository. Tests cover
+  the regressions listed in `tests/e2e/` and `tests/ui_contract/`, not every possible threat.
+
+## Reporting
+
+Please report a potential vulnerability privately through GitHub's security advisory flow on
+this repository rather than opening a public issue with exploit details.

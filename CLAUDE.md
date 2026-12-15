@@ -33,13 +33,17 @@ Tutti da `/home/pietro/metaopencoach`, con il venv locale.
 - Ricalcolare gli hash di congelamento: `.venv/bin/python tools/freeze_ui.py`
 - Playwright (da `template_core/metaopencoach_base/`): `npx playwright test`
 - Sintassi JS: `node --check <file.js>`
+- Screenshot reali (server demo su 3100): `.venv/bin/python tools/e2e_env.py --serve --port 3100 &` poi `.venv/bin/python tools/shots_tabellone.py --out docs/assets/screenshots`
 
 ## Stato al 2026-12-15
 
-- Pubblicato su `origin/main` (github.com/pietroschiona/MetaOpenCoach): `design/atkinson-contrast` e' stato committato tutto (release hardening `1390e7e`, esempi `6b13734`, mappa `CLAUDE.md` aggiornata), unito fast-forward e pushato; working tree pulito.
+- Pubblicato su `origin/main` (github.com/pietroschiona/MetaOpenCoach): `design/atkinson-contrast` e' stato committato tutto (release hardening `1390e7e`, esempi `6b13734`), unito fast-forward e pushato.
+- Presentazione GitHub aggiornata (2026-12-15): `README.md` inglese canonico + `README.it.md`, `docs/*.md` riscritti e allineati al codice, nuovi screenshot reali delle 24 viste in `docs/assets/screenshots/` con galleria `docs/gallery.md`, `tools/shots_tabellone.py --out <dir>`.
+- `package.json` del template e `config_inject.py`: rimosso `.env` dagli asset `pkg` (test di regressione `tests/generation/test_package_assets.py`); nome template `metaopencoach-base`.
+- Verifiche ultimo run: `pytest tests -o addopts= -q` 329 passati exit 0; `promote_ui.py --check` exit 0 con 51 Playwright; link/immagini controllati 12 file, 0 mancanti; nessun binario aggiunto.
 - Design pass chiuso: sei pagine web + builder Python con Atkinson Hyperlegible self-hosted (OFL 1.1), contrasto AA verificato da test, tema chiaro/scuro, responsive 390/768/1440.
 - Release hardening 2026-12-11 (quattro cicli di review adversariale): chiusi perdita dati sul profilo atleta, XSS e chiavi esposte, scritture DB/sessioni/auth atomiche, first-run cifrato con marker anti-sovrascrittura, lock di singola istanza con stale per pid riuso, serializzazione read-modify-write, week ISO al confine d'anno, etichette dei comandi rapidi anche nelle app generate, accessibilita' e copy italiane.
-- Verifiche dichiarate dall'ultimo run: `pytest tests -q` verde (327 test), `promote_ui.py --check` exit 0 (pytest ui_contract + 51 Playwright headless), `node --check` pulito, test ASCII verde, nessuna chiave API nel working tree.
+- Test ASCII e `node --check` restano verdi; nessuna chiave API nel working tree.
 - Non verificato in questa sessione: rendering reale della UI customtkinter (Wayland senza display); comportamento reale Windows di `taskkill`, lock e nomi `pkg` multi-OS (simulato su Linux); i baseline Playwright `*-chromium-win32.png` restano stantii.
 - Residui noti: l'inventario cita righe puntuali di `app_builder_ui.py` e va riallineato a ogni rewrite; i metadati di sessione restano leggibili su disco; il lock non copre host NFS condivisi.
 

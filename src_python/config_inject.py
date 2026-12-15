@@ -873,7 +873,7 @@ def process_files(config):
                 "test": "npx playwright test",
                 "build": f"pkg . --targets node18-win-x64 --no-bytecode --public --output dist/{pascal_name}.exe",
             },
-            "pkg": {"assets": ["public/**/*", ".env"]},
+            "pkg": {"assets": ["public/**/*"]},
             "dependencies": {
                 **template_deps,
                 "express": "^4.18.2",

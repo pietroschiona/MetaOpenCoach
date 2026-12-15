@@ -6,6 +6,7 @@ con un check-in, poi salva 24 PNG full-page in
 docs/ui-redesign/build/screens/2026-12-10/.
 """
 
+import argparse
 import json
 import time
 import urllib.error
@@ -15,7 +16,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:3100"
-OUT = Path(__file__).resolve().parents[1] / "docs/ui-redesign/build/screens/2026-12-10"
+DEFAULT_OUT = Path(__file__).resolve().parents[1] / "docs/ui-redesign/build/screens/2026-12-10"
+OUT = DEFAULT_OUT
 CREDS = {"username": "coach", "password": "segretissimo"}
 ATHLETE = "marco-e2e"
 
@@ -79,6 +81,11 @@ def seed_athlete(token):
 
 
 def main():
+    global OUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", default=str(DEFAULT_OUT), help="cartella di destinazione dei PNG (default: docs/ui-redesign/build/screens/2026-12-10)")
+    args = parser.parse_args()
+    OUT = Path(args.out)
     OUT.mkdir(parents=True, exist_ok=True)
     register_or_reuse(CREDS)
     token = post("/api/auth/login", CREDS)["token"]

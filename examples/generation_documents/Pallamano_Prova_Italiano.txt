@@ -1,0 +1,226 @@
+METODO ONDA — Manuale di Metodologia dell'Allenamento per la Pallamano
+Documento di Riferimento Tecnico per Coaching Digitale — Versione di prova
+Redatto come documento di test per la generazione MetaOpenCoach
+
+1. Identità del Metodo
+Nome e Filosofia
+Il Metodo ONDA (Osservazione, Numeri, Decisione, Adattamento) nasce dal lavoro sul campo con
+squadre di pallamano giovanili e senior, dai primi passi dell'under 13 fino ai campionati di serie.
+Il nome descrive il ciclo con cui il metodo legge la prestazione: si osserva il gioco, lo si traduce
+in numeri confrontabili, si decide l'intervento e si adatta il piano alla risposta dell'atleta.
+
+La convinzione centrale è che la pallamano sia un problema di decisione sotto pressione
+temporale, non una sequenza di gesti tecnici da ripetere. La tecnica si allena, ma serve a
+giocare: ogni esercizio deve dichiarare quale scelta di gioco migliora e in quale contesto di
+tempo, spazio e contatto fisico. Il principio guida è quindi: prima la comprensione del
+problema, poi la ripetizione, infine la verifica in partita.
+
+Il secondo principio è la sostenibilità del carico. La pallamano accumula stress su caviglie,
+ginocchia, spalle e rachide per la combinazione di accelerazioni, frenate, salti, tiri in sospensione
+e contatto. Un aumento rapido del volume settimanale produce adattamenti muscolari più veloci
+di quelli tendinei e articolari: il metodo impone quindi incrementi controllati del carico
+settimanale e finestre di scarico programmate, non reattive.
+
+Il terzo principio è la trasparenza dei dati. Ogni atleta vede i propri numeri: test, carico
+settimanale, sonno, percezione dello sforzo. Il dato non serve a giudicare, serve a decidere
+insieme. Un allenatore che non mostra i numeri costruisce dipendenza; un atleta che li capisce
+costruisce autonomia.
+
+1.1 Discipline e ruoli coperti
+Il metodo copre le categorie under 13, under 15, under 17, under 19 e senior, con adattamenti
+dichiarati per ciascuna fascia. Copre tutti i ruoli: portiere, ala, terzino, pivot e centrale
+difensivo, con contenuti specifici per il portiere e per il pivot, che hanno esigenze fisiche e
+tecniche distinte.
+
+Per ogni ruolo il metodo distingue tre profili di prestazione:
+- profilo esplosivo: accelerate, salto, tiro in sospensione, cambi di direzione brevi;
+- profilo resistente: ripetute difensive, contropiede, rientro in zona, densità di azioni;
+- profilo misto: la maggior parte dei ruoli, con dominanza variabile per età e maturazione.
+
+1.2 Livelli di pratica
+- Avviamento (u13-u15): priorità alla coordinazione, al gioco e alla tecnica di base; carico
+  accessorio di forza con solo peso corporeo ed elastici; nessun lavoro lattacido strutturato.
+- Formazione (u17-u19): introduzione della forza con sovraccarico, della prevenzione
+  strutturata e del monitoraggio del carico; prime periodizzazioni su più mesi.
+- Agonismo senior: periodizzazione annuale completa, gestione individuale del carico,
+  integrazione con lavoro atletico fuori squadra.
+
+2. Framework di Valutazione Iniziale
+La valutazione iniziale avviene nelle prime due settimane di preparazione e comprende storia
+dell'atleta, test fisici, test tecnici e questionario di disponibilità. Nessun piano parte senza
+una valutazione completata; un atleta infortunato o non testato riceve un piano di rientro e
+non un piano di prestazione.
+
+2.1 Storia e profilo
+- Età, anni di pratica, ruolo principale e secondario, mano dominante, altezza e peso.
+- Storia infortuni degli ultimi 24 mesi: sede, tipo, tempo di stop, ricadute.
+- Disponibilità settimanale: numero di sedute, impegni scolastici o lavorativi, altri sport.
+- Abitudini: sonno medio, alimentazione, uso di dispositivi, orari di allenamento.
+- Obiettivi dichiarati dall'atleta e dalla famiglia o dalla società, tenuti distinti.
+
+2.2 Test fisici
+Batteria minima, ripetibile e poco costosa in attrezzatura:
+- Salto verticale con contromovimento (CMJ), tre prove, si registra il migliore. Serve per
+  esplosività degli arti inferiori.
+- Salto in lungo da fermo, due prove. Serve per potenza orizzontale.
+- Sprint 10 m e 30 m da partenza in piedi, due prove per distanza, cronometraggio manuale
+  con lo stesso operatore. Serve per accelerazione e velocità di punta.
+- Test di agilità con cambio di direzione (T-test o 5-10-5), due prove. Serve per rapidità
+  di riorientamento del corpo.
+- Lancio della palla da 3 kg a due mani dall'alto, due prove. Serve per potenza del treno
+  superiore.
+- Yo-Yo test intermittente (livello adattato all'età) o test navetta 20 m. Serve per capacità
+  aerobica e ripetibilità dello sforzo.
+- Panca e squat solo da u17 in su, con carico tecnico, per stimare la forza relativa.
+
+2.3 Test tecnici
+- Precisione di tiro: 20 tiri a bersaglio da 6 m e da 9 m, si contano i centri.
+- Controllo in corsa: percorso di 8 coni con palleggio e passaggio finale, tempo e errori.
+- Difesa: valutazione qualitativa su posizionamento, presa di posizione e cambio.
+- Portiere: reattività su tre direzioni, presa alta e bassa, rilancio lungo.
+
+2.4 Questionario di disponibilità
+Prima di ogni seduta e in forma breve: sonno, stanchezza, dolore muscolare, stress, umore.
+Scala 1-5 per voce, compilato in un minuto. Un punteggio complessivo basso attiva la
+riduzione del carico della seduta, secondo la tabella del paragrafo 5.
+
+2.5 Interpretazione
+I test fisici si leggono per atleta rispetto al proprio storico e per ruolo rispetto alla squadra.
+Non esistono soglie assolute valide per tutti: un pivot di 16 anni e un'ala di 25 anni non si
+confrontano. La prima valutazione fissa la linea di base, le successive misurano la direzione.
+
+3. Programmazione e Periodizzazione
+L'anno si divide in macrocieli: preparazione generale (4-6 settimane), preparazione speciale
+(3-4 settimane), fase agonistica (settembre-maggio) e transizione (2-3 settimane). Ogni
+macrociclo si articola in mesocicli di 3-4 settimane, con un'onda di carico: due settimane in
+crescita, una di consolidamento, una di scarico.
+
+3.1 Settimana tipo in fase agonistica
+- Lunedì: recupero attivo e mobilità, 60 minuti, intensità bassa.
+- Martedì: forza e prevenzione, 75 minuti, poi tecnica individuale 30 minuti.
+- Mercoledì: seduta tattica con elevata densità di gioco, 90 minuti.
+- Giovedì: velocità e potenza, 45 minuti, poi situazioni di tiro e 1 contro 1.
+- Venerdì: attivazione pre-partita, 45 minuti, schemi su palla inattiva.
+- Sabato: partita.
+- Domenica: riposo o recupero libero.
+
+3.2 Contenuti per componente
+- Forza: due sedute settimanali in stagione, tre in preparazione. Esercizi base (squat,
+  stacco a gambe tese, panca, trazioni, rematore) con progressione di carico del 2-5% per
+  settimana, tecnica prima del carico.
+- Potenza: balzi, pliometria a basso volume, lanci med ball, sprint brevi. Massimo 2 serie
+  per esercizio in stagione, contatti totali sotto le 80 ripetizioni per seduta.
+- Resistenza specifica: giochi a campo ridotto con numero di giocatori e regole che
+  impongono azioni ripetute; rapporto lavoro-recupero tra 1:1 e 1:2 in base all'obiettivo.
+- Tecnica: tiro in sospensione, passaggio in corsa, ricezione in movimento, presa e
+  trasferimento del peso. Ogni seduta dedica almeno 20 minuti alla tecnica individuale.
+- Tattica: attacco posizionale, contropiede, difesa 6-0 e 5-1, transizioni. Si allena con
+  vincoli progressivi, non con schemi rigidi da memorizzare.
+
+3.3 Riduzione e scarico
+Ogni quarta settimana il volume scende del 30-40% e l'intensità resta alta su pochi gesti
+scelti. Dopo un blocco di partite ravvicinate lo scarico è immediato, anche senza attendere
+la quarta settimana. Un atleta con punteggio di disponibilità sotto la soglia riceve una
+seduta ridotta, non una seduta in più.
+
+3.4 Adolescenti e crescita
+Nelle fasce in crescita rapida il metodo privilegia coordinazione, tecnica e forza con peso
+corporeo, evita il massimo carico e riduce i volumi di salto. La maturazione biologica si
+registra ogni tre mesi con altezza, peso e apertura delle mani; il piano si adatta al picco
+di crescita e non all'età anagrafica.
+
+4. Nutrizione e Recupero
+Il metodo non prescrive diete: indica principi e rimanda al professionista per i casi clinici.
+- Prima della seduta: pasto completo 2-3 ore prima, spuntino leggero 45-60 minuti prima,
+  con carboidrati di facile digestione.
+- Durante: acqua a volontà; bevanda con carboidrati ed elettroliti solo per sedute oltre
+  75 minuti o con caldo elevato.
+- Dopo: carboidrati e proteine entro due ore; nei tornei e nei doppi allenamenti si anticipa
+  a 30-45 minuti.
+- Sonno: target 8-9 ore per gli adolescenti, 7-8 per gli adulti; la riduzione del sonno è
+  la prima causa di calo di disponibilità e va trattata come dato di allenamento.
+- Recupero: mobilità quotidiana breve, doccia fredda solo se tollerata e non come
+  sostituto del riposo, giornata libera reale una volta a settimana.
+- Idratazione e caldo: nelle settimane estive si anticipano gli allenamenti e si pesa
+  l'atleta prima e dopo la seduta per stimare le perdite.
+
+5. Monitoraggio Continuo
+Il monitoraggio è settimanale e si basa su quattro fonti: percezione dello sforzo, questionario
+di disponibilità, carico esterno e dati di partita.
+
+5.1 Percezione dello sforzo (RPE)
+Dopo ogni seduta l'atleta indica la difficoltà percepita da 1 a 10. Il carico interno si calcola
+come RPE per minuti di seduta. Il valore settimanale si confronta con la media delle quattro
+settimane precedenti.
+
+5.2 Rapporto di carico acuto/cronico
+Il carico della settimana in corso diviso per la media delle ultime quattro settimane:
+- sotto 0.8: carico basso, possibile perdita di condizione;
+- tra 0.8 e 1.3: zona sicura;
+- tra 1.3 e 1.5: zona di attenzione, controllare disponibilità e sonno;
+- sopra 1.5: rischio elevato, ridurre il carico e verificare i sintomi.
+
+5.3 Disponibilità
+Il punteggio medio del questionario, da 1 a 5:
+- 4.5-5: disponibilità alta, si può alzare il carico;
+- 3.5-4.4: disponibilità normale, piano invariato;
+- 2.5-3.4: disponibilità ridotta, togliere una componente e abbassare il volume del 20%;
+- sotto 2.5: seduta solo di recupero o riposo, valutare il contatto con lo staff medico.
+
+5.4 Dati di partita
+Ogni partita registra minuti giocati, azioni per ruolo, tiri e percentuale, errori, recuperi
+difensivi e falli. I dati si confrontano con la media stagionale per ruolo e con il proprio
+storico, mai con valori assoluti di altri atleti.
+
+5.5 Allerta infortuni
+Un dolore localizzato che dura più di due sedute, gonfiore, instabilità o limitazione del
+movimento attivano la sospensione del carico specifico e la valutazione medica. Il metodo
+non ammette la gestione del dolore con il solo carico di allenamento.
+
+6. Comunicazione e Psicologia dello Sport
+La comunicazione è parte dell'allenamento, non un accessorio. Il metodo prevede tre livelli:
+individuale, di reparto e di squadra.
+
+6.1 Colloquio individuale
+Ogni atleta ha un colloquio di 10-15 minuti ogni tre settimane, con tre domande fisse: cosa
+sta funzionando, cosa è difficile, cosa vuole migliorare. L'allenatore ascolta e registra, non
+corregge durante il colloquio.
+
+6.2 Feedback tecnico
+Il feedback segue la regola del sandwich solo quando serve: prima il dato, poi il
+comportamento osservabile, poi la richiesta concreta per la seduta successiva. Un feedback
+su dieci parole deve contenere almeno una parola su ciò che l'atleta ha fatto bene.
+
+6.3 Gestione dell'errore
+L'errore in partita si tratta come informazione, non come colpa. Dopo una gara si analizzano
+al massimo tre azioni chiave, scelte dall'atleta e dallo staff, con video se disponibile.
+
+6.4 Pressione agonistica
+Pre-partita: attivazione breve, respirazione controllata, routine personale ripetuta. In gara:
+parole chiave brevi, nessuna istruzione tecnica nuova. Dopo gara: recupero emotivo prima
+dell'analisi, analisi entro 48 ore.
+
+6.5 Atleti giovani
+Con gli under 15 la priorità è il divertimento e la continuità: si evitano classifiche interne,
+si premia l'impegno e la progressione personale, si coinvolgono le famiglie con incontri
+periodici. Il talento non si seleziona con i test a 12 anni.
+
+7. Variabili raccolte dal sistema
+Il piano e il monitoraggio usano le seguenti variabili, registrate per atleta e per data:
+- anagrafica: età, ruolo, mano, altezza, peso, anni di pratica;
+- test fisici: CMJ, salto in lungo, sprint 10 e 30 m, agilità, lancio 3 kg, Yo-Yo;
+- test tecnici: precisione tiro, controllo in corsa, valutazione difesa e portiere;
+- carico: RPE, minuti, carico interno settimanale, rapporto acuto/cronico;
+- disponibilità: sonno, stanchezza, dolore, stress, umore;
+- partita: minuti, azioni, tiri, percentuale, errori, recuperi, falli;
+- infortuni: sede, tipo, giorni di stop, ricaduta.
+
+8. Regole di sicurezza e limiti del metodo
+- Nessun piano di allenamento sostituisce la valutazione medica.
+- Un atleta che riferisce dolore acuto, vertigini, perdita di coscienza o sintomi
+  cardiovascolari sospende l'attività e viene valutato da un professionista.
+- Il carico non supera mai il rapporto acuto/cronico di 1.5 senza una ragione dichiarata
+  e una verifica nella settimana successiva.
+- Le sessioni con caldo elevato riducono il volume e aumentano le pause.
+- Il documento è uno strumento di lavoro: ogni numero è una proposta da verificare con
+  l'atleta, non una verità da imporre.

@@ -1,0 +1,153 @@
+METODO RITMO — Manuale di Metodologia "MMA Ballato"
+Documento di Riferimento Tecnico per Coaching Digitale — Versione di prova
+Interpretazione dichiarata: l'MMA allenato attraverso il ballo, cioè footwork, tempo e
+sequenze coreografiche come mezzi per sviluppare le qualità del combattimento.
+Redatto come documento di test per la generazione MetaOpenCoach
+
+1. Identità del Metodo
+Nome e Filosofia
+Il metodo RITMO (Ricerca, Imitazione, Tempo, Memorizzazione, Oceano) nasce da una domanda
+concreta: perché tanti atleti di MMA hanno un footwork scadente? La risposta è che il piede
+si allena poco e male: quasi tutto il tempo va su colpi, prese e condizionamento. Il metodo
+RITMO sposta parte del lavoro sulla qualità del movimento, usando la musica e la danza come
+strumenti di precisione, non come spettacolo.
+
+La convinzione centrale è che il combattimento sia una questione di tempo e distanza prima
+che di forza. Chi governa il ritmo governa lo scambio: entra quando l'altro è in appoggio,
+esce quando l'altro carica, cambia direzione mentre l'altro sta ancora decidendo. La musica
+offre un metronomo esterno che rende questi tempi visibili e ripetibili: a 90 bpm si allena la
+calma, a 120 bpm la reattività, a 140 bpm la fatica.
+
+Il secondo principio è la sicurezza dichiarata. L'MMA ballato non è full contact: si lavora a
+contatto controllato, a tocchi di touch-not-hit, con colpi a vuoto e sequenze in aria. Il
+contatto pieno resta nelle sedute tecniche tradizionali, gestite da chi ha la qualifica. Qui si
+allena la meccanica, non la resistenza ai colpi.
+
+Il terzo principio è la memorizzazione pulita. Una coreografia di 8 conteggi contiene le
+stesse decisioni di uno scambio: passo, direzione, tempo, bersaglio. Se la sequenza viene
+eseguita senza errori, la testa resta libera per leggere l'avversario. Se viene eseguita a
+fatica, il corpo sta ancora imparando e non c'è spazio per l'avversario.
+
+1.1 Discipline e ambiti
+- Footwork e mobilità: passi, pivoting, cambi di livello, spostamenti in otto direzioni.
+- Boxe e striking a vuoto: jab, cross, hook, uppercut, calci a vuoto, in sequenza ritmica.
+- Clinch e controllo: prese al collo e al braccio senza proiezione, con contatto controllato.
+- Lotta a terra simulata: posizioni, uscite, inversioni, senza finalizzazioni a contatto.
+- Espressività: presenza scenica, sguardo, respirazione, gestione dello spazio.
+
+1.2 Livelli di pratica
+- Base (0-6 mesi): coordinazione di base, ritmo a 80-100 bpm, sequenze di 4 conteggi.
+- Intermedio (6-18 mesi): sequenze di 8 conteggi, cambi di direzione, contatto controllato.
+- Avanzato (oltre 18 mesi): improvvisazione su traccia, sequenze di 16 conteggi, lavoro a
+  coppia con tempo variabile, esibizione pubblica.
+
+1.3 Cosa non è
+Non è una forma di combattimento reale, non sostituisce lo sparring, non insegna la difesa
+personale. È un metodo di sviluppo motorio e tecnico che porta nella MMA qualità di movimento
+e controllo del tempo. Chi cerca contatto pieno si rivolge a un allenatore qualificato.
+
+2. Framework di Valutazione Iniziale
+La valutazione avviene in due settimane e copre ritmo, coordinazione, mobilità, base tecnica
+e disponibilità. Nessuno entra nelle sequenze avanzate senza il test di base completato.
+
+2.1 Storia e profilo
+- Età, anni di pratica sportiva, sport praticati in precedenza (danza, ginnastica, arti marziali).
+- Storia infortuni: caviglie, ginocchia, spalle, rachide; tempo di stop; ricadute.
+- Disponibilità settimanale, impegni, sonno medio.
+- Obiettivi: forma fisica, tecnica, esibizione, competizione.
+
+2.2 Test fisici
+- Equilibrio monopodalico, occhi aperti e chiusi, 30 secondi per lato.
+- Mobilità di caviglia al muro, 10 cm dal muro, ginocchio al muro senza sollevare il tallone.
+- Mobilità di anche: sit and reach e rotazione interna/esterna in posizione seduta.
+- Salto in lungo da fermo, due prove.
+- Sprint 10 m e 20 m da fermo, due prove.
+- Forza di presa con dinamometro, se disponibile; altrimenti trazione alla sbarra.
+- 6 minuti di footwork continuo a tempo controllato: si registra la qualità del passo, non
+  solo la resistenza.
+
+2.3 Test ritmici e tecnici
+- Battere 4 conteggi a 80, 100 e 120 bpm con la mano dominante, poi con il piede.
+- Sequenza di 4 conteggi insegnata e ripetuta dopo 30 secondi: si contano gli errori.
+- Footwork a specchio con l'allenatore per 60 secondi: si valuta la capacità di seguire.
+- Jab-cross-jab in aria su segnale sonoro: colpi eseguiti entro il battito.
+- Controllo in clinch: presa, mantenimento e uscita controllata, senza proiezione.
+
+2.4 Interpretazione
+I risultati si leggono per atleta rispetto al proprio storico. Il ritmo non si giudica in assoluto:
+un atleta può essere lento a 80 bpm e preciso a 120. Il test serve a scegliere il punto di
+partenza della progressione, non a classificare le persone.
+
+3. Programmazione e Periodizzazione
+L'anno si divide in preparazione (6 settimane), sviluppo (8-10 settimane), esibizione e
+transizione. Ogni mesociclo dura 3-4 settimane con un'onda di carico: due settimane in
+crescita, una di consolidamento, una di scarico.
+
+3.1 Settimana tipo, livello intermedio
+- Lunedì: mobilità e footwork lento a 80 bpm, 60 minuti.
+- Martedì: sequenza di 8 conteggi, ripetizione e correzione, 75 minuti.
+- Mercoledì: striking a vuoto a tempo, 3 serie da 3 minuti a 120 bpm.
+- Giovedì: clinch e controllo, contatto controllato, 60 minuti.
+- Venerdì: improvvisazione e lavoro a coppia a tempo variabile, 75 minuti.
+- Sabato: seduta tecnica tradizionale, gestita da allenatore qualificato.
+- Domenica: riposo.
+
+3.2 Contenuti per componente
+- Riscaldamento ritmico: 10 minuti, camminata, skip, oscillazioni, battiti di piede.
+- Footwork: otto direzioni, passo avanti-indietro, laterale, diagonale, pivot, cambio di
+  livello. Ogni forma si esegue prima lenta, poi a tempo, poi a tempo con segnale casuale.
+- Striking a vuoto: combinazioni di 2-4 colpi, mai più di 3 minuti continui, sempre a vuoto.
+- Clinch: prese e uscite a contatto controllato, mai con colpi alla testa.
+- Coreografia: sequenze di 8 conteggi costruite con passi, direzioni, colpi e fermate.
+- Esibizione: prova del brano completo, con ingresso, parte centrale e uscita.
+
+3.3 Riduzione e scarico
+Ogni quarta settimana si scende del 30-40% di volume e si mantiene il tempo. Dopo
+un'esibizione o una settimana intensa, scarico immediato. Nessun atleta sale di livello di
+sequenza finché la precedente non è eseguita senza errori a 120 bpm.
+
+3.4 Adolescenti
+Sotto i 16 anni nessun lavoro di forza massima, contatto controllato e nessuna pressione da
+esibizione. La priorità è la coordinazione, il divertimento e la continuità.
+
+4. Nutrizione e Recupero
+- Prima della seduta: pasto 2-3 ore prima, spuntino leggero 45-60 minuti prima.
+- Durante: acqua; bevanda con carboidrati oltre 75 minuti o con caldo elevato.
+- Dopo: carboidrati e proteine entro due ore.
+- Sonno: 8-9 ore per gli adolescenti, 7-8 per gli adulti; la riduzione del sonno è il primo
+  segnale di calo di disponibilità.
+- Recupero: mobilità quotidiana breve, giornata libera reale una volta a settimana.
+- Caviglie e piedi: lavoro specifico di mobilità e forza del piede due volte a settimana.
+
+5. Monitoraggio Continuo
+- RPE dopo ogni seduta, da 1 a 10, con calcolo del carico interno (RPE per minuti).
+- Rapporto acuto/cronico settimanale: sotto 0.8 carico basso, 0.8-1.3 zona sicura,
+  1.3-1.5 attenzione, sopra 1.5 rischio.
+- Disponibilità 1-5: 4.5-5 alta, 3.5-4.4 normale, 2.5-3.4 ridotta (volume -20%),
+  sotto 2.5 solo recupero.
+- Precisione ritmica: errori su 8 conteggi registrati a ogni seduta di sequenza.
+- Dolore localizzato persistente per più di due sedute: sospensione e valutazione medica.
+
+6. Comunicazione e Psicologia dello Sport
+- Colloquio individuale ogni tre settimane, 10-15 minuti, con tre domande fisse.
+- Feedback tecnico breve: dato, comportamento osservabile, richiesta concreta.
+- L'errore in sequenza è informazione: si analizzano massimo tre errori per seduta.
+- Prima dell'esibizione: routine breve, respirazione, parole chiave, nessuna istruzione nuova.
+- Atleti giovani: divertimento e progressione personale prima del risultato.
+
+7. Variabili raccolte dal sistema
+- anagrafica: età, livello, anni di pratica, sport precedenti, altezza, peso;
+- test fisici: equilibrio, mobilità caviglia e anche, salto, sprint 10/20 m, presa;
+- test ritmici: battito a 80/100/120 bpm, errori su 4 conteggi, specchio, jab a tempo;
+- carico: RPE, minuti, carico settimanale, rapporto acuto/cronico;
+- disponibilità: sonno, stanchezza, dolore, stress, umore;
+- tecnica: errori su 8 conteggi, sequenze completate, qualità del clinch;
+- esibizioni: durata, errori, giudizio dell'atleta e dello staff.
+
+8. Regole di sicurezza e limiti del metodo
+- Nessun contatto alla testa, mai, in nessuna parte del metodo.
+- Il clinch si allena con contatto controllato e senza proiezioni.
+- Dolore acuto, vertigini, perdita di coscienza o sintomi cardiovascolari: stop immediato.
+- Il rapporto acuto/cronico non supera 1.5 senza ragione dichiarata e verifica.
+- Caldo elevato: volume ridotto e pause aumentate.
+- Il metodo non sostituisce lo sparring, la difesa personale o la valutazione medica.

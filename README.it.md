@@ -104,7 +104,10 @@ npm start
 
 In questo repository non sono pubblicati `.exe` o installer precompilati: ogni artefatto di
 build viene prodotto in locale sulla tua macchina ed e' escluso da git. Il `package.json`
-generato espone lo stesso passaggio di packaging opzionale come `npm run build`.
+generato espone un passaggio di packaging opzionale come `npm run build`, ma quello script e'
+fisso su Windows x64 (`pkg . --targets node18-win-x64 ... .exe`). Per Linux o macOS usa
+l'orchestratore con `OS_TARGET=linux` / `OS_TARGET=macos`, oppure invoca `pkg` con il target
+corrispondente.
 
 ## Eseguire i test
 

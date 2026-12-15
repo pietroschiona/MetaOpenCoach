@@ -65,8 +65,11 @@ npm run build
 ```
 
 This is optional and is left to the user: no `.exe` or installer is published in this
-repository. Packaging support depends on the target platform; Windows/macOS packaging has not
-been verified in the latest Linux session.
+repository. The `npm run build` script targets Windows x64 only (it is fixed to
+`pkg . --targets node18-win-x64 ... .exe`). For Linux or macOS use the orchestrator with
+`OS_TARGET=linux` / `OS_TARGET=macos`, or invoke `pkg` with the matching target. Packaging
+support depends on the target platform; Windows/macOS packaging has not been verified in the
+latest Linux session.
 
 ## Tests
 

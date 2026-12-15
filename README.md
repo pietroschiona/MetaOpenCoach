@@ -106,7 +106,9 @@ npm start
 
 No prebuilt `.exe` or installer is published in this repository: every build output is
 produced locally on your machine and is gitignored. The generated `package.json` also exposes
-the same optional packaging step as `npm run build`.
+an optional packaging step as `npm run build`, but that script is fixed to Windows x64
+(`pkg . --targets node18-win-x64 ... .exe`). For Linux or macOS use the orchestrator with
+`OS_TARGET=linux` / `OS_TARGET=macos`, or invoke `pkg` with the matching target yourself.
 
 ## Run the tests
 

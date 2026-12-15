@@ -32,8 +32,11 @@ npm run build
 ```
 
 Output goes to `dist/`. No binaries are published in this repository; build them on the
-machine that will run them. Packaging support depends on the target platform and was not
-re-verified on Windows/macOS in the latest Linux session.
+machine that will run them. Note that `npm run build` targets Windows x64 only (the script is
+fixed to `pkg . --targets node18-win-x64 ... .exe`); for Linux or macOS use the orchestrator
+with `OS_TARGET=linux` / `OS_TARGET=macos`, or invoke `pkg` with the matching target.
+Packaging support depends on the target platform and was not re-verified on Windows/macOS in
+the latest Linux session.
 
 ## Backups
 

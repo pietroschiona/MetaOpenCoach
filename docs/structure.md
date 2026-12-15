@@ -38,7 +38,7 @@ injection fails instead of producing a broken app.
 | `server-auth.js` | Registration, login, session tokens, encrypted settings/profile storage |
 | `db-crypto.js` | AES-256-GCM encryption and PBKDF2-HMAC-SHA512 key derivation |
 | `rag_engine.js` | Optional embedding-based ranking of older chat messages |
-| `public/` | Six HTML pages, CSS tokens, JS modules, bundled Chart.js, marked and fonts |
+| `public/` | Six app pages plus `index.html` (redirect) and `components.html` (style guide), CSS tokens, JS modules, bundled Chart.js, marked and fonts |
 
 ### HTTP API (main routes)
 

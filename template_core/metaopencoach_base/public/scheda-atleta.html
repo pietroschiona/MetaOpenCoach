@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scheda atleta · [APP_NAME]</title>
+  <title>Scheda atleta - [APP_NAME]</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
@@ -25,12 +25,12 @@
     <hr class="rail-separator">
     <div class="rail-roster">
       <label class="micro" for="rail-search">Roster</label>
-      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta…" autocomplete="off"></div>
+      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta..." autocomplete="off"></div>
       <ul class="rail-athletes" id="rail-athletes"></ul>
     </div>
     <div class="rail-footer">
-      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
-      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Cambia tema">Tema</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button" aria-label="Schermo intero">Schermo</button>
     </div>
   </aside>
 
@@ -44,7 +44,7 @@
         </div>
         <div class="page-actions">
           <a class="btn btn-quiet" id="assistant-link" href="assistente.html">Scrivi all'assistente</a>
-          <button class="btn btn-primary" type="submit" form="client-form">Salva</button>
+          <button class="btn" type="submit" form="client-form">Salva</button>
         </div>
       </div>
     </header>
@@ -59,8 +59,8 @@
             <input type="text" id="client-name" required>
           </div>
           <div class="field">
-            <label for="client-emoji">Emoji</label>
-            <input type="text" id="client-emoji" maxlength="2" placeholder="👤" title="Emoji dell'atleta">
+            <label for="client-emoji">Iniziali</label>
+            <input type="text" id="client-emoji" maxlength="2" placeholder="AT" title="Iniziali dell'atleta">
           </div>
         </div>
       </div>
@@ -81,12 +81,12 @@
           </section>
 
           <section class="section">
-            <div class="section-head"><h2 class="section-title">Grafici</h2><span class="micro">la tabella è la versione accessibile</span></div>
+            <div class="section-head"><h2 class="section-title">Grafici</h2><span class="micro">la tabella e' la versione accessibile</span></div>
             <div class="chart-grid">
-              <div class="chart-container chart-frame"><h3>Analisi multi-parametrica</h3><canvas id="clientCompositeChart"></canvas></div>
-              <div class="chart-container chart-frame"><h3>Profilo attuale (radar)</h3><canvas id="clientRadarChart"></canvas></div>
-              <div class="chart-container chart-frame"><h3>Correlazioni comportamentali</h3><canvas id="clientBehavioralChart"></canvas></div>
-              <div class="chart-container chart-frame"><h3>Composizione corporea</h3><canvas id="clientBodyCompositionChart"></canvas></div>
+              <div class="chart-container chart-frame"><h3>Analisi multi-parametrica</h3><canvas id="clientCompositeChart" role="img" aria-label="Grafico andamento: nessun dato disponibile."></canvas></div>
+              <div class="chart-container chart-frame"><h3>Profilo attuale (radar)</h3><canvas id="clientRadarChart" role="img" aria-label="Grafico profilo: nessun dato disponibile."></canvas></div>
+              <div class="chart-container chart-frame"><h3>Correlazioni comportamentali</h3><canvas id="clientBehavioralChart" role="img" aria-label="Grafico comportamentale: nessun dato disponibile."></canvas></div>
+              <div class="chart-container chart-frame"><h3>Composizione corporea</h3><canvas id="clientBodyCompositionChart" role="img" aria-label="Grafico composizione corporea: nessun dato disponibile."></canvas></div>
             </div>
             <div class="table-scroll">
               <table class="table" id="chart-table">
@@ -110,21 +110,28 @@
         <section class="section" id="progress-section">
           <div class="section-head"><h2 class="section-title">Aggiorna i dati</h2><span class="micro">check-in settimanale</span></div>
           <div class="progress-inputs field-row">
-            <div class="field"><label for="current-weight">Peso attuale (kg)</label><input type="number" id="current-weight" step="0.1" placeholder="Es. 75,5"></div>
-            <div class="field"><label for="body-fat">Grasso corporeo (%)</label><input type="number" id="body-fat" step="0.1" placeholder="Es. 18,2"></div>
+            <div class="field"><label for="current-weight">Peso attuale (kg)</label><input type="text" inputmode="decimal" id="current-weight" placeholder="Es. 75,5"></div>
+            <div class="field"><label for="body-fat">Grasso corporeo (%)</label><input type="text" inputmode="decimal" id="body-fat" placeholder="Es. 18,2"></div>
             <div class="field"><label for="stress-level">Stress (1-10)</label><input type="number" id="stress-level" min="1" max="10" placeholder="1 = minimo"></div>
-            <div class="field"><label for="sleep-hours">Sonno medio (ore)</label><input type="number" id="sleep-hours" step="0.5" placeholder="Es. 7,5"></div>
+            <div class="field"><label for="sleep-hours">Sonno medio (ore)</label><input type="text" inputmode="decimal" id="sleep-hours" placeholder="Es. 7,5"></div>
             <div class="field"><label for="workouts-completed">Allenamenti completati</label><input type="number" id="workouts-completed" min="0" max="7" placeholder="Es. 3"></div>
             <div class="field"><label for="workouts-planned">Allenamenti pianificati</label><input type="number" id="workouts-planned" min="0" max="7" value="4"></div>
             <div class="field"><label for="rpe-level">RPE medio (1-10)</label><input type="number" id="rpe-level" min="1" max="10" placeholder="Sforzo percepito"></div>
           </div>
-          <button type="button" id="update-progress-btn" class="btn btn-primary">Salva check-in</button>
+          <button type="button" id="update-progress-btn" class="btn">Salva check-in</button>
           <div id="progress-feedback" class="feedback"></div>
         </section>
 
         <div class="danger-zone">
           <button type="button" id="delete-btn" class="btn btn-danger">Elimina atleta</button>
-          <p class="meta">L'azione è irreversibile e richiede conferma.</p>
+          <p class="meta">L'azione e' irreversibile e richiede conferma.</p>
+          <div id="delete-confirm" class="panel delete-confirm hidden" role="alertdialog" aria-modal="true" aria-label="Conferma eliminazione">
+            <p id="delete-confirm-text"></p>
+            <div class="row">
+              <button type="button" id="delete-confirm-yes" class="btn btn-danger">Elimina</button>
+              <button type="button" id="delete-confirm-cancel" class="btn">Annulla</button>
+            </div>
+          </div>
         </div>
       </div>
 

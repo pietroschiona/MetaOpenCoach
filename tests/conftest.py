@@ -27,7 +27,13 @@ def cfg():
     return _load_fixture()
 
 
-def _generate(base: Path, env_extra: dict[str, str]):
+def _generate(
+    base: Path,
+    env_extra: dict[str, str],
+    config_text: str | None = None,
+    mutate=None,
+    require_app: bool = True,
+):
     work = base / "work"
     (work / "src_python").mkdir(parents=True)
     shutil.copy2(ROOT / "src_python" / "config_inject.py", work / "src_python" / "config_inject.py")
@@ -38,7 +44,13 @@ def _generate(base: Path, env_extra: dict[str, str]):
     )
     out = work / "generated_output"
     out.mkdir()
-    shutil.copy2(CONFIG_FIXTURE, out / "config_test.py")
+    if config_text is None:
+        shutil.copy2(CONFIG_FIXTURE, out / "config_test.py")
+    else:
+        (out / "config_test.py").write_text(config_text, encoding="utf-8")
+
+    if mutate is not None:
+        mutate(work)
 
     env = os.environ.copy()
     env.pop("CUSTOM_PROGRESS_HTML", None)
@@ -54,8 +66,10 @@ def _generate(base: Path, env_extra: dict[str, str]):
         timeout=300,
     )
     app_dirs = [p for p in out.iterdir() if p.is_dir() and p.name != "__pycache__"]
-    assert len(app_dirs) == 1, f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
-    return app_dirs[0], proc
+    if require_app:
+        assert len(app_dirs) == 1, f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
+        return app_dirs[0], proc
+    return (app_dirs[0] if len(app_dirs) == 1 else None), proc
 
 
 @pytest.fixture(scope="module")
@@ -69,3 +83,21 @@ def manual_generated(tmp_path_factory, cfg):
         tmp_path_factory.mktemp("generation-manual"),
         {"PROGRESS_MODE": "manual", "CUSTOM_PROGRESS_HTML": cfg.CUSTOM_PROGRESS_HTML},
     )
+
+
+@pytest.fixture
+def generate_app(tmp_path):
+    """Factory to build an app with a custom config, env, or mutated template."""
+    counter = {"n": 0}
+
+    def _build(env_extra=None, config_text=None, mutate=None, require_app=True):
+        counter["n"] += 1
+        return _generate(
+            tmp_path / f"case{counter['n']}",
+            env_extra or {},
+            config_text=config_text,
+            mutate=mutate,
+            require_app=require_app,
+        )
+
+    return _build

@@ -22,7 +22,15 @@
     });
   }
 
+  // Un solo listener per lo schermo intero: vive qui, condiviso da tutte le
+  // pagine, invece di essere duplicato (e annullato) nei singoli script.
+  window.railFullscreenOwned = true;
   const fsToggle = document.getElementById("fullscreen-toggle");
+  const updateFS = () => {
+    const isActive = !!document.fullscreenElement;
+    sessionStorage.setItem("fs_persistence", isActive);
+    if (fsToggle) fsToggle.textContent = isActive ? "Riduci" : "Schermo";
+  };
   if (fsToggle) {
     fsToggle.setAttribute("aria-label", "Schermo intero");
     fsToggle.addEventListener("click", () => {
@@ -33,6 +41,13 @@
       }
     });
   }
+  document.addEventListener("fullscreenchange", updateFS);
+  // Riattivazione al primo click: i browser richiedono un gesto utente.
+  document.body.addEventListener("click", () => {
+    if (sessionStorage.getItem("fs_persistence") === "true" && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }, { once: true });
 
   let toastContainer = document.getElementById("toast-container");
   if (!toastContainer) {

@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import shutil
@@ -119,7 +120,7 @@ def run_script(script_path, script_name, error_log):
             )
             print(f"--- ERROR DETAIL ---\n{errore_reale}\n------------------------")
             error_log.append(f"SCRIPT EXECUTION ERROR ({script_name}):\n{errore_reale}")
-            print(f"❌ Pipeline aborted due to errors in '{script_name}'.")
+            print(f"[ERR] Pipeline aborted due to errors in '{script_name}'.")
             return False
 
         print(f"--- Script {script_name} completed successfully. ---")
@@ -196,22 +197,182 @@ def copy_new_files(source_dir, dest_dir, error_log):
     )
 
 
-def kill_exe_locks():
-    """Kill node.exe processes that may hold file locks in the dist/ folder,
-    preventing EPERM errors when pkg tries to overwrite the .exe."""
-    if sys.platform == "win32":
+_SAFE_EXE_NAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+# Image names shared by the whole machine: killing them by name would take
+# down unrelated processes (a build tool, a browser, the shell). Only the
+# app's own generated executable may be killed, so these are never targeted.
+_SHARED_IMAGE_NAMES = frozenset(
+    {
+        "node",
+        "nodejs",
+        "npm",
+        "npx",
+        "python",
+        "python3",
+        "pythonw",
+        "py",
+        "chrome",
+        "chromium",
+        "msedge",
+        "firefox",
+        "explorer",
+        "cmd",
+        "powershell",
+        "pwsh",
+        "bash",
+        "sh",
+        "java",
+        "javaw",
+        "electron",
+        "code",
+        "git",
+        "docker",
+    }
+)
+
+# Windows system images that must never be killed by name: an app called
+# "svchost" would otherwise taskkill the service host and take the machine
+# down. Names are stored without the .exe suffix, matching _normalized_exe_name.
+_CRITICAL_WINDOWS_IMAGES = frozenset(
+    {
+        "svchost",
+        "lsass",
+        "winlogon",
+        "csrss",
+        "services",
+        "smss",
+        "wininit",
+        "explorer",
+        "spoolsv",
+        "dwm",
+        "sihost",
+        "taskhostw",
+        "runtimebroker",
+        "searchindexer",
+    }
+)
+
+
+def _normalized_exe_name(exe_name):
+    """Return the lower-case image stem, or '' when it is not a safe name."""
+    name = str(exe_name or "").strip()
+    if name.lower().endswith(".exe"):
+        name = name[:-4]
+    if not _SAFE_EXE_NAME.match(name):
+        return ""
+    return name.lower()
+
+
+def app_exe_name(folder):
+    """Executable name produced by pkg: package.json `name`, or '' if unknown."""
+    try:
+        with open(os.path.join(folder, "package.json"), encoding="utf-8") as handle:
+            name = str(json.load(handle).get("name") or "").strip()
+    except (OSError, ValueError, AttributeError):
+        return ""
+    return name if _SAFE_EXE_NAME.match(name) else ""
+
+
+def kill_exe_locks(exe_name=None, os_target=None):
+    """Terminate only the previously built app executable that may hold a lock
+    on dist/<app>.exe during pkg rebuild. Never kills unrelated Node processes."""
+    if sys.platform != "win32" or not exe_name:
+        return
+    stem = _normalized_exe_name(exe_name)
+    if not stem:
+        return
+    if stem in _SHARED_IMAGE_NAMES or stem in _CRITICAL_WINDOWS_IMAGES:
+        print(
+            f"  -> Zombie Killer: '{exe_name}' is a shared/system process name; "
+            "refusing to kill it."
+        )
+        return
+    name = str(exe_name).strip()
+    if name.lower().endswith(".exe"):
+        name = name[:-4]
+    # Single-target pkg emits <name>.exe; multi-target omits the default arch
+    # and emits <name>-win.exe (plus explicit-arch variants for other builds).
+    candidates = [f"{name}.exe"]
+    target = (os_target or "").strip().lower()
+    if "all" in target or "tutti" in target:
+        candidates.extend(
+            [
+                f"{name}-win.exe",
+                f"{name}-win-x64.exe",
+                f"{name}-win-arm64.exe",
+            ]
+        )
+    for exe_file in candidates:
         try:
             subprocess.run(
-                ["taskkill", "/F", "/IM", "node.exe", "/T"],
+                ["taskkill", "/F", "/IM", exe_file, "/T"],
                 capture_output=True,
                 shell=True,
                 check=False,
             )
-            print("  -> Zombie Killer: node.exe processes terminated before build.")
+            print(f"  -> Zombie Killer: {exe_file} terminated before build.")
         except OSError:
             pass
-    # Small delay to ensure OS releases file handles
-    time.sleep(1)
+
+
+# Canonical OS_TARGET tokens sent by the builder, plus the legacy localized
+# labels kept for jobs saved before the canonical token existed.
+OS_TARGET_PKG = {
+    "windows": "node18-win-x64",
+    "linux": "node18-linux-x64",
+    "macos": "node18-macos-x64",
+    "all": "node18-win-x64,node18-linux-x64,node18-macos-x64",
+}
+
+
+def os_target_pkg_targets(os_target):
+    """Map OS_TARGET to the pkg --targets value (canonical or legacy label)."""
+    value = (os_target or "").strip().lower()
+    if value in OS_TARGET_PKG:
+        return OS_TARGET_PKG[value]
+    if "linux" in value:
+        return OS_TARGET_PKG["linux"]
+    if "macos" in value or "darwin" in value:
+        return OS_TARGET_PKG["macos"]
+    if "tutti" in value or "all" in value:
+        return OS_TARGET_PKG["all"]
+    return OS_TARGET_PKG["windows"]
+
+
+def _resolve_host_binary(name):
+    """Resolve a build binary; a missing tool is a loud failure, not a mute app.
+
+    POSIX: return the absolute path found by ``shutil.which`` so ``shell=False``
+    can execute it. Windows: keep the bare name, because npm/node are .cmd
+    shims resolved through cmd.exe (see ``_run_platform_command``).
+    """
+    if sys.platform == "win32":
+        return name
+    path = shutil.which(name)
+    if not path:
+        raise FileNotFoundError(
+            f"Executable '{name}' not found on PATH: install Node.js and npm "
+            "before building the app."
+        )
+    return path
+
+
+def _run_platform_command(argv, cwd, platform=None, **kwargs):
+    """Run ``argv`` preserving every argument on POSIX and Windows.
+
+    POSIX uses the argv list with ``shell=False``: with ``shell=True`` Python
+    runs only argv[0] and silently drops install/build flags. Windows joins the
+    list into one command line with ``shell=True`` so .cmd shims such as
+    npm.cmd resolve through cmd.exe.
+    """
+    platform = platform or sys.platform
+    command = [str(part) for part in argv]
+    if platform == "win32":
+        return subprocess.run(
+            subprocess.list2cmdline(command), cwd=cwd, shell=True, **kwargs
+        )
+    return subprocess.run(command, cwd=cwd, shell=False, **kwargs)
 
 
 def build_executables_sequential(base_dir, error_log, target_folder=None):
@@ -268,17 +429,18 @@ def build_executables_sequential(base_dir, error_log, target_folder=None):
     for index, folder in enumerate(app_folders):
         print(f"\n[{index + 1}/{len(app_folders)}] Building '{os.path.basename(folder)}'...")
         try:
+            npm_bin = _resolve_host_binary("npm")
+            node_bin = _resolve_host_binary("node")
             print("  -> Running 'npm install'...")
-            install_process = subprocess.run(
-                ["npm", "install", "--no-audit", "--no-fund"], 
-                cwd=folder, 
-                shell=True,
-                capture_output=True, 
-                text=True
+            install_process = _run_platform_command(
+                [npm_bin, "install", "--no-audit", "--no-fund"],
+                cwd=folder,
+                capture_output=True,
+                text=True,
             )
             
             if install_process.returncode != 0:
-                print(f"  -> ❌ FAILED at 'npm install'.\nLog:\n{install_process.stderr}")
+                print(f"  -> [ERR] FAILED at 'npm install'.\nLog:\n{install_process.stderr}")
                 results.append((folder, False))
                 error_log.append(f"NPM INSTALL ERROR ({os.path.basename(folder)}):\n{install_process.stderr}")
                 continue
@@ -286,26 +448,23 @@ def build_executables_sequential(base_dir, error_log, target_folder=None):
             print("  -> Running build command (pkg)...")
             # Replacement: pkg command logic from original run_build_task
             folder_name = os.path.basename(folder)
-            os_target = os.environ.get("OS_TARGET", "Windows (.exe) - Default")
-            pkg_targets = "node18-win-x64"
-            if "Linux" in os_target: pkg_targets = "node18-linux-x64"
-            elif "macOS" in os_target: pkg_targets = "node18-macos-x64"
-            elif "Tutti" in os_target: pkg_targets = "node18-win-x64,node18-linux-x64,node18-macos-x64"
+            os_target = os.environ.get("OS_TARGET", "windows")
+            pkg_targets = os_target_pkg_targets(os_target)
             
-            kill_exe_locks()
             dist_dir = os.path.join(folder, "dist")
             os.makedirs(dist_dir, exist_ok=True)
+            kill_exe_locks(exe_name=app_exe_name(folder), os_target=os_target)
             pkg_bin_path = os.path.join(folder, "node_modules", "pkg", "lib-es5", "bin.js")
             
             if not os.path.exists(pkg_bin_path):
-                print(f"  -> ❌ ERROR: pkg binary not found.")
+                print(f"  -> [ERR] ERROR: pkg binary not found.")
                 results.append((folder, False))
                 error_log.append(f"BUILD ERROR ({folder_name}): pkg binary not found")
                 continue
 
-            build_process = subprocess.run(
+            build_process = _run_platform_command(
                 [
-                    "node",
+                    node_bin,
                     pkg_bin_path,
                     ".",
                     "--targets",
@@ -316,22 +475,21 @@ def build_executables_sequential(base_dir, error_log, target_folder=None):
                     "--public",
                 ],
                 cwd=folder,
-                shell=True,
                 capture_output=True,
                 text=True,
-                errors="replace"
+                errors="replace",
             )
             
             if build_process.returncode != 0:
-                print(f"  -> ❌ FAILED at build.\nLog:\n{build_process.stderr}")
+                print(f"  -> [ERR] FAILED at build.\nLog:\n{build_process.stderr}")
                 results.append((folder, False))
                 error_log.append(f"BUILD ERROR ({folder_name}):\n{build_process.stderr}")
             else:
-                print("  -> ✅ Completed successfully.")
+                print("  -> [OK] Completed successfully.")
                 results.append((folder, True))
                 
         except Exception as e:
-            print(f"  -> ❌ ERROR: {str(e)}")
+            print(f"  -> [ERR] ERROR: {str(e)}")
             results.append((folder, False))
             error_log.append(f"UNEXPECTED ERROR ({os.path.basename(folder)}): {str(e)}")
 
@@ -353,32 +511,128 @@ def clean_generated_configs(config_dir):
     print(f"  -> Output folder cleanup: {removed} files removed for retry.")
 
 
-def verify_build_artifacts(base_dir, error_log):
-    """Verifies existence of executables in dist/ subfolders and logs paths."""
+_ARTIFACT_NAMES = {
+    "windows": (
+        "{base}-win.exe",
+        "{base}-win-x64.exe",
+        "{base}-win-arm64.exe",
+        "{base}.exe",
+    ),
+    "linux": (
+        "{base}-linux",
+        "{base}-linux-x64",
+        "{base}-linux-arm64",
+        "{base}",
+    ),
+    "macos": (
+        "{base}-macos",
+        "{base}-macos-x64",
+        "{base}-macos-arm64",
+        "{base}",
+    ),
+}
+
+
+def _artifact_target(os_target=None):
+    """Resolve OS_TARGET; 'all'/empty means the current machine's OS."""
+    value = (os_target or "").strip().lower()
+    if "win" in value or value.endswith(".exe"):
+        return "windows"
+    if "linux" in value:
+        return "linux"
+    if "macos" in value or "darwin" in value:
+        return "macos"
+    return {"win32": "windows", "darwin": "macos"}.get(sys.platform, "linux")
+
+
+def _artifact_candidates(folder, os_target=None):
+    target = _artifact_target(os_target)
+    base = app_exe_name(folder) or os.path.basename(os.path.normpath(folder))
+    # pkg omits the arch when it is the target's default, so multi-OS builds
+    # emit <name>-win.exe / <name>-linux / <name>-macos without a suffix.
+    return [pattern.format(base=base) for pattern in _ARTIFACT_NAMES[target]]
+
+
+def select_build_artifact(folder, os_target=None, exists=os.path.isfile):
+    """Pick the one artifact for this app folder and OS target.
+
+    Multi-OS builds prefer the suffixed name pkg emits; single-target builds
+    prefer the plain name. Two matching files raise instead of guessing.
+    """
+    key = (os_target or "").strip().lower()
+    multi = not key or "all" in key or "tutti" in key
+    candidates = _artifact_candidates(folder, os_target)
+    ordered = candidates if multi else list(reversed(candidates))
+    dist = os.path.join(folder, "dist")
+    found = [os.path.join(dist, name) for name in ordered if exists(os.path.join(dist, name))]
+    if len(found) > 1:
+        raise ValueError(
+            f"Ambiguous artifact for '{os.path.basename(folder)}': {found}"
+        )
+    return found[0] if found else None
+
+
+def verify_build_artifacts(base_dir, error_log, target_folder=None, os_target=None):
+    """Verifies the artifact of the app just built, not every old dist/ folder."""
     print("\n--- [PHASE] Verifying build artifacts ---")
-    found_any = False
     if not os.path.isdir(base_dir):
         return
-    for entry in os.scandir(base_dir):
-        if not entry.is_dir():
-            continue
-        dist_dir = os.path.join(entry.path, "dist")
-        if not os.path.isdir(dist_dir):
-            continue
-        executables = [
-            f for f in os.listdir(dist_dir) if os.path.isfile(os.path.join(dist_dir, f))
+
+    if target_folder:
+        folder = (
+            target_folder
+            if os.path.isabs(target_folder)
+            else os.path.join(base_dir, target_folder)
+        )
+        folders = [folder] if os.path.isdir(folder) else []
+    else:
+        folders = [
+            entry.path
+            for entry in os.scandir(base_dir)
+            if entry.is_dir() and os.path.isdir(os.path.join(entry.path, "dist"))
         ]
-        if executables:
-            found_any = True
-            for exe in executables:
-                full_path = os.path.join(dist_dir, exe)
-                print(f"  ✅ Artifact ready: {full_path}")
+
+    if not folders:
+        msg = f"No app folder with a dist/ directory under '{base_dir}'."
+        print(f"  [WARN] {msg}")
+        error_log.append(f"INCOMPLETE BUILD: {msg}")
+        return
+
+    for folder in folders:
+        name = os.path.basename(folder)
+        try:
+            artifact = select_build_artifact(folder, os_target)
+        except ValueError as exc:
+            print(f"  [ERR] {exc}")
+            error_log.append(f"INCOMPLETE BUILD ({name}): {exc}")
+            continue
+        if artifact:
+            print(f"  [OK] Artifact ready: {artifact}")
         else:
-            msg = f"No executables found in '{dist_dir}'."
-            print(f"  ⚠️  {msg}")
-            error_log.append(f"INCOMPLETE BUILD: {msg}")
-    if not found_any:
-        print("  ⚠️  No artifacts found in any dist/ folder.")
+            expected = ", ".join(_artifact_candidates(folder, os_target))
+            msg = f"No artifact found in '{os.path.join(folder, 'dist')}' (expected: {expected})."
+            print(f"  [WARN] {msg}")
+            error_log.append(f"INCOMPLETE BUILD ({name}): {msg}")
+
+
+# The generated paths are single-quoted on their own line. Matching to the end
+# of the line (greedy) keeps apostrophes inside the path, e.g. /tmp/o'brien.
+_SAVED_CONFIG_RE = re.compile(r"Saved to:\s*'(.*)'\s*$")
+_OUTPUT_FOLDER_RE = re.compile(
+    r"Files are located in folder:\s*'(.*)'\s*$", re.MULTILINE
+)
+
+
+def parse_saved_config_path(line):
+    """Extract the config path from a ``Saved to: '...'`` line."""
+    match = _SAVED_CONFIG_RE.search(line or "")
+    return match.group(1) if match else None
+
+
+def parse_output_folder_output(text):
+    """Extract the generated app folder from config_inject's stdout."""
+    match = _OUTPUT_FOLDER_RE.search(text or "")
+    return match.group(1).strip() if match else None
 
 
 if __name__ == "__main__":
@@ -414,9 +668,9 @@ if __name__ == "__main__":
             print(line, end='', flush=True)
             # Catch the generated filename: "Saved to: '...'"
             if "Saved to:" in line:
-                match = re.search(r"'(.*?)'", line)
-                if match:
-                    output_config_file = match.group(1)
+                parsed = parse_saved_config_path(line)
+                if parsed:
+                    output_config_file = parsed
 
         process_config.wait()
 
@@ -424,7 +678,7 @@ if __name__ == "__main__":
             geco_ok = True
             break
         else:
-            print(f"❌ ERROR: Configuration generation failed (Attempt {attempt}).")
+            print(f"[ERR] ERROR: Configuration generation failed (Attempt {attempt}).")
             if attempt < GECO_MAX_RETRIES:
                 print("[GECO] Retrying generation...")
             else:
@@ -446,15 +700,17 @@ if __name__ == "__main__":
         if success:
             # Extract target app name/folder from config_inject's output
             # Look for: "Files are located in folder: '...'"
-            target_build_folder = None
-            if inject_stdout:
-                folder_match = re.search(r"Files are located in folder: '(.*?)'", inject_stdout)
-                if folder_match:
-                    target_build_folder = folder_match.group(1).strip()
-                    print(f"  -> Targeted Build Folder Identified: {os.path.basename(target_build_folder)}")
+            target_build_folder = parse_output_folder_output(inject_stdout)
+            if target_build_folder:
+                print(f"  -> Targeted Build Folder Identified: {os.path.basename(target_build_folder)}")
 
             build_executables_sequential(WEBAPP_BASE_DIR, error_summary, target_folder=target_build_folder)
-            verify_build_artifacts(WEBAPP_BASE_DIR, error_summary)
+            verify_build_artifacts(
+                WEBAPP_BASE_DIR,
+                error_summary,
+                target_folder=target_build_folder,
+                os_target=os.environ.get("OS_TARGET", "windows"),
+            )
         else:
             print("\nconfig_inject.py execution failed. Build process will not be started.")
             error_summary.append(
@@ -473,10 +729,10 @@ if __name__ == "__main__":
     print("=" * 60)
 
     if not error_summary:
-        print("\n✅ 🎉 Process completed with no recorded errors.")
+        print("\n[OK] Process completed with no recorded errors.")
     else:
         print(
-            f"\n❌ WARNING: {len(error_summary)} errors were encountered during the process."
+            f"\n[ERR] WARNING: {len(error_summary)} errors were encountered during the process."
         )
         print("-" * 60)
         print("---------------- ERROR SUMMARY ----------------")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Roster · [APP_NAME]</title>
+  <title>Roster - [APP_NAME]</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
@@ -24,12 +24,12 @@
     <hr class="rail-separator">
     <div class="rail-roster">
       <label class="micro" for="rail-search">Roster</label>
-      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta…" autocomplete="off"></div>
+      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta..." autocomplete="off"></div>
       <ul class="rail-athletes" id="rail-athletes"></ul>
     </div>
     <div class="rail-footer">
-      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
-      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Cambia tema">Tema</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button" aria-label="Schermo intero">Schermo</button>
     </div>
   </aside>
 
@@ -39,7 +39,7 @@
       <div class="page-title-row">
         <div>
           <h1>Roster</h1>
-          <p class="page-meta" id="roster-summary">Caricamento atleti…</p>
+          <p class="page-meta" id="roster-summary">Caricamento atleti...</p>
         </div>
         <div class="page-actions">
           <button class="btn btn-primary" id="add-new-client-btn" type="button">Nuovo atleta</button>
@@ -51,28 +51,28 @@
       <div class="segmented" role="group" aria-label="Vista">
         <button class="segment view-filter-btn" id="btn-view-grid" type="button" aria-selected="true">Griglia</button>
         <button class="segment view-filter-btn" id="btn-view-names" type="button" aria-selected="false">Lista</button>
-        <button class="segment view-filter-btn" id="btn-view-recent" type="button" aria-selected="false">Recenti</button>
+        <button class="segment view-filter-btn" id="btn-view-recent" type="button" aria-selected="false">Ultimo check-in</button>
       </div>
       <div class="tools" id="roster-filters">
         <label class="visually-hidden" for="client-search">Cerca atleta</label>
-        <input id="client-search" type="search" placeholder="Cerca atleta…" style="min-width:220px">
+        <input id="client-search" class="roster-search" type="search" placeholder="Cerca atleta...">
         <label class="visually-hidden" for="client-sort">Ordina</label>
         <select id="client-sort">
           <option value="alpha-asc">Nome (A-Z)</option>
           <option value="alpha-desc">Nome (Z-A)</option>
-          <option value="date-desc">Più recente</option>
+          <option value="date-desc">Piu' recente</option>
           <option value="date-asc">Meno recente</option>
         </select>
       </div>
-      <button class="btn btn-quiet btn-icon" id="sidebar-toggle" type="button" title="Nascondi filtri" aria-controls="roster-filters" aria-expanded="true">≡</button>
+      <button class="btn btn-quiet btn-icon" id="sidebar-toggle" type="button" title="Nascondi filtri" aria-controls="roster-filters" aria-expanded="true">Nascondi</button>
     </div>
 
     <div id="roster-error" class="banner danger hidden" role="alert"></div>
     <ul id="client-list" class="grid-view" aria-live="polite"></ul>
     <div id="roster-empty" class="empty-state hidden">
-      <h3>Il roster è vuoto.</h3>
+      <h3>Il roster e' vuoto.</h3>
       <p>I numeri compaiono con il primo atleta.</p>
-      <a href="scheda-atleta.html?new=1">Crea il primo atleta</a>
+      <a class="btn btn-primary" id="empty-create-athlete-btn" href="scheda-atleta.html?new=1">Crea il primo atleta</a>
     </div>
   </main>
   <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>

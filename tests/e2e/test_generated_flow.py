@@ -80,18 +80,20 @@ def test_generated_app_flow(server, generated, cfg) -> None:
         page.on("pageerror", lambda err: console_errors.append(str(err)))
 
         page.goto(server + "/")
-        page.wait_for_url("**/assistente.html")
+        page.wait_for_url("**/onboarding.html")
 
-        modal = page.locator("#auth-modal")
-        expect(modal).to_be_visible()
-        assert "Register" in page.locator("#auth-title").inner_text()
+        expect(page.locator("h1")).to_have_text(re.compile(r"\S"), timeout=5000)
 
-        page.fill("#auth-username", "coach")
-        page.fill("#auth-password", "password123")
-        page.click("#auth-submit-btn")
-        expect(modal).to_be_hidden(timeout=20000)
+        page.locator("#modal-api-form button[type='submit']").click()
+        expect(page.locator("#register-form")).to_be_visible(timeout=10000)
+        page.fill("#register-username", "coach")
+        page.fill("#register-password", "password123")
+        page.locator("#register-form button[type='submit']").click()
+        page.wait_for_url("**/assistente.html", timeout=20000)
         expect(page.locator("main.auth-gated.auth-visible")).to_be_visible(timeout=20000)
 
+        page.goto(server + "/assistente.html")
+        expect(page.locator("main.auth-gated.auth-visible")).to_be_visible(timeout=20000)
         expect(page.locator("#prompt-buttons .prompt-btn")).to_have_count(15)
 
         response = page.request.get(server + "/css/app.css")

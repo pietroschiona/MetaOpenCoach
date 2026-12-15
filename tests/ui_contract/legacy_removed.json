@@ -1,5 +1,7 @@
 {
   "prompt-editor": "Era il contenitore dei 15 comandi rapidi: i pulsanti sono stati conservati in #prompt-buttons con gli stessi id prompt-btn-*, cambia solo il guscio.",
   "chat-wrapper": "Guscio di layout attorno a #chat-box: sostituito dal pannello chat della nuova console, che contiene gli stessi #chat-box, #loading e #chat-form.",
-  "chat-container": "Guscio di layout del pannello chat: sostituito dal nuovo pannello, con #chat-box, #loading, #chat-form e #message-input invariati."
+  "chat-container": "Guscio di layout del pannello chat: sostituito dal nuovo pannello, con #chat-box, #loading, #chat-form e #message-input invariati.",
+  "add-user-btn": "Duplicava la creazione account del coach: un solo flusso resta in Impostazioni > Account con #submit-new-user e #new-user-feedback.",
+  "add-user-modal": "Pannello admin di registrazione parallelo, rimosso con #add-user-btn: la creazione account usa il solo form Account."
 }

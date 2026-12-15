@@ -10,7 +10,19 @@ document.addEventListener('DOMContentLoaded', () => {
             let fullDbData = null;
             let currentFilteredData = null;
 
-            const formatDate = (timestamp) => timestamp ? new Date(timestamp).toLocaleString('it-IT') : 'N/A';
+            const formatDate = (timestamp) => timestamp ? new Date(timestamp).toLocaleString('it-IT') : 'N/D';
+
+            // Dati utente/LLM non devono mai creare DOM: ogni valore interpolato
+            // in una stringa HTML passa da qui.
+            const escapeHtml = (value) => String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+            // Un token di classe non puo' contenere spazi, virgolette o markup.
+            const safeClassToken = (value) => String(value == null ? '' : value)
+                .toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'unknown';
 
             function getFilteredData() {
                 if (!fullDbData) return null;
@@ -38,55 +50,62 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentFilteredData = getFilteredData();
                 if (!currentFilteredData || !currentFilteredData.users || !currentFilteredData.users.length) {
                     const selectedCount = dbClientChecklistEl.querySelectorAll('input:checked').length;
-                    dbContentWrapper.innerHTML = `<p class="no-alerts">${selectedCount > 0 ? 'No clients match the selected filters.' : 'Select one or more clients to view details.'}</p>`;
+                    const totalUsers = fullDbData && Array.isArray(fullDbData.users) ? fullDbData.users.length : 0;
+                    const emptyMessage = totalUsers === 0
+                        ? 'Nessun atleta nel database.'
+                        : selectedCount > 0
+                            ? 'Nessun atleta corrisponde ai filtri selezionati.'
+                            : 'Seleziona almeno un atleta per vedere i dettagli.';
+                    dbContentWrapper.innerHTML = `<p class="no-alerts">${emptyMessage}</p>`;
                     dbContentWrapper.dataset.copyContent = JSON.stringify({ ...currentFilteredData, users: [] }, null, 2);
                     return;
                 }
 
                 const cardsHTML = currentFilteredData.users.map(user => {
                     const profileHTML = Object.entries(user.profile || {}).map(([key, value]) => `
-                        <dt>${key.replace(/_/g, ' ')}</dt>
-                        <dd>${value || '<em>Not specified</em>'}</dd>
+                        <dt>${escapeHtml(key.replace(/_/g, ' '))}</dt>
+                        <dd>${value ? escapeHtml(value) : '<em>Non specificato</em>'}</dd>
                     `).join('');
                     const weightHistoryHTML = (user.progressData?.weightHistory || []).slice(-5).reverse().map(entry => `
-                        <li>${new Date(entry.date).toLocaleDateString('it-IT')}: <strong>${entry.weight} kg</strong> / ${entry.bodyFat || 'N/A'}% BF</li>
+                        <li>${escapeHtml(new Date(entry.date).toLocaleDateString('it-IT'))}: <strong>${escapeHtml(entry.weight)} kg</strong> / ${entry.bodyFat ? escapeHtml(entry.bodyFat) : 'N/D'}% BF</li>
                     `).join('');
                     const adherenceHistoryHTML = (user.progressData?.adherenceHistory || []).slice(-5).reverse().map(entry => `
-                        <li>${entry.week}: <strong>${entry.workouts_completed}/${entry.workouts_planned}</strong> workouts | Stress: ${entry.stressLevel}/10 | Sleep: ${entry.sleepHours}h</li>
+                        <li>${escapeHtml(entry.week)}: <strong>${escapeHtml(entry.workouts_completed)}/${escapeHtml(entry.workouts_planned)}</strong> workouts | Stress: ${escapeHtml(entry.stressLevel)}/10 | Sleep: ${escapeHtml(entry.sleepHours)}h</li>
                     `).join('');
                     const chatHistoryHTML = (user.chatHistory || []).slice(-10).map(msg => `
                         <div class="chat-entry ${msg.role === 'assistant' ? 'ai' : 'user'}">
-                            <strong>${msg.role === 'user' ? user.name : 'AI'}:</strong>
-                            <p>${msg.content.substring(0, 500)}${msg.content.length > 500 ? '...' : ''}</p>
+                            <strong>${escapeHtml(msg.role === 'user' ? user.name : 'AI')}:</strong>
+                            <p>${escapeHtml(msg.content.substring(0, 500))}${msg.content.length > 500 ? '...' : ''}</p>
                         </div>
                     `).join('');
                     const riskFactorsHTML = Object.entries(user.riskFactors || {}).map(([key, value]) => {
-                        let displayValue = value;
-                        if (key === 'lastUpdate' && value) displayValue = formatDate(value);
-                        else if (typeof value === 'number' && value < 1 && value > 0) displayValue = `${(value * 100).toFixed(1)}%`;
-                        else if (value === null) displayValue = '<em>N/A</em>';
-                        return `<dt>${key}</dt><dd>${displayValue}</dd>`;
+                        let displayValue;
+                        if (key === 'lastUpdate' && value) displayValue = escapeHtml(formatDate(value));
+                        else if (typeof value === 'number' && value < 1 && value > 0) displayValue = escapeHtml(`${(value * 100).toFixed(1)}%`);
+                        else if (value === null || value === undefined) displayValue = '<em>N/D</em>';
+                        else displayValue = escapeHtml(value);
+                        return `<dt>${escapeHtml(key)}</dt><dd>${displayValue}</dd>`;
                     }).join('');
                     return `
                         <div class="db-user-card">
                             <div class="card-header">
-                               <h2>${user.name}</h2>
-                               <span class="risk-label risk-${(user.riskFactors?.riskLevel || 'unknown').toLowerCase()}">${user.riskFactors?.riskLevel || 'N/A'}</span>
+                               <h2>${escapeHtml(user.name)}</h2>
+                               <span class="risk-label risk-${safeClassToken(user.riskFactors?.riskLevel || 'unknown')}">${escapeHtml(({ high: 'Alto', medium: 'Medio', low: 'Basso' })[user.riskFactors?.riskLevel] || 'N/D')}</span>
                             </div>
                             <div class="card-body">
                                 <div class="db-section">
-                                    <h4>Profile & Background</h4>
+                                    <h4>Profilo e contesto</h4>
                                     <dl>${profileHTML}</dl>
-                                    <h4 class="db-history-title">Historical Weight</h4>
-                                    <ul>${weightHistoryHTML || '<li>No data.</li>'}</ul>
+                                    <h4 class="db-history-title">Storico peso</h4>
+                                    <ul>${weightHistoryHTML || '<li>Nessun dato.</li>'}</ul>
                                 </div>
                                 <div class="db-section">
-                                    <h4>Risk Factors</h4>
+                                    <h4>Fattori di rischio</h4>
                                     <dl>${riskFactorsHTML}</dl>
                                 </div>
                                 <div class="db-section">
-                                    <h4>Recent Chat History</h4>
-                                    <div class="chat-history-preview">${chatHistoryHTML || '<p>No chat history available.</p>'}</div>
+                                    <h4>Conversazioni recenti</h4>
+                                    <div class="chat-history-preview">${chatHistoryHTML || '<p>Nessuna conversazione disponibile.</p>'}</div>
                                 </div>
                             </div>
                         </div>
@@ -111,17 +130,17 @@ document.addEventListener('DOMContentLoaded', () => {
                             const item = document.createElement('div');
                             item.className = 'checklist-item';
                             item.innerHTML = `
-                                <input type="checkbox" id="user-cb-${user.id}" value="${user.id}">
-                                <label for="user-cb-${user.id}">${user.name}</label>
+                                <input type="checkbox" id="user-cb-${escapeHtml(user.id)}" value="${escapeHtml(user.id)}">
+                                <label for="user-cb-${escapeHtml(user.id)}">${escapeHtml(user.name)}</label>
                             `;
                             dbClientChecklistEl.appendChild(item);
                         });
                     } else {
-                        dbClientChecklistEl.innerHTML = '<p class="no-alerts">No users in database.</p>';
+                        dbClientChecklistEl.innerHTML = '<p class="no-alerts">Nessun atleta nel database.</p>';
                     }
                     renderDatabaseView();
                 } catch (error) {
-                    dbContentWrapper.innerHTML = `<p class="no-alerts db-error">Unable to load database: ${error.message}</p>`;
+                    dbContentWrapper.innerHTML = `<p class="no-alerts db-error">Impossibile caricare il database: ${escapeHtml(error.message)}</p>`;
                 }
             }
 
@@ -147,10 +166,26 @@ document.addEventListener('DOMContentLoaded', () => {
             copyDbBtn.addEventListener('click', () => {
                 const contentToCopy = dbContentWrapper.dataset.copyContent;
                 if (!contentToCopy) return;
-                navigator.clipboard.writeText(contentToCopy).then(() => {
-                    const originalText = copyDbBtn.textContent;
-                    copyDbBtn.textContent = 'Copied!';
+                const originalText = copyDbBtn.textContent;
+                const showCopyFeedback = (message, kind) => {
+                    copyDbBtn.textContent = message;
                     setTimeout(() => { copyDbBtn.textContent = originalText; }, 2000);
+                    // Il testo del bottone non e' una live region: chi usa uno
+                    // screen reader deve sentire l'esito della copia.
+                    if (typeof window.showTabelloneToast === 'function') {
+                        window.showTabelloneToast(message, kind || 'success');
+                    }
+                };
+                // In LAN o fuori da un secure context navigator.clipboard manca,
+                // e il permesso puo' essere negato: il click non deve lanciare.
+                if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                    showCopyFeedback('Copia non disponibile', 'error');
+                    return;
+                }
+                navigator.clipboard.writeText(contentToCopy).then(() => {
+                    showCopyFeedback('Copiato!');
+                }).catch(() => {
+                    showCopyFeedback('Copia non riuscita', 'error');
                 });
             });
 
@@ -161,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(printFrame);
                 const frameDoc = printFrame.contentWindow.document;
                 frameDoc.open();
-                frameDoc.write(`<!DOCTYPE html><html lang="it"><title>Print Database</title><link rel="stylesheet" href="css/app.css"></head><body><h1>Client Database View</h1>${contentToPrint}</body></html>`);
+                frameDoc.write(`<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Stampa database</title><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="print.css"></head><body><h1>Vista database atleti</h1>${contentToPrint}</body></html>`);
                 frameDoc.close();
                 setTimeout(() => {
                     printFrame.contentWindow.focus();
@@ -176,34 +211,55 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (window.logoutUser) window.logoutUser();
             });
 
-            const addUserBtn = document.getElementById('add-user-btn');
-            const addUserModal = document.getElementById('add-user-modal');
-            addUserBtn.addEventListener('click', () => {
-                addUserModal.style.display = addUserModal.style.display === 'none' ? 'block' : 'none';
-            });
+            // Il server parla inglese: la UI traduce i casi noti e lascia
+            // intatto il resto, senza inventare una causa.
+            const translateAccountError = (message) => {
+                const text = String(message || 'Registrazione non riuscita.');
+                if (/username already exists/i.test(text)) return "Nome utente gia' esistente.";
+                if (/unauthorized/i.test(text)) return 'Sessione scaduta: accedi di nuovo.';
+                if (/username and password required/i.test(text)) return 'Inserisci nome utente e password.';
+                if (/invalid dek/i.test(text)) return 'Sessione non valida: accedi di nuovo.';
+                return text;
+            };
 
-            document.getElementById('submit-new-user').addEventListener('click', async () => {
+            let creatingAccount = false;
+            const createAccountBtn = document.getElementById('submit-new-user');
+            createAccountBtn.addEventListener('click', async () => {
+                // Un doppio click non deve inviare due POST: la guardia e'
+                // sincrona e il bottone resta spento durante la richiesta.
+                if (creatingAccount) return;
                 const username = document.getElementById('new-username').value;
                 const password = document.getElementById('new-password').value;
                 const feedback = document.getElementById('new-user-feedback');
+                creatingAccount = true;
+                createAccountBtn.disabled = true;
                 feedback.className = 'feedback visible';
-                feedback.textContent = 'Creating...';
+                feedback.textContent = 'Creazione account...';
 
                 try {
+                    // /api/auth* is excluded from the fetch override: with users
+                    // already present the server requires the coach session here.
+                    const sessionToken = sessionStorage.getItem('authToken') ||
+                        localStorage.getItem('authToken');
                     const res = await fetch('/api/auth/register', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {})
+                        },
                         body: JSON.stringify({ username, password })
                     });
-                    const data = await res.json();
-                    if (!res.ok) throw new Error(data.error);
-                    
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error || `Registrazione non riuscita (HTTP ${res.status}).`);
+
                     feedback.className = 'feedback visible success';
-                    feedback.textContent = 'User created successfully. They can now log in.';
-                    setTimeout(() => { addUserModal.style.display = 'none'; }, 2000);
+                    feedback.textContent = 'Account creato. Ora puoi accedere con queste credenziali.';
                 } catch (e) {
                     feedback.className = 'feedback visible error';
-                    feedback.textContent = e.message;
+                    feedback.textContent = translateAccountError(e.message);
+                } finally {
+                    creatingAccount = false;
+                    createAccountBtn.disabled = false;
                 }
             });
 
@@ -236,7 +292,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     aiProvider.value = config.aiProvider || 'openai';
                     aiBaseUrl.value = config.aiBaseUrl || '';
                     aiModel.value = config.aiModel || '';
-                    aiApiKey.value = config.apiKey || '';
+                    // The API never returns the stored key: only a placeholder
+                    // tells the user a key exists. An empty save keeps it.
+                    aiApiKey.value = '';
+                    aiApiKey.placeholder = config.hasApiKey
+                        ? 'Chiave salvata: lascia vuoto per non cambiarla'
+                        : 'Inserisci la chiave...';
                 } catch (e) {
                     console.error('Error loading AI config:', e);
                 }
@@ -253,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
             aiForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 feedback.className = 'feedback visible';
-                feedback.textContent = 'Saving...';
+                feedback.textContent = 'Salvataggio...';
                 try {
                     const token = localStorage.getItem('token');
                     const res = await fetch('/api/settings/ai-config', {
@@ -270,9 +331,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         })
                     });
                     const data = await res.json();
-                    if (!res.ok) throw new Error(data.error);
+                    if (!res.ok) throw new Error(data.error || `Salvataggio non riuscito (HTTP ${res.status}).`);
                     feedback.className = 'feedback visible success';
-                    feedback.textContent = 'Configuration saved successfully.';
+                    feedback.textContent = 'Configurazione salvata.';
+                    // Changing provider/base URL discards a key that belonged to
+                    // the old service: ask for the new one explicitly.
+                    aiApiKey.value = '';
+                    aiApiKey.placeholder = data.hasApiKey
+                        ? 'Chiave salvata: lascia vuoto per non cambiarla'
+                        : 'Inserisci la chiave per il nuovo provider...';
                 } catch (e) {
                     feedback.className = 'feedback visible error';
                     feedback.textContent = e.message;
@@ -281,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             testAiBtn.addEventListener('click', async () => {
                 feedback.className = 'feedback visible';
-                feedback.textContent = 'Testing...';
+                feedback.textContent = 'Verifica in corso...';
                 try {
                     const res = await fetch('/api/settings/test-ai', {
                         method: 'POST',
@@ -294,67 +361,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         })
                     });
                     const data = await res.json();
-                    if (!res.ok) throw new Error(data.error || 'Error during test.');
+                    if (!res.ok) throw new Error(data.error || 'Errore durante la verifica.');
                     
                     feedback.className = 'feedback visible success';
                     feedback.textContent = data.message;
                 } catch (e) {
                     feedback.className = 'feedback visible error';
-                    feedback.textContent = 'Test failed: ' + e.message;
+                    feedback.textContent = 'Verifica non riuscita: ' + e.message;
                 }
             });
 
             loadAiConfig();
 
-            // Fullscreen toggle logic with persistence
-            const fsToggle = document.getElementById('fullscreen-toggle');
-            const updateFS = () => {
-                const isActive = !!document.fullscreenElement;
-                sessionStorage.setItem('fs_persistence', isActive);
-                if (fsToggle) fsToggle.textContent = isActive ? '🗗' : '⛶';
-            };
-
-            if (fsToggle) {
-                fsToggle.addEventListener('click', () => {
-                    if (!document.fullscreenElement) {
-                        document.documentElement.requestFullscreen().catch(e => console.error(e));
-                    } else {
-                        if (document.exitFullscreen) document.exitFullscreen();
-                    }
-                });
-            }
-
-            document.addEventListener('fullscreenchange', updateFS);
-
-            // Auto-reactivation on first interaction (bypasses browser policy)
-            document.body.addEventListener('click', () => {
-                if (sessionStorage.getItem('fs_persistence') === 'true' && !document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
-                }
-            }, { once: true });
-
-            // Theme check (No toggle, only check localStorage)
-            if (localStorage.getItem('theme') === 'light') {
-                document.body.classList.add('light-mode');
-            }
-            // Theme toggle logic
-            const themeToggle = document.getElementById('theme-toggle');
-            const body = document.body;
-            
-            const updateThemeIcon = (isLight) => {
-                if (themeToggle) themeToggle.textContent = isLight ? '☀️' : '🌙';
-            };
-
-            if (localStorage.getItem('theme') === 'light') {
-                body.classList.add('light-mode');
-                updateThemeIcon(true);
-            }
-
-            if (themeToggle) {
-                themeToggle.addEventListener('click', () => {
-                    const isLight = body.classList.toggle('light-mode');
-                    localStorage.setItem('theme', isLight ? 'light' : 'dark');
-                    updateThemeIcon(isLight);
-                });
-            }
+            // Schermo intero e tema li gestisce solo js/rail.js: un secondo
+            // listener qui raddoppiava il toggle.
         });

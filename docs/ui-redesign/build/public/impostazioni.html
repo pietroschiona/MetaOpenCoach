@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Impostazioni · [APP_NAME]</title>
+  <title>Impostazioni - [APP_NAME]</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
@@ -25,12 +25,12 @@
     <hr class="rail-separator">
     <div class="rail-roster">
       <label class="micro" for="rail-search">Roster</label>
-      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta…" autocomplete="off"></div>
+      <div class="field"><input id="rail-search" type="search" placeholder="Cerca atleta..." autocomplete="off"></div>
       <ul class="rail-athletes" id="rail-athletes"></ul>
     </div>
     <div class="rail-footer">
-      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
-      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Cambia tema">Tema</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button" aria-label="Schermo intero">Schermo</button>
     </div>
   </aside>
 
@@ -66,7 +66,7 @@
               <option value="deepseek">DeepSeek</option>
               <option value="qwen">Qwen (Alibaba)</option>
               <option value="ollama">Ollama (locale)</option>
-              <option value="custom">Custom (compatibile OpenAI)</option>
+              <option value="custom">Personalizzato (compatibile OpenAI)</option>
             </select>
           </div>
           <div class="field">
@@ -79,7 +79,7 @@
           </div>
           <div class="field">
             <label for="ai-api-key">Chiave API</label>
-            <input type="password" id="ai-api-key" placeholder="Inserisci la chiave…">
+            <input type="password" id="ai-api-key" placeholder="Inserisci la chiave...">
             <span class="help">Lascia vuoto per i provider locali senza autenticazione.</span>
           </div>
           <div class="row">
@@ -87,7 +87,7 @@
             <button type="button" id="test-ai-btn" class="btn">Prova connessione</button>
           </div>
         </form>
-        <div id="settings-feedback" class="feedback"></div>
+        <div id="settings-feedback" class="feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -111,22 +111,17 @@
         <p class="meta">Con Ricordami attivo la sessione resta dopo la chiusura del browser; senza, scade alla chiusura.</p>
         <div class="row">
           <button id="submit-new-user" class="btn">Crea account</button>
-          <button id="add-user-btn" class="btn">Registra nuovo utente (admin)</button>
           <button id="logout-btn" class="btn btn-danger">Esci</button>
         </div>
-        <div id="new-user-feedback" class="feedback"></div>
-        <div id="add-user-modal" style="display:none" class="panel">
-          <h3>Registra un nuovo accesso locale</h3>
-          <p>L'account creato può accedere ai dati di questo server.</p>
-        </div>
+        <div id="new-user-feedback" class="feedback" role="status" aria-live="polite"></div>
       </div>
     </section>
 
     <section class="tab-panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
       <div class="section">
         <div class="section-head"><h2 class="section-title">Dati</h2><span class="micro">diagnostico</span></div>
-        <p>Il database grezzo serve a verificare cosa è stato salvato. Non è una schermata di lavoro.</p>
-        <div class="banner"><span>Contiene dati personali degli atleti. Copia e stampa solo ciò che serve.</span></div>
+        <p>Il database grezzo serve a verificare cosa e' stato salvato. Non e' una schermata di lavoro.</p>
+        <div class="banner"><span>Contiene dati personali degli atleti. Copia e stampa solo cio' che serve.</span></div>
         <div class="field-row">
           <div class="field">
             <label for="db-sort">Ordina per</label>
@@ -134,13 +129,13 @@
               <option value="default">Ordine originale</option>
               <option value="alpha-asc">Nome (A-Z)</option>
               <option value="alpha-desc">Nome (Z-A)</option>
-              <option value="date-desc">Più recente</option>
+              <option value="date-desc">Piu' recente</option>
               <option value="date-asc">Meno recente</option>
             </select>
           </div>
           <div class="field">
             <label for="db-client-search">Filtra per atleta</label>
-            <input type="search" id="db-client-search" placeholder="Cerca per nome…">
+            <input type="search" id="db-client-search" placeholder="Cerca per nome...">
             <button id="db-clear-filter-btn" class="btn btn-small" type="button">Deseleziona</button>
           </div>
         </div>

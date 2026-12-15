@@ -104,3 +104,14 @@ def test_ac7_manual_progress_mode(manual_generated, cfg) -> None:
     assert "if (input.id === 'current-weight' || input.id.includes('weight')) weight = val;" in clients, (
         "nuovo listener updateProgressBtn non iniettato"
     )
+
+
+def test_manual_progress_mode_without_html_fails_loudly(generate_app) -> None:
+    """Defect 1: manual progress mode with no HTML must crash, not limp."""
+    _, proc = generate_app(
+        env_extra={"PROGRESS_MODE": "manual"}, require_app=False
+    )
+    combined = (proc.stdout or "") + (proc.stderr or "")
+    assert proc.returncode != 0
+    assert "PROGRESS_MODE" in combined
+    assert "CUSTOM_PROGRESS_HTML" in combined

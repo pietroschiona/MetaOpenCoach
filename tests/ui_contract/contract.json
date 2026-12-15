@@ -63,8 +63,6 @@
       "riskDistributionChart"
     ],
     "impostazioni.html": [
-      "add-user-btn",
-      "add-user-modal",
       "ai-api-key",
       "ai-base-url",
       "ai-model",

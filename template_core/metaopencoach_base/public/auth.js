@@ -36,32 +36,62 @@
         });
     }
 
+    let authMode = 'login';
+
     function showAuthModal(mode, isFirstRunLocal = false) {
         ensureModalInjected();
         const authModal = document.getElementById('auth-modal');
         const authTitle = document.getElementById('auth-title');
         const authSubmitBtn = document.getElementById('auth-submit-btn');
-        
+
+        authMode = (mode === 'register' || isFirstRunLocal) ? 'register' : 'login';
         authModal.classList.add('visible');
-        
-        if (mode === 'register' || isFirstRunLocal) {
-            authTitle.textContent = 'Register New User (First Run)';
-            authSubmitBtn.textContent = 'Register';
+
+        if (authMode === 'register') {
+            authTitle.textContent = 'Crea il primo account';
+            authSubmitBtn.textContent = 'Registra';
         } else {
-            authTitle.textContent = 'Login';
-            authSubmitBtn.textContent = 'Login';
+            authTitle.textContent = 'Accedi';
+            authSubmitBtn.textContent = 'Accedi';
         }
+        const firstField = document.getElementById('auth-username');
+        if (firstField) setTimeout(() => firstField.focus(), 0);
     }
+
+    // Focus trap del dialogo di autenticazione: Tab resta dentro, Escape non
+    // lo chiude (senza account la pagina non e' utilizzabile).
+    document.addEventListener('keydown', (event) => {
+        const modal = document.getElementById('auth-modal');
+        if (!modal || !modal.classList.contains('visible')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusables = Array.from(modal.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((element) => element.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
 
     function ensureModalInjected() {
         if (!document.getElementById('auth-modal')) {
             const modalHtml = `
-            <div id="auth-modal" class="modal auth-modal">
+            <div id="auth-modal" class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
                 <div class="modal-content">
-                    <h2 id="auth-title" class="auth-title">Login</h2>
+                    <h2 id="auth-title" class="auth-title">Accedi</h2>
                     <form id="auth-form">
                         <div class="form-group">
-                            <label for="auth-username">Username</label>
+                            <label for="auth-username">Nome utente</label>
                             <input type="text" id="auth-username" class="form-control" required>
                         </div>
                         <div class="form-group">
@@ -70,9 +100,9 @@
                         </div>
                         <div class="form-group auth-remember">
                             <input type="checkbox" id="auth-remember" ${localStorage.getItem('rememberUser') === 'true' ? 'checked' : ''}>
-                            <label for="auth-remember">Remember me</label>
+                            <label for="auth-remember">Ricordami</label>
                         </div>
-                        <button type="submit" class="btn btn-primary auth-submit" id="auth-submit-btn">Login</button>
+                        <button type="submit" class="btn btn-primary auth-submit" id="auth-submit-btn">Accedi</button>
                         <div id="auth-feedback" class="feedback auth-feedback"></div>
                     </form>
                 </div>
@@ -87,12 +117,11 @@
                 const remember = document.getElementById('auth-remember').checked;
                 const feedback = document.getElementById('auth-feedback');
                 
-                const isRegister = document.getElementById('auth-title').textContent.includes('Register');
-                const mode = isRegister ? 'register' : 'login';
+                const mode = authMode;
 
                 feedback.classList.remove('error');
                 feedback.classList.add('visible');
-                feedback.textContent = 'Please wait...';
+                feedback.textContent = 'Attendi...';
 
                 try {
                     const res = await originalFetch(`/api/auth/${mode}`, {
@@ -128,6 +157,11 @@
         
         originalFetch('/api/auth/status').then(res => res.json()).then(data => {
             if (!data.hasUsers) {
+                // Primo avvio: il percorso italiano e' onboarding.html.
+                if (!/onboarding\.html$/.test(window.location.pathname)) {
+                    window.location.replace('onboarding.html');
+                    return;
+                }
                 showAuthModal('register', true);
             } else {
                 const token = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');

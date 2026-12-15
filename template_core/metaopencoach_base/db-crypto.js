@@ -21,19 +21,24 @@ function encrypt(text, dek) {
 
 function decrypt(encryptedRaw, dek) {
     if (!dek) throw new Error("Missing DEK for decryption");
+
+    let payload;
     try {
-        const payload = JSON.parse(encryptedRaw);
-        if (!payload.iv || !payload.data || !payload.authTag) {
-            return encryptedRaw;
-        }
-        const decipher = crypto.createDecipheriv(ALGORITHM, dek, Buffer.from(payload.iv, 'hex'));
-        decipher.setAuthTag(Buffer.from(payload.authTag, 'hex'));
-        let decrypted = decipher.update(payload.data, 'hex', 'utf8');
-        decrypted += decipher.final('utf8');
-        return decrypted;
+        payload = JSON.parse(encryptedRaw);
     } catch (e) {
-        return encryptedRaw;
+        throw new Error(`Encrypted database is not valid JSON: ${e.message}`);
     }
+    if (!payload || !payload.iv || !payload.data || !payload.authTag) {
+        throw new Error("Encrypted database is missing iv/data/authTag fields");
+    }
+
+    // Errors here (wrong key, bad tag, corrupted hex) must reach the caller:
+    // a transient failure must never be mistaken for an empty database.
+    const decipher = crypto.createDecipheriv(ALGORITHM, dek, Buffer.from(payload.iv, 'hex'));
+    decipher.setAuthTag(Buffer.from(payload.authTag, 'hex'));
+    let decrypted = decipher.update(payload.data, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
 }
 
 // Utility to derive a key from a password

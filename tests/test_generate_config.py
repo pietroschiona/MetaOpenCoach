@@ -133,3 +133,40 @@ def test_empty_string_content_counts_as_empty(ai_server, monkeypatch, capsys):
     assert result is None
     assert len(ai_server.seen) == 2
     assert "no text content" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------------------
+# App Name override (unit D): the name chosen in the builder must win.
+# ---------------------------------------------------------------------------
+
+def test_resolve_app_name_prefers_override(monkeypatch):
+    module = _load_generate_config()
+    monkeypatch.setenv("APP_NAME", "MenteD")
+    assert module.resolve_app_name("MMA") == "MenteD"
+    assert module.resolve_app_name("MMA", override="  Iron  ") == "Iron"
+
+
+def test_resolve_app_name_falls_back_to_sport(monkeypatch):
+    module = _load_generate_config()
+    monkeypatch.delenv("APP_NAME", raising=False)
+    assert module.resolve_app_name("MMA") == "MMA"
+    monkeypatch.setenv("APP_NAME", "   ")
+    assert module.resolve_app_name("MMA") == "MMA"
+
+
+def test_system_prompt_block_sets_both_names():
+    module = _load_generate_config()
+    block = module.build_system_prompt_block("MenteD", "MMA", "You are a coach.")
+    namespace: dict = {}
+    exec(block, namespace)  # noqa: S102 - test of generated literal
+    assert namespace["APP_NAME"] == "MenteD"
+    assert namespace["SPORT_NAME"] == "MMA"
+    assert namespace["SYSTEM_PROMPT"].strip() == "You are a coach."
+
+
+def test_system_prompt_block_escapes_quotes():
+    module = _load_generate_config()
+    block = module.build_system_prompt_block('My "App"', "MMA", "prompt")
+    namespace: dict = {}
+    exec(block, namespace)  # noqa: S102 - test of generated literal
+    assert namespace["APP_NAME"] == 'My "App"'

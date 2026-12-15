@@ -33,11 +33,45 @@
   provider.addEventListener("change", sync);
   sync();
 
+  // Senza account le pagine della rail rimandano tutte all'onboarding: le voci
+  // restano visibili ma disabilitate, con la spiegazione accanto. L'unica
+  // azione possibile e' completare il flusso account.
+  const lockRail = () => {
+    document.querySelectorAll(".rail-link").forEach((link) => {
+      link.setAttribute("aria-disabled", "true");
+      link.setAttribute("aria-describedby", "rail-lock-note");
+      link.setAttribute("tabindex", "-1");
+      link.title = "Crea prima l'account";
+      // Non basta il click sinistro: tasto centrale, menu contestuale e
+      // tastiera (Enter/Spazio) aprirebbero comunque il link.
+      const block = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
+      link.addEventListener("click", block);
+      link.addEventListener("auxclick", block);
+      link.addEventListener("contextmenu", block);
+      link.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+          block(event);
+        }
+      });
+    });
+    const note = document.getElementById("rail-lock-note");
+    if (note) note.classList.remove("hidden");
+  };
+  fetch("/api/auth/status")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      if (data && data.hasUsers === false) lockRail();
+    })
+    .catch(() => {});
+
   document.getElementById("modal-api-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (["google", "openai", "anthropic", "deepseek", "qwen", "custom"].includes(provider.value) && !key.value.trim()) {
       feedback.className = "feedback error visible";
-      feedback.textContent = "La chiave è obbligatoria per questo provider.";
+      feedback.textContent = "La chiave e' obbligatoria per questo provider.";
       key.setAttribute("aria-invalid", "true");
       return;
     }
@@ -49,7 +83,7 @@
       aiModel: model.value.trim()
     };
     feedback.className = "feedback success visible";
-    feedback.textContent = "Motore pronto. Crea l'account per salvare.";
+    feedback.textContent = "Motore impostato: verra' salvato con l'account.";
     engine.hidden = true;
     account.hidden = false;
     labelEngine.setAttribute("aria-selected", "false");
@@ -63,37 +97,54 @@
     const password = document.getElementById("register-password").value;
     const remember = document.getElementById("auth-remember").checked;
     const out = document.getElementById("register-feedback");
+    const continueLink = document.getElementById("register-continue");
     out.className = "feedback visible";
-    out.textContent = "Creazione account…";
+    out.textContent = "Creazione account...";
+    let created;
     try {
+      // Su un'installazione gia' avviata il server accetta un nuovo account
+      // solo da una sessione autenticata: se il token c'e', si manda.
+      const sessionToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken");
       const response = await fetch("/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionToken ? { "Authorization": "Bearer " + sessionToken } : {})
+        },
         body: JSON.stringify({ username, password })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+      created = data;
       sessionStorage.setItem("authToken", data.token);
       if (remember) localStorage.setItem("authToken", data.token);
       localStorage.setItem("rememberUser", remember ? "true" : "false");
-      if (pendingConfig) {
-        const configResponse = await fetch("/api/settings/ai-config", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + data.token
-          },
-          body: JSON.stringify(pendingConfig)
-        });
-        if (!configResponse.ok) {
-          const configData = await configResponse.json().catch(() => ({}));
-          throw new Error(configData.error || "configurazione motore non salvata");
-        }
-      }
-      window.location.href = "assistente.html";
     } catch (error) {
       out.className = "feedback error visible";
       out.textContent = "Account non creato: " + error.message;
+      return;
     }
+    if (pendingConfig) {
+      // L'account esiste gia': un errore di salvataggio del motore non deve
+      // farlo sembrare perso. Si mostra il motivo vero e si prosegue.
+      const configResponse = await fetch("/api/settings/ai-config", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + created.token
+        },
+        body: JSON.stringify(pendingConfig)
+      });
+      if (!configResponse.ok) {
+        const configData = await configResponse.json().catch(() => ({}));
+        const reason = configData.error || "HTTP " + configResponse.status;
+        out.className = "feedback error visible";
+        out.textContent = "Account creato. Motore non salvato: " + reason +
+          ". Puoi configurarlo da Impostazioni.";
+        if (continueLink) continueLink.classList.remove("hidden");
+        return;
+      }
+    }
+    window.location.href = "assistente.html";
   });
 })();

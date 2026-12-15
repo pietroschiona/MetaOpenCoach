@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Primo avvio · [APP_NAME]</title>
+  <title>Primo avvio - [APP_NAME]</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
@@ -20,10 +20,11 @@
       <a class="rail-link" data-page="assistente.html" href="assistente.html">Assistente</a>
       <a class="rail-link" data-page="impostazioni.html" href="impostazioni.html">Impostazioni</a>
     </nav>
+    <p class="rail-lock-note hidden" id="rail-lock-note" role="note">Crea prima l'account per usare la navigazione.</p>
     <hr class="rail-separator">
     <div class="rail-footer">
-      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button">◐</button>
-      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button">⛶</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="theme-toggle" type="button" aria-label="Cambia tema">Tema</button>
+      <button class="btn btn-quiet btn-icon theme-toggle" id="fullscreen-toggle" type="button" aria-label="Schermo intero">Schermo</button>
     </div>
   </aside>
 
@@ -39,8 +40,8 @@
     </header>
 
     <div class="tabs" aria-label="Passaggi">
-      <span class="tab" aria-selected="true" id="step-engine-label">1 · Motore AI</span>
-      <span class="tab" aria-selected="false" id="step-account-label">2 · Account</span>
+      <span class="tab" aria-selected="true" id="step-engine-label">1 - Motore AI</span>
+      <span class="tab" aria-selected="false" id="step-account-label">2 - Account</span>
     </div>
 
     <section class="section" id="step-engine">
@@ -57,12 +58,12 @@
               <option value="deepseek">DeepSeek</option>
               <option value="qwen">Qwen (Alibaba)</option>
               <option value="ollama">Ollama (locale)</option>
-              <option value="custom">Custom (compatibile OpenAI)</option>
+              <option value="custom">Personalizzato (compatibile OpenAI)</option>
             </select>
           </div>
           <div class="field">
             <label for="modal-api-key">Chiave API</label>
-            <input id="modal-api-key" type="password" placeholder="Chiave API…">
+            <input id="modal-api-key" type="password" placeholder="Chiave API...">
             <span class="help" id="key-help">Per LM Studio lascia vuoto se non hai impostato una chiave.</span>
           </div>
           <div class="field" id="modal-url-group">
@@ -75,7 +76,6 @@
           </div>
           <div class="row">
             <button type="submit" class="btn btn-primary">Salva e continua</button>
-            <a class="btn btn-quiet" href="assistente.html">Salta per ora</a>
           </div>
           <div id="modal-feedback" class="feedback"></div>
         </form>
@@ -102,6 +102,7 @@
           <label for="auth-remember">Ricordami</label>
         </div>
         <button type="submit" class="btn btn-primary">Crea account e inizia</button>
+        <a id="register-continue" class="btn hidden" href="assistente.html">Continua all'assistente</a>
         <div id="register-feedback" class="feedback" role="status"></div>
       </form>
     </section>

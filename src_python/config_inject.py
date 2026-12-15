@@ -1,9 +1,13 @@
 import os
 import re
 import json
+import html
+import hashlib
 import shutil
 import importlib
+import subprocess
 import sys
+import tempfile
 import traceback
 
 # =================== CORE SCRIPT (DO NOT MODIFY) =============================
@@ -340,13 +344,190 @@ def safe_js_dump(data):
 
 def safe_js_inject(text):
     """
-    Escapes characters that could break a JavaScript backtick string
-    or trigger unwanted interpolation (like ${var}).
+    Escapes text for safe injection inside a JavaScript template literal.
+
+    A backtick closes the literal, a backslash can escape the closing backtick
+    (or alter the next character), and ``${`` starts interpolation. All three
+    must be escaped, backslashes first so the escapes we add are not doubled.
+    At runtime the template literal evaluates back to the original text.
     """
     if not text:
         return ""
-    # Escape dollar signs to prevent ${} interpolation in JS backticks
-    return text.replace("$", "\\$")
+    text = text.replace("\\", "\\\\")
+    text = text.replace("`", "\\`")
+    text = text.replace("$", "\\$")
+    return text
+
+
+class InjectionError(RuntimeError):
+    """A required marker or placeholder is missing from the template."""
+
+
+def require_tokens(content, tokens, origin):
+    """Fail the build when a required marker/placeholder is absent.
+
+    A missing marker used to produce a silently mute app. The build must fail
+    instead (CLAUDE.md rule).
+    """
+    missing = [token for token in tokens if token not in content]
+    if missing:
+        raise InjectionError(
+            f"[INJECTION] {origin}: required marker/placeholder(s) missing: {missing}"
+        )
+
+
+_LANGUAGE_TO_BCP47 = {
+    "it": "it",
+    "italiano": "it",
+    "italian": "it",
+    "en": "en",
+    "english": "en",
+    "inglese": "en",
+    "es": "es",
+    "espanol": "es",
+    "espa" + chr(0xF1) + "ol": "es",
+    "spagnolo": "es",
+    "spanish": "es",
+    "fr": "fr",
+    "francais": "fr",
+    "fran" + chr(0xE7) + "ais": "fr",
+    "francese": "fr",
+    "french": "fr",
+    "de": "de",
+    "deutsch": "de",
+    "tedesco": "de",
+    "german": "de",
+}
+
+
+def bcp47_language(value, default="it"):
+    """Map a user-facing language name to a BCP-47 code, defaulting to 'it'."""
+    key = str(value or "").strip().lower()
+    return _LANGUAGE_TO_BCP47.get(key, default)
+
+
+def validate_js_syntax(path):
+    """Run ``node --check`` on a generated file.
+
+    Returns True when the file parses. A missing or unusable node is a hard
+    failure (False): the syntax check is a mandatory validation step, not an
+    optional nicety, because every file is shipped to the browser.
+    """
+    node = shutil.which("node")
+    if not node:
+        print(
+            "  -> ERROR: 'node' not available; cannot validate "
+            f"'{os.path.basename(path)}' (node --check is mandatory)."
+        )
+        return False
+    try:
+        result = subprocess.run(
+            [node, "--check", path],
+            capture_output=True,
+            text=True,
+        )
+    except OSError as exc:
+        print(
+            f"  -> ERROR: unable to run node --check ({exc}); "
+            "validation failed."
+        )
+        return False
+    if result.returncode != 0:
+        print(
+            f"  -> ERROR: generated '{os.path.basename(path)}' failed "
+            "'node --check':"
+        )
+        print((result.stderr or result.stdout).strip())
+        return False
+    print(f"  -> Syntax check passed: '{os.path.basename(path)}'.")
+    return True
+
+
+# sha256 of the exact text validated by node --check, keyed by absolute path.
+# Step 7 uses it to skip a second node --check for a file that has not changed
+# since it was validated; any rewrite in step 6 changes the digest and forces
+# a fresh check.
+_VALIDATED_JS = {}
+
+
+def _js_path_key(path):
+    return os.path.normcase(os.path.abspath(path))
+
+
+def _js_text_digest(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _record_validated_js(path, text=None):
+    """Remember the text of ``path`` as already validated."""
+    if text is None:
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                text = handle.read()
+        except OSError:
+            return
+    _VALIDATED_JS[_js_path_key(path)] = _js_text_digest(text)
+
+
+def _is_already_validated(path):
+    """True when ``path`` still holds the exact text last validated."""
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            text = handle.read()
+    except OSError:
+        return False
+    return _VALIDATED_JS.get(_js_path_key(path)) == _js_text_digest(text)
+
+
+def validate_generated_js(js_paths, output_dir):
+    """Return the relative paths of generated JS that fail ``node --check``.
+
+    Files whose content matches what was already validated are skipped, so a
+    file is never checked twice unless it was rewritten in between.
+    """
+    invalid = []
+    for js_path in js_paths:
+        if not os.path.isfile(js_path):
+            continue
+        if _is_already_validated(js_path):
+            continue
+        if validate_js_syntax(js_path):
+            _record_validated_js(js_path)
+        else:
+            invalid.append(os.path.relpath(js_path, output_dir))
+    return invalid
+
+
+def validate_js_source(text, origin="generated source", path=None):
+    """Raise InjectionError when ``text`` is not parseable JavaScript.
+
+    Every file this script writes is shipped to the browser, so prose or a
+    truncated snippet must stop the build instead of becoming a SyntaxError at
+    runtime. ``validate_js_syntax`` fails when node is missing. When ``path``
+    is given, the validated text is recorded so step 7 does not check it again.
+    """
+    if not str(text).strip():
+        raise InjectionError(f"[INJECTION] {origin}: generated JavaScript is empty.")
+    handle = tempfile.NamedTemporaryFile(
+        "w", suffix=".js", delete=False, encoding="utf-8"
+    )
+    try:
+        handle.write(text)
+        handle.close()
+        if not validate_js_syntax(handle.name):
+            raise InjectionError(
+                f"[INJECTION] {origin}: generated file is not valid JavaScript "
+                "(node --check failed)."
+            )
+        if path is not None:
+            _record_validated_js(path, text)
+    finally:
+        if not handle.closed:
+            handle.close()
+        try:
+            os.unlink(handle.name)
+        except OSError:
+            pass
 
 
 def replace_between_markers(content, marker_name, new_value):
@@ -361,12 +542,135 @@ def replace_between_markers(content, marker_name, new_value):
     end_idx = content.find(end_tag)
     
     if start_idx == -1 or end_idx == -1:
-        print(f"  -> WARNING: Markers for '{marker_name}' NOT found.")
-        return content
+        raise InjectionError(
+            f"[INJECTION] Markers for '{marker_name}' NOT found "
+            f"({start_tag!r} / {end_tag!r}). The generated app would be mute."
+        )
         
     actual_start = start_idx + len(start_tag)
     print(f"  -> Block '{marker_name}' updated successfully.")
     return content[:actual_start] + "\n" + new_value + "\n" + content[end_idx:]
+
+
+_JS_STRING_ESCAPES = {
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "b": "\b",
+    "f": "\f",
+    "v": "\v",
+    "0": "\0",
+    "\\": "\\",
+    "'": "'",
+    '"': '"',
+    "`": "`",
+    "/": "/",
+}
+
+
+def _decode_js_string_literal(value):
+    """Decodifica gli escape di un literal JS gia' estratto (senza virgolette)."""
+    decoded = []
+    i = 0
+    while i < len(value):
+        char = value[i]
+        if char != "\\" or i + 1 >= len(value):
+            decoded.append(char)
+            i += 1
+            continue
+        escaped = value[i + 1]
+        if escaped == "u" and i + 5 < len(value):
+            try:
+                decoded.append(chr(int(value[i + 2:i + 6], 16)))
+                i += 6
+                continue
+            except ValueError:
+                pass
+        if escaped == "x" and i + 3 < len(value):
+            try:
+                decoded.append(chr(int(value[i + 2:i + 4], 16)))
+                i += 4
+                continue
+            except ValueError:
+                pass
+        decoded.append(_JS_STRING_ESCAPES.get(escaped, escaped))
+        i += 2
+    return "".join(decoded)
+
+
+# Le due forme prodotte dai config: bindPrompt('prompt-btn-x', "testo")
+# e document.getElementById('prompt-btn-x').onclick = () =>
+# handleVisualPromptClick("testo"). Il testo resta grezzo: niente traduzione.
+_QUICK_BIND_PROMPT_RE = re.compile(
+    r"bindPrompt\(\s*(?P<iq>['\"])prompt-btn-(?P<id>[^'\"]+)(?P=iq)\s*,\s*"
+    r"(?P<q>['\"])(?P<prompt>(?:\\.|(?!(?P=q)).)*)(?P=q)\s*\)",
+    re.DOTALL,
+)
+_QUICK_ONCLICK_PROMPT_RE = re.compile(
+    r"getElementById\(\s*(?P<iq>['\"])prompt-btn-(?P<id>[^'\"]+)(?P=iq)\s*\)"
+    r"\s*\.\s*onclick\s*=\s*\(\s*\)\s*=>\s*"
+    r"handleVisualPromptClick\(\s*(?P<q>['\"])"
+    r"(?P<prompt>(?:\\.|(?!(?P=q)).)*)(?P=q)\s*\)",
+    re.DOTALL,
+)
+_QUICK_BUTTON_RE = re.compile(
+    r'<button(?P<attrs>[^>]*\bid="(?P<id>prompt-btn-[^"]+)"[^>]*)>'
+    r"(?P<label>.*?)</button>",
+    re.DOTALL,
+)
+
+
+def extract_quick_command_prompts(logic_js):
+    """Mappa id bottone -> prompt reale dal blocco QUICK_COMMANDS iniettato."""
+    prompts = {}
+    for pattern in (_QUICK_BIND_PROMPT_RE, _QUICK_ONCLICK_PROMPT_RE):
+        for match in pattern.finditer(logic_js):
+            button_id = "prompt-btn-" + match.group("id")
+            prompts.setdefault(
+                button_id, _decode_js_string_literal(match.group("prompt"))
+            )
+    return prompts
+
+
+def _short_label_from_prompt(prompt, fallback):
+    """Etichetta visibile breve, derivata dal prompt (stessa regola del mock)."""
+    label = re.sub(r"\s+", " ", prompt).strip()
+    bracket = label.find("[")
+    if bracket > 0:
+        label = label[:bracket].strip()
+    label = re.sub(r"[.;:,]+$", "", label)
+    if len(label) > 44:
+        label = label[:44]
+        space = label.rfind(" ")
+        if space > 20:
+            label = label[:space]
+        label += "..."
+    return label or fallback
+
+
+def apply_quick_command_labels(html_text, prompts):
+    """Aggiunge title/aria-label e un'etichetta visibile ai bottoni generati."""
+    if not prompts:
+        return html_text
+
+    def _replace(match):
+        prompt = prompts.get(match.group("id"))
+        if not prompt:
+            return match.group(0)
+        label = _short_label_from_prompt(
+            prompt, match.group("label").strip() or "Comando rapido"
+        )
+        attrs = re.sub(
+            r'\s+(?:title|aria-label)\s*=\s*"[^"]*"', "", match.group("attrs")
+        )
+        safe_prompt = html.escape(prompt, quote=True)
+        safe_label = html.escape(label, quote=True)
+        return (
+            f'<button{attrs} title="{safe_prompt}" aria-label="{safe_label}">'
+            f"{safe_label}</button>"
+        )
+
+    return _QUICK_BUTTON_RE.sub(_replace, html_text)
 
 
 def sanitize_app_name_for_path(app_name, base_output_dir):
@@ -415,12 +719,18 @@ def process_files(config):
     Main function that creates the app folder, copies base files,
     applies modifications and writes new customized files using the provided config.
     """
+    # A fresh validation registry per generated app: never trust digests from
+    # a previous run in the same process.
+    _VALIDATED_JS.clear()
+
     # --- 1. EXTRACT AND PREPARE VARIABLES FROM CONFIG ---
     APP_NAME = config.APP_NAME
     SPORT_NAME = getattr(config, "SPORT_NAME", APP_NAME)
     
     # SYSTEM_PROMPT
-    SYSTEM_PROMPT = config.SYSTEM_PROMPT.format(APP_NAME=APP_NAME)
+    # Literal replacement, not str.format(): methodology text routinely
+    # contains JSON/code braces that would raise KeyError/ValueError.
+    SYSTEM_PROMPT = str(config.SYSTEM_PROMPT).replace("{APP_NAME}", APP_NAME)
     primary_goal_key = os.environ.get("PRIMARY_GOAL_KEY", "weight")
     
     # PROFILE_QUESTIONS -> PROF_QUESTIONS (JSON)
@@ -616,6 +926,10 @@ def process_files(config):
     output_path_scheda_html = os.path.join(
         output_dir, "public", "scheda-atleta.html")
 
+    # Prompt reali dei comandi rapidi, estratti dal blocco iniettato in
+    # assistant.js: servono ad etichettare anche i bottoni di assistente.html.
+    quick_command_prompts = {}
+
     # --- 3. Processa server.js ---
     print(
         f"\n[3/5] Processando e sostituendo '{os.path.basename(output_path_server_js)}'..."
@@ -624,31 +938,77 @@ def process_files(config):
         with open(output_path_server_js, "r", encoding="utf-8") as f:
             content = f.read()
 
-        # Sostituzione del segnaposto per il SYSTEM_PROMPT
-        escaped_system_prompt = SYSTEM_PROMPT.replace("`", r"\`")
+        # Every required placeholder must be present before we inject anything.
+        require_tokens(
+            content,
+            (
+                "__SYSTEM_PROMPT_PLACEHOLDER__",
+                "__PERSONALIZED_CONTEXT_PLACEHOLDER__",
+                "__VARIABLES_TO_EXTRACT_PLACEHOLDER__",
+                "__PROFILE_QUESTIONS_PLACEHOLDER__",
+            ),
+            "server.js",
+        )
+
+        # Sostituzione del segnaposto per il SYSTEM_PROMPT (template literal).
         content = content.replace(
-            "__SYSTEM_PROMPT_PLACEHOLDER__", escaped_system_prompt
+            "__SYSTEM_PROMPT_PLACEHOLDER__", safe_js_inject(SYSTEM_PROMPT)
         )
         print(
             "  -> Segnaposto '__SYSTEM_PROMPT_PLACEHOLDER__' sostituito con successo."
         )
 
-        # Iniezione di variabili complesse tramite replace_js_variable
+        # Iniezione di variabili complesse tramite replace_js_variable.
+        # PROFILE_QUESTIONS appears in two contexts: inside a template literal
+        # (must be escaped) and as a direct JS expression (raw JSON literal).
+        content = content.replace(
+            "`__PROFILE_QUESTIONS_PLACEHOLDER__`",
+            "`" + safe_js_inject(PROF_QUESTIONS) + "`",
+        )
         content = replace_js_variable(content, "PROFILE_QUESTIONS", PROF_QUESTIONS)
-        content = replace_js_variable(content, "VARIABLES_TO_EXTRACT", VARS_EXTRACT)
+        # VARIABLES_TO_EXTRACT lives only inside a template literal; inject it
+        # escaped. Do NOT route it through replace_js_variable (it would emit
+        # raw backticks and break the literal).
+        content = content.replace(
+            "__VARIABLES_TO_EXTRACT_PLACEHOLDER__", safe_js_inject(VARS_EXTRACT)
+        )
 
         # Branding e placeholder rimanenti
         content = content.replace("calicoach", FINAL_APP_NAME.lower())
         content = content.replace("[APP_NAME]", FINAL_APP_NAME)
         content = content.replace("[NOME_DELLO_SPORT]", SPORT_NAME)
         content = content.replace("__PERSONALIZED_CONTEXT_PLACEHOLDER__", safe_js_inject(PERS_CONTEXT))
-        content = content.replace("__VARIABLES_TO_EXTRACT_PLACEHOLDER__", safe_js_inject(VARS_EXTRACT))
-        content = content.replace("__PROFILE_QUESTIONS_PLACEHOLDER__", PROF_QUESTIONS)
+
+        # No template placeholder may survive injection.
+        leftover = [
+            token
+            for token in (
+                "__SYSTEM_PROMPT_PLACEHOLDER__",
+                "__PERSONALIZED_CONTEXT_PLACEHOLDER__",
+                "__VARIABLES_TO_EXTRACT_PLACEHOLDER__",
+                "__PROFILE_QUESTIONS_PLACEHOLDER__",
+            )
+            if token in content
+        ]
+        if leftover:
+            raise InjectionError(
+                f"[INJECTION] server.js: unresolved placeholder(s) {leftover}"
+            )
 
         with open(output_path_server_js, "w", encoding="utf-8") as f:
             f.write(content)
         print(f" -> File '{os.path.basename(output_path_server_js)}' aggiornato correttamente.")
 
+        # A server.js that does not parse must fail the build, not ship mute.
+        if not validate_js_syntax(output_path_server_js):
+            raise InjectionError(
+                "[INJECTION] server.js: generated file is not valid JavaScript "
+                "(node --check failed)."
+            )
+        _record_validated_js(output_path_server_js, content)
+
+    except InjectionError:
+        raise
     except Exception as e:
         print(f" -> Errore durante il processing di server.js: {e}")
         import traceback
@@ -663,6 +1023,12 @@ def process_files(config):
         with open(output_path_assistant_js, "r", encoding="utf-8") as f:
             content = f.read()
 
+        require_tokens(
+            content,
+            ("// --- QUICK_COMMANDS_START ---", "// --- QUICK_COMMANDS_END ---"),
+            "assistant.js",
+        )
+
         # Converte le chiamate promptBtnXXX nell'accesso DOM corretto per assistant.js
         logic_str = str(PROMPT_BUTTONS_LOGIC)
         logic_str = re.sub(
@@ -674,11 +1040,18 @@ def process_files(config):
             logic_str,
         )
 
+        # I bottoni HTML statici ("Comando N") non conoscono il prompt:
+        # lo estraiamo ora per applicargli title/aria-label/etichetta.
+        quick_command_prompts = extract_quick_command_prompts(logic_str)
+
         # Iniezione dei bottoni tramite marcatori ROBBUSTI (Sostituisce il vecchio metodo Regex fragile)
         content = replace_between_markers(content, "QUICK_COMMANDS", logic_str)
         # I marcatori non servono nell'app generata.
         content = content.replace("// --- QUICK_COMMANDS_START ---", "")
         content = content.replace("// --- QUICK_COMMANDS_END ---", "")
+
+        # La logica dei bottoni e' JavaScript: se non parsa, la build si ferma.
+        validate_js_source(content, "assistant.js", path=output_path_assistant_js)
 
         with open(output_path_assistant_js, "w", encoding="utf-8") as f:
             f.write(content)
@@ -686,6 +1059,8 @@ def process_files(config):
             f" -> File '{os.path.basename(output_path_assistant_js)}' sovrascritto con successo."
         )
 
+    except InjectionError:
+        raise
     except FileNotFoundError:
         print(f" -> ERROR: File not found at path '{output_path_assistant_js}'.")
         sys.exit(1)
@@ -700,6 +1075,17 @@ def process_files(config):
     try:
         with open(output_path_clients_js, "r", encoding="utf-8") as f:
             content = f.read()
+
+        require_tokens(
+            content,
+            (
+                "// --- PROFILE_QUESTIONS_START ---",
+                "// --- PROFILE_QUESTIONS_END ---",
+                "// --- PRIMARY_GOAL_KEY_START ---",
+                "// --- PRIMARY_GOAL_KEY_END ---",
+            ),
+            "clients.js",
+        )
 
         # Usa PROF_QUESTIONS_LIST normalizzate (già calcolate all'inizio)
         js_array_as_string = json.dumps(PROF_QUESTIONS_LIST, indent=4, ensure_ascii=False)
@@ -734,8 +1120,18 @@ def process_files(config):
         )
 
         # --- AGGIORNAMENTO PROGRESS TRACKING ---
-        progress_mode = os.environ.get("PROGRESS_MODE", "auto")
+        progress_mode = os.environ.get("PROGRESS_MODE", "auto").strip().lower()
         custom_html = os.environ.get("CUSTOM_PROGRESS_HTML", "")
+
+        if progress_mode not in ("auto", "manual"):
+            raise InjectionError(
+                f"Invalid PROGRESS_MODE '{progress_mode}': expected 'auto' or 'manual'."
+            )
+        if progress_mode == "manual" and not custom_html.strip():
+            raise InjectionError(
+                "PROGRESS_MODE=manual but CUSTOM_PROGRESS_HTML is empty: "
+                "the manual progress module has no HTML to inject."
+            )
 
         if progress_mode == "manual" and custom_html:
             print(
@@ -874,12 +1270,17 @@ def process_files(config):
                 "  -> Logica JavaScript dinamica assemblata ed iniettata con successo."
             )
 
+        # clients.js carries injected JS: reject it before it reaches the browser.
+        validate_js_source(content, "clients.js", path=output_path_clients_js)
+
         with open(output_path_clients_js, "w", encoding="utf-8") as f:
             f.write(content)
         print(
             f" -> File '{os.path.basename(output_path_clients_js)}' sovrascritto con successo."
         )
 
+    except InjectionError:
+        raise
     except FileNotFoundError:
         print(
             f" -> ERROR: File not found at path '{output_path_clients_js}'.")
@@ -890,13 +1291,37 @@ def process_files(config):
 
     # --- 6. Sostituzione finale dei segnaposto in tutta public/ ---
     print("\n[6/6] Sostituzione segnaposto in tutte le pagine...")
+    lang_code = bcp47_language(os.environ.get("APP_LANGUAGE", "it"))
     final_replacements = {
         "[NOME_DELLO_SPORT]": SPORT_NAME,
         "[SPORT_NAME]": SPORT_NAME,
         "[APP_NAME]": FINAL_APP_NAME,
-        "CaliCoach1.0_LANG": os.environ.get("APP_LANGUAGE", "it"),
+        # User-facing names ("Italiano") must become BCP-47 codes for <html lang>.
+        "CaliCoach1.0_LANG": lang_code,
         old_app_name: FINAL_APP_NAME,
     }
+    # Pages that MUST carry the app-name placeholder. components.html is a
+    # design showcase copied verbatim and intentionally has no branding token.
+    app_pages = {
+        "index.html",
+        "assistente.html",
+        "roster.html",
+        "scheda-atleta.html",
+        "panoramica.html",
+        "impostazioni.html",
+        "onboarding.html",
+    }
+    residue_tokens = (
+        "[APP_NAME]",
+        "[SPORT_NAME]",
+        "[NOME_DELLO_SPORT]",
+        "CaliCoach1.0_LANG",
+        "__SYSTEM_PROMPT_PLACEHOLDER__",
+        "__PERSONALIZED_CONTEXT_PLACEHOLDER__",
+        "__VARIABLES_TO_EXTRACT_PLACEHOLDER__",
+        "__PROFILE_QUESTIONS_PLACEHOLDER__",
+    )
+    lang_pattern = re.compile(r'(<html\b[^>]*\blang=")[^"]*(")', re.IGNORECASE)
     public_dir = os.path.join(output_dir, "public")
     for root, _dirs, files in os.walk(public_dir):
         for name in files:
@@ -907,12 +1332,41 @@ def process_files(config):
             path = os.path.join(root, name)
             with open(path, "r", encoding="utf-8") as f:
                 text = f.read()
+            if name.endswith(".html") and name in app_pages:
+                require_tokens(text, ("[APP_NAME]",), name)
             updated = text
+            if name == "assistente.html":
+                updated = apply_quick_command_labels(updated, quick_command_prompts)
             for token, value in final_replacements.items():
                 updated = updated.replace(token, value)
+            if name.endswith(".html"):
+                updated = lang_pattern.sub(
+                    lambda m: m.group(1) + lang_code + m.group(2), updated, count=1
+                )
+            # No known placeholder may survive: a mute app is a build failure.
+            leftover = [token for token in residue_tokens if token in updated]
+            if leftover:
+                raise InjectionError(
+                    f"[INJECTION] {name}: unresolved placeholder(s) {leftover}"
+                )
             if updated != text:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(updated)
+
+    # --- 7. Nessun JavaScript generato puo' partire con un SyntaxError ---
+    # server.js + every shipped .js after all injections (vendored minified
+    # libraries are third-party and excluded, exactly like step 6). Files whose
+    # text is unchanged since an earlier check are not re-run through node.
+    js_paths = [output_path_server_js]
+    for root, _dirs, files in os.walk(public_dir):
+        for name in files:
+            if name.endswith(".js") and name not in {"chart.min.js", "marked.min.js"}:
+                js_paths.append(os.path.join(root, name))
+    invalid_js = validate_generated_js(js_paths, output_dir)
+    if invalid_js:
+        raise InjectionError(
+            f"[INJECTION] invalid generated JavaScript: {invalid_js}"
+        )
 
     print(f"\n--- Process for '{APP_NAME}' completed! ---")
     print(f"Files are located in folder: '{os.path.abspath(output_dir)}'")

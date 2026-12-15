@@ -68,8 +68,8 @@ _SAFE_FALLBACKS = {
 ]""",
     "PROFILE_QUESTIONS": '''PROFILE_QUESTIONS = """
 [
-    {"key": "nome_atleta", "section": "Anagrafica", "title": "Nome Completo", "question": "Qual è il nome completo dell'atleta?", "type": "text"},
-    {"key": "livello_partenza", "section": "Valutazione", "title": "Livello di Partenza", "question": "Qual è il livello attuale dell'atleta (Principiante/Intermedio/Avanzato)?", "type": "select", "options": ["Principiante", "Intermedio", "Avanzato"]}
+    {"key": "nome_atleta", "section": "Anagrafica", "title": "Nome Completo", "question": "Qual e' il nome completo dell'atleta?", "type": "text"},
+    {"key": "livello_partenza", "section": "Valutazione", "title": "Livello di Partenza", "question": "Qual e' il livello attuale dell'atleta (Principiante/Intermedio/Avanzato)?", "type": "select", "options": ["Principiante", "Intermedio", "Avanzato"]}
 ]
 """''',
     "SYSTEM_PROMPT": '''APP_NAME = "[NOME_DELLO_SPORT] AI"
@@ -97,8 +97,8 @@ Use RPE (Rate of Perceived Exertion) on a scale of 1-10 to monitor intensity and
 6. AUTOREGULATION SYSTEM
 7. MOTIVATIONAL MESSAGE: Finalized with "- {APP_NAME}".
 """''',
-    "PERSONALIZED_CONTEXT": 'PERSONALIZED_CONTEXT = """Contesto d\'élite non disponibile per [NOME_DELLO_SPORT]. Verranno seguite le linee guida generali di alta performance."""',
-    "BUTTON_LOGIC": 'PROMPT_BUTTONS_LOGIC = """// Logica di fallback sicura\nconsole.log("MetaOpenCoach: Modalità provvisoria attiva.");"""',
+    "PERSONALIZED_CONTEXT": 'PERSONALIZED_CONTEXT = """Contesto d\'elite non disponibile per [NOME_DELLO_SPORT]. Verranno seguite le linee guida generali di alta performance."""',
+    "BUTTON_LOGIC": 'PROMPT_BUTTONS_LOGIC = """// Logica di fallback sicura\nconsole.log("MetaOpenCoach: Modalita\' provvisoria attiva.");"""',
     "VARIABLES": 'VARIABLES_TO_EXTRACT = """[]"""',
 }
 
@@ -127,10 +127,37 @@ def safe_py_string(text):
     # 3. Gestisce le triple virgolette interne (le sostituisce con escape)
     text = text.replace('"""', '\\"\\"\\"')
 
-    # 4. Sostituisce em-dash con dash normale per portabilità console/Windows
-    text = text.replace('—', '-')
+    # 4. Sostituisce em-dash con dash normale per portabilita' console/Windows
+    text = text.replace(chr(0x2014), "-")
 
     return text
+
+
+def resolve_app_name(sport_name, override=None):
+    """Return the builder's App Name override, else the sport name.
+
+    The desktop builder forwards the user's choice as APP_NAME. When it is
+    absent or blank the sport name keeps working as before.
+    """
+    if override is None:
+        override = os.getenv("APP_NAME", "")
+    override = (override or "").strip()
+    return override or sport_name
+
+
+def _py_string_literal(value):
+    """Render ``value`` as a double-quoted Python string literal."""
+    escaped = str(value).replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+def build_system_prompt_block(app_name, sport_name, sys_prompt):
+    """Assemble the SYSTEM_PROMPT module with an explicit app and sport name."""
+    return (
+        f"APP_NAME = {_py_string_literal(app_name)}\n"
+        f"SPORT_NAME = {_py_string_literal(sport_name)}\n"
+        f'SYSTEM_PROMPT = """\n{sys_prompt}\n"""'
+    )
 
 
 def sanitize_and_validate_block(
@@ -163,7 +190,7 @@ def sanitize_and_validate_block(
 
         # --- Stadio 2: Auto-correzione heuristica ---
         print(
-            f"    ⚠️ [{var_name}] SyntaxError detected. Attempting auto-correction...")
+            f"    [WARN] [{var_name}] SyntaxError detected. Attempting auto-correction...")
         fixed = code_str
 
         # Bilancia coppie di parentesi (ordine: prima le interne per non sbilanciarle)
@@ -181,15 +208,15 @@ def sanitize_and_validate_block(
 
         try:
             compile(fixed, "<llm_output_fixed>", "exec")
-            print(f"    ✅ [{var_name}] Auto-correction of brackets succeeded.")
+            print(f"    [OK] [{var_name}] Auto-correction of brackets succeeded.")
             return fixed
         except SyntaxError as e2:
             print(
-                f"    ⚠️ [{var_name}] Auto-correction failed: {e2}. Applying safe fallback."
+                f"    [WARN] [{var_name}] Auto-correction failed: {e2}. Applying safe fallback."
             )
     else:
         print(
-            f"    ⚠️ [{var_name}] No code provided for validation. Skipping to fallback."
+            f"    [WARN] [{var_name}] No code provided for validation. Skipping to fallback."
         )
 
     # --- Stadio 3: Fallback sicuro per variabile ---
@@ -197,13 +224,13 @@ def sanitize_and_validate_block(
         # More precise matching to avoid collisions (e.g. PROFILE vs CLIENTS_PROFILE)
         if key_fragment in var_name:
             print(
-                f"    🔄 [{var_name}] Injecting security fallback block (match: {key_fragment})."
+                f"    [FALLBACK] [{var_name}] Injecting security fallback block (match: {key_fragment})."
             )
             # Sostituiamo il placeholder del nome dello sport nel fallback
             return fallback_code.replace("[NOME_DELLO_SPORT]", sport_name)
 
     # Fallback generico (non dovrebbe mai arrivarci se i moduli sono mappati)
-    print(f"    🔄 [{var_name}] Generic fallback (unknown module).")
+    print(f"    [FALLBACK] [{var_name}] Generic fallback (unknown module).")
     return f"# BLOCK {var_name} - INVALID SYNTAX"
 
 
@@ -248,7 +275,7 @@ def read_document_text(file_path):
                 )
                 return None
             print(
-                f"    ✅ PDF file '{os.path.basename(file_path)}' read successfully ({len(text)} chars)."
+                f"    [OK] PDF file '{os.path.basename(file_path)}' read successfully ({len(text)} chars)."
             )
             return text
         except Exception as e:
@@ -284,7 +311,7 @@ def read_document_text(file_path):
                 )
                 return None
             print(
-                f"    ✅ DOCX file '{os.path.basename(file_path)}' read successfully ({len(content)} chars)."
+                f"    [OK] DOCX file '{os.path.basename(file_path)}' read successfully ({len(content)} chars)."
             )
             return content
         except Exception as e:
@@ -302,7 +329,7 @@ def read_document_text(file_path):
                 )
                 return None
             print(
-                f"    ✅ Text file '{os.path.basename(file_path)}' read successfully ({len(content)} chars)."
+                f"    [OK] Text file '{os.path.basename(file_path)}' read successfully ({len(content)} chars)."
             )
             return content
         except Exception as e:
@@ -467,7 +494,7 @@ def call_generative_ai(prompt, max_retries=3):
                 if "429" in error_str or "quota" in error_str.lower():
                     time.sleep(60)
                     continue
-                print(f"      ❌ Gemini API ERROR: {e}")
+                print(f"      [ERR] Gemini API ERROR: {e}")
                 return None
         else:
             try:
@@ -507,14 +534,14 @@ def call_generative_ai(prompt, max_retries=3):
                     return cleaned_code
             except EmptyAIResponseError as e:
                 print(
-                    f"      ⚠️ Empty AI response (attempt {attempt}/{max_retries}): {e}"
+                    f"      [WARN] Empty AI response (attempt {attempt}/{max_retries}): {e}"
                 )
                 if attempt < max_retries:
                     time.sleep(2)
                     continue
                 return None
             except Exception as e:
-                print(f"      ❌ REST Compatible call ERROR: {e}")
+                print(f"      [ERR] REST Compatible call ERROR: {e}")
                 if "ECONNREFUSED" in str(e) or "10061" in str(e):
                     print(
                         f"      [!] HINT: It seems the local server ({ai_base_url}) is not responding."
@@ -537,7 +564,7 @@ def sanitize_sport_name(name):
     sanitized = sanitized.strip()[:60]
     if sanitized != name.strip():
         print(
-            f"    ⚠️ Sport name sanitized from '{name.strip()[:80]}' to '{sanitized}' (dangerous characters removed)."
+            f"    [WARN] Sport name sanitized from '{name.strip()[:80]}' to '{sanitized}' (dangerous characters removed)."
         )
     return sanitized
 
@@ -561,7 +588,7 @@ def _get_manual_override(prompt_filename: str) -> str | None:
                 # Sicurezza: tronca se troppo grande (previene payload inflation)
                 if len(raw.encode("utf-8")) > MAX_MANUAL_CONTENT_BYTES:
                     print(
-                        f"    ⚠️ [{env_var}] Contenuto manuale troncato a 64KB per sicurezza."
+                        f"    [WARN] [{env_var}] Contenuto manuale troncato a 64KB per sicurezza."
                     )
                     raw = raw.encode("utf-8")[:MAX_MANUAL_CONTENT_BYTES].decode(
                         "utf-8", errors="ignore"
@@ -590,7 +617,7 @@ def generate_config_for_sport(target_sport, base_framework_text):
         manual_content = _get_manual_override(prompt_filename)
         if manual_content is not None:
             print(
-                f"    ✋ AI Bypass active: user manual injection for '{prompt_filename}'."
+                f"    [MANUAL] AI Bypass active: user manual injection for '{prompt_filename}'."
             )
             final_code_pieces.append(manual_content)
             continue
@@ -653,8 +680,9 @@ def generate_config_for_sport(target_sport, base_framework_text):
 
             if "SYSTEM_PROMPT" in prompt_filename:
                 # --- MANUALLY ENFORCED APP NAME ---
-                # We use the literal name from the UI (SPORT_NAME env var)
-                app_name = target_sport
+                # The builder forwards the user's override as APP_NAME; when it
+                # is missing we keep the historical sport-name behaviour.
+                app_name = resolve_app_name(target_sport)
 
                 # Extract SYSTEM_PROMPT (We look for what seems to be the main text block)
                 # Enhanced Regex: handles different quote styles and variable assignments more flexibly
@@ -676,8 +704,8 @@ def generate_config_for_sport(target_sport, base_framework_text):
                         sys_prompt = clean_raw.strip()
 
                 sys_prompt = safe_py_string(sys_prompt)
-                reformatted_code = (
-                    f'APP_NAME = "{app_name}"\nSYSTEM_PROMPT = """\n{sys_prompt}\n"""'
+                reformatted_code = build_system_prompt_block(
+                    app_name, target_sport, sys_prompt
                 )
 
             elif (
@@ -741,17 +769,17 @@ def generate_config_for_sport(target_sport, base_framework_text):
                     reformatted_code, prompt_filename, target_sport
                 )
                 final_code_pieces.append(safe_block)
-                print(f"    ✅ Completed: '{prompt_filename}'.")
+                print(f"    [OK] Completed: '{prompt_filename}'.")
             else:
                 print(
-                    f"    ⚠️ Regex failed for '{prompt_filename}'. Applying fallback.")
+                    f"    [WARN] Regex failed for '{prompt_filename}'. Applying fallback.")
                 final_code_pieces.append(
                     sanitize_and_validate_block(
                         None, prompt_filename, target_sport)
                 )
         else:
             print(
-                f"    ⚠️ No code generated for '{prompt_filename}'. Applying fallback."
+                f"    [WARN] No code generated for '{prompt_filename}'. Applying fallback."
             )
             final_code_pieces.append(
                 sanitize_and_validate_block(
@@ -764,7 +792,7 @@ def generate_config_for_sport(target_sport, base_framework_text):
     # ── COMPLETENESS CHECK (non-fatal) ────────────────────────────────────
     if len(final_code_pieces) != len(PROMPT_FILES_IN_ORDER):
         print(
-            f"\n⚠️ WARNING: Partial generation ({len(final_code_pieces)}/{len(PROMPT_FILES_IN_ORDER)} modules). "
+            f"\n[WARN] WARNING: Partial generation ({len(final_code_pieces)}/{len(PROMPT_FILES_IN_ORDER)} modules). "
             "Continuing with available modules to not lose work already done."
         )
         # No longer exits with sys.exit(1) — continues to save partial
@@ -780,7 +808,7 @@ def generate_config_for_sport(target_sport, base_framework_text):
     # sys.exit(1), tenta una correzione di emergenza e scrive comunque su disco.
     try:
         compile(final_output_code, "<generated_config>", "exec")
-        print("  ✅ Final syntax validation PASSED.")
+        print("  [OK] Final syntax validation PASSED.")
     except SyntaxError as e:
         print(f"\n[!] SYNTAX ERROR in assembled file: {e}")
         print("    Attempting emergency correction on entire file...")
@@ -789,11 +817,11 @@ def generate_config_for_sport(target_sport, base_framework_text):
         )
         try:
             compile(final_output_code, "<generated_config_fixed>", "exec")
-            print("  ✅ Emergency correction SUCCEEDED.")
+            print("  [OK] Emergency correction SUCCEEDED.")
         except SyntaxError as e_final:
             # Worst case: writes file with error comment at top, but doesn't crash.
             print(
-                f"  ⛔ Correction impossible: {e_final}. File will be written with warning at top."
+                f"  [ERR] Correction impossible: {e_final}. File will be written with warning at top."
             )
             final_output_code = (
                 f"# [!] WARNING: File generated with syntax errors. Review manually.\n# Error: {e_final}\n\n"
@@ -803,21 +831,21 @@ def generate_config_for_sport(target_sport, base_framework_text):
     output_filename = find_next_config_filename(OUTPUT_DIR, target_sport)
     with open(output_filename, "w", encoding="utf-8") as f:
         f.write(final_output_code)
-    print(f"\n🎉 SUCCESS! Saved to: '{output_filename}'")
+    print(f"\n[OK] SUCCESS! Saved to: '{output_filename}'")
 
 
 def main():
     """Configures the environment and starts the generation process."""
     print("--- STARTING CONFIGURATION GENERATION SCRIPT ---")
     ai_model = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
-    print(f"✅ Using model: '{ai_model}'")
+    print(f"[OK] Using model: '{ai_model}'")
 
     # --- DOCUMENT RETRIEVAL LOGIC (Improved) ---
     doc_text = None
     if os.path.exists(BASE_DOC_PATH):
         doc_text = read_document_text(BASE_DOC_PATH)
     else:
-        print(f"    ⚠️ Default document not found: {BASE_DOC_PATH}")
+        print(f"    [WARN] Default document not found: {BASE_DOC_PATH}")
         print(
             "    Attempting automatic search for an alternative document in data_input..."
         )
@@ -834,7 +862,7 @@ def main():
                 ]
                 if candidates:
                     chosen_file = os.path.join(data_input_dir, candidates[0])
-                    print(f"    🔍 Found related document: {chosen_file}")
+                    print(f"    [SEARCH] Found related document: {chosen_file}")
                     doc_text = read_document_text(chosen_file)
                     if doc_text:
                         break
@@ -842,7 +870,7 @@ def main():
         if not doc_text:
             # Extreme fallback: search for first useful file (not .gitkeep)
             print(
-                "    ⚠️ No specific document found. Searching for first available file..."
+                "    [WARN] No specific document found. Searching for first available file..."
             )
             all_files = [
                 f
@@ -852,12 +880,12 @@ def main():
             ]
             if all_files:
                 chosen_file = os.path.join(data_input_dir, all_files[0])
-                print(f"    🔍 Using generic file: {chosen_file}")
+                print(f"    [SEARCH] Using generic file: {chosen_file}")
                 doc_text = read_document_text(chosen_file)
 
     if not doc_text:
         print(
-            "❌ Error: No reference document found or readable. Cannot proceed."
+            "[ERR] Error: No reference document found or readable. Cannot proceed."
         )
         sys.exit(1)
 

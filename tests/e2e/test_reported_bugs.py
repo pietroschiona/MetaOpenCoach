@@ -81,14 +81,18 @@ def browser():
 
 
 def _login(page, server: str) -> None:
+    """Primo avvio: onboarding (motore AI, poi account), come farebbe il coach."""
     page.goto(server + "/")
-    page.wait_for_url("**/assistente.html")
-    modal = page.locator("#auth-modal")
-    try:
-        modal.wait_for(state="visible", timeout=5000)
-    except Exception:
-        pass
-    if modal.is_visible():
+    page.wait_for_selector("#modal-api-form, #auth-modal", state="visible", timeout=20000)
+    if page.locator("#modal-api-form").count():
+        page.locator("#modal-api-form button[type='submit']").click()
+        expect(page.locator("#register-form")).to_be_visible(timeout=10000)
+        page.fill("#register-username", COACH[0])
+        page.fill("#register-password", COACH[1])
+        page.locator("#register-form button[type='submit']").click()
+        page.wait_for_url("**/assistente.html", timeout=20000)
+    else:
+        expect(page.locator("#auth-modal")).to_be_visible(timeout=10000)
         page.fill("#auth-username", COACH[0])
         page.fill("#auth-password", COACH[1])
         page.click("#auth-submit-btn")
@@ -174,14 +178,37 @@ def test_bug1_assistente_explains_missing_athlete(server, browser):
         context.close()
 
 
+def _api_token(request, server_url: str) -> str:
+    """Login (or register on a fresh DB) so test-ai can authenticate."""
+    payload = json.dumps({"username": COACH[0], "password": COACH[1]})
+    login = request.post(
+        server_url + "/api/auth/login",
+        headers={"Content-Type": "application/json"},
+        data=payload,
+    )
+    if login.status == 200:
+        return login.json()["token"]
+    registered = request.post(
+        server_url + "/api/auth/register",
+        headers={"Content-Type": "application/json"},
+        data=payload,
+    )
+    assert registered.status == 200, registered.text()
+    return registered.json()["token"]
+
+
 def test_bug2_test_ai_rejects_unknown_model(server, provider_url, browser):
-    context = browser.new_context()  # route is auth-exempt: plain HTTP is enough
+    context = browser.new_context()
     try:
         request = context.request
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {_api_token(request, server)}",
+        }
 
         bad = request.post(
             server + "/api/settings/test-ai",
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             data=json.dumps(
                 {
                     "aiProvider": "custom",
@@ -195,7 +222,7 @@ def test_bug2_test_ai_rejects_unknown_model(server, provider_url, browser):
 
         good = request.post(
             server + "/api/settings/test-ai",
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             data=json.dumps(
                 {
                     "aiProvider": "custom",

@@ -25,6 +25,13 @@ TARGETS = {
     "dashboard.html": "dashboard.js",
     "settings.html": "settings.js",
 }
+# Il tema non vive piu' in settings.js: un solo listener in rail.js per tutte
+# le pagine (difetto: doppio listener). Il pannello admin duplicato e' stato
+# rimosso: la creazione account passa da un solo flusso (difetto: azioni duplicate).
+SHARED_SOURCES = {"settings.js": ("rail.js",)}
+REMOVED_ON_PURPOSE = {
+    "settings.js": {"id:add-user-btn", "id:add-user-modal"},
+}
 
 
 def biggest_script(page: str) -> str:
@@ -56,7 +63,13 @@ def test_no_logic_is_lost_in_the_move() -> None:
     for page, name in TARGETS.items():
         legacy = logic_tokens(biggest_script(page))
         moved = logic_tokens((BUILD / "js" / name).read_text(encoding="utf-8", errors="replace"))
-        lost = {token for token in legacy - moved if "${" not in token}
+        for shared in SHARED_SOURCES.get(name, ()):
+            moved |= logic_tokens((BUILD / "js" / shared).read_text(encoding="utf-8", errors="replace"))
+        lost = {
+            token
+            for token in legacy - moved
+            if "${" not in token and token not in REMOVED_ON_PURPOSE.get(name, set())
+        }
         assert not lost, f"{name}: logica del blocco originale di {page} non più presente: {sorted(lost)}"
 
 

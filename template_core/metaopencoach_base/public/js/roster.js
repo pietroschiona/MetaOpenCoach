@@ -12,7 +12,25 @@
   const source = () => {
     const term = search.value.trim().toLowerCase();
     const sorted = clients.filter((client) => client.name.toLowerCase().includes(term));
-    if (view === "recent" || sort.value.startsWith("date")) {
+    if (view === "recent") {
+      // "Ultimo check-in" deve ordinare per data reale del check-in, non per
+      // la data di creazione dell'account.
+      const checkinTime = (client) => {
+        const progress = (client && client.progressData) || {};
+        const dates = [];
+        (progress.weightHistory || []).forEach((entry) => {
+          const parsed = entry && entry.date ? new Date(entry.date) : null;
+          if (parsed && !isNaN(parsed.getTime())) dates.push(parsed.getTime());
+        });
+        (progress.adherenceHistory || []).forEach((entry) => {
+          if (!entry) return;
+          const parsed = entry.date ? new Date(entry.date) : isoWeekStart(entry.week);
+          if (parsed && !isNaN(parsed.getTime())) dates.push(parsed.getTime());
+        });
+        return dates.length ? Math.max.apply(null, dates) : 0;
+      };
+      sorted.sort((a, b) => checkinTime(b) - checkinTime(a));
+    } else if (sort.value.startsWith("date")) {
       sorted.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       if (sort.value === "date-asc") sorted.reverse();
     } else {
@@ -24,23 +42,65 @@
 
   const level = (client) => (client.riskFactors && client.riskFactors.riskLevel) || "medium";
   const levelLabel = (client) => ({ high: "Alto", medium: "Medio", low: "Basso" }[level(client)] || "Medio");
+
+  // Le voci salvate hanno workouts_completed / workouts_planned: l'aderenza
+  // e' il rapporto, non un campo adherence/value che non esiste. Si accettano
+  // anche le chiavi camelCase usate da alcuni import.
   const adherence = (client) => {
     const history = (client.progressData && client.progressData.adherenceHistory) || [];
     if (!history.length) return "--";
     const last = history[history.length - 1];
-    const value = typeof last === "number" ? last : last.adherence ?? last.value;
-    return value === undefined ? "--" : Math.round(value * 100) + "%";
+    if (typeof last === "number") return Math.round(last * 100) + "%";
+    const completed = last.workouts_completed ?? last.workoutsCompleted;
+    const planned = last.workouts_planned ?? last.workoutsPlanned;
+    if (completed === undefined || completed === null || !planned) return "--";
+    return Math.round((completed / planned) * 100) + "%";
   };
+
+  // Un check-in ha una data vera: weightHistory[].date oppure adherenceHistory[].date.
+  // Se manca la data, la settimana ISO "YYYY-Www" vale come lunedi' di quella settimana.
+  // Il server salva le date come giorno di calendario UTC ("YYYY-MM-DD"), quindi sia
+  // il lunedi' ISO sia il "oggi" si calcolano in UTC: altrimenti vicino a mezzanotte
+  // (o in fusi a ovest di Greenwich) un check-in di oggi verrebbe mostrato come "ieri".
+  const isoWeekStart = (week) => {
+    const match = /^(\d{4})-W(\d{2})$/.exec(String(week || ""));
+    if (!match) return null;
+    const year = Number(match[1]);
+    const weekNumber = Number(match[2]);
+    if (!weekNumber || weekNumber > 53) return null;
+    const jan4Weekday = (new Date(Date.UTC(year, 0, 4)).getUTCDay() + 6) % 7;
+    return new Date(Date.UTC(year, 0, 4 - jan4Weekday + (weekNumber - 1) * 7));
+  };
+  const lastCheckinDate = (client) => {
+    const dates = [];
+    const progress = (client && client.progressData) || {};
+    (progress.weightHistory || []).forEach((entry) => {
+      const parsed = entry && entry.date ? new Date(entry.date) : null;
+      if (parsed && !isNaN(parsed.getTime())) dates.push(parsed.getTime());
+    });
+    (progress.adherenceHistory || []).forEach((entry) => {
+      if (!entry) return;
+      const parsed = entry.date ? new Date(entry.date) : isoWeekStart(entry.week);
+      if (parsed && !isNaN(parsed.getTime())) dates.push(parsed.getTime());
+    });
+    if (!dates.length) return null;
+    return new Date(Math.max.apply(null, dates));
+  };
+  const dayNumber = (date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
   const lastCheck = (client) => {
-    const value = client.riskFactors && client.riskFactors.lastUpdate;
-    if (!value) return "mai";
-    const days = Math.floor((Date.now() - new Date(value).getTime()) / 86400000);
+    const date = lastCheckinDate(client);
+    if (!date) return "mai";
+    const days = Math.round((dayNumber(new Date()) - dayNumber(date)) / 86400000);
     if (days <= 0) return "oggi";
     return days === 1 ? "ieri" : days + " giorni fa";
   };
 
   const render = () => {
     const rows = source();
+    // Con il roster vuoto l'azione primaria e' la CTA dello stato vuoto:
+    // il pulsante in testata resta nascosto per non duplicarla.
+    const addButton = document.getElementById("add-new-client-btn");
+    if (addButton) addButton.classList.toggle("hidden", clients.length === 0);
     list.className = view === "names" ? "list-view" : "grid-view";
     list.innerHTML = "";
     if (!rows.length) {
@@ -48,7 +108,7 @@
       if (clients.length) {
         list.innerHTML = '<li class="empty-state"><h3>Nessun atleta per questa ricerca.</h3><p>Azzera il campo per vedere tutti.</p></li>';
       }
-      summary.textContent = clients.length + " atleti · 0 visibili";
+      summary.textContent = clients.length + " atleti - 0 visibili";
       return;
     }
     empty.classList.add("hidden");
@@ -74,7 +134,21 @@
       list.appendChild(item);
     });
     const risky = clients.filter((client) => level(client) === "high").length;
-    summary.textContent = clients.length + " atleti · " + risky + " a rischio";
+    summary.textContent = clients.length + " atleti - " + risky + " a rischio";
+  };
+
+  const showError = (message) => {
+    error.textContent = "";
+    const text = document.createElement("span");
+    text.textContent = message;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-small";
+    retry.textContent = "Riprova";
+    retry.addEventListener("click", load);
+    error.appendChild(text);
+    error.appendChild(retry);
+    error.classList.remove("hidden");
   };
 
   const load = () => {
@@ -90,10 +164,16 @@
         render();
       })
       .catch(() => {
-        error.textContent = "Impossibile leggere il roster. Riprova.";
-        error.classList.remove("hidden");
+        showError("Impossibile leggere il roster.");
         summary.textContent = "Roster non disponibile.";
       });
+  };
+
+  // Nella vista "Ultimo check-in" l'ordine e' la data del check-in: il select
+  // "Ordina" sarebbe inerte, quindi si toglie dalla vista invece di lasciarlo
+  // li' senza effetto.
+  const syncSortControl = () => {
+    sort.hidden = view === "recent";
   };
 
   document.querySelectorAll(".view-filter-btn").forEach((button) => {
@@ -101,9 +181,11 @@
       document.querySelectorAll(".view-filter-btn").forEach((other) => other.setAttribute("aria-selected", "false"));
       button.setAttribute("aria-selected", "true");
       view = button.id === "btn-view-names" ? "names" : button.id === "btn-view-recent" ? "recent" : "grid";
+      syncSortControl();
       render();
     });
   });
+  syncSortControl();
   search.addEventListener("input", render);
   sort.addEventListener("change", render);
   document.getElementById("add-new-client-btn").addEventListener("click", () => {
@@ -117,7 +199,7 @@
       const collapsing = !filters.hidden;
       filters.hidden = collapsing;
       filtersToggle.setAttribute("aria-expanded", String(!collapsing));
-      filtersToggle.textContent = collapsing ? "≫" : "≡";
+      filtersToggle.textContent = collapsing ? "Mostra" : "Nascondi";
       filtersToggle.title = collapsing ? "Mostra filtri" : "Nascondi filtri";
     });
   }

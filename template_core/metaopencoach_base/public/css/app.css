@@ -1,4 +1,4 @@
-/* Tabellone · reset e componenti condivisi. Nessun colore letterale: solo token. */
+/* Tabellone - reset e componenti condivisi. Nessun colore letterale: solo token. */
 
 *,
 *::before,
@@ -45,7 +45,7 @@ a {
 
 a:hover {
   /* Il vermiglio di marca non arriva a 4.5:1 come testo: in hover si passa
-     all'inchiostro e si ispessisce la sottolineatura, così il cambio resta visibile. */
+     all'inchiostro e si ispessisce la sottolineatura, cosi' il cambio resta visibile. */
   color: var(--ink);
   text-decoration-thickness: 2px;
 }
@@ -165,6 +165,22 @@ p {
   color: var(--ink);
   background: var(--raised);
   border-left-color: var(--signal);
+}
+
+.rail-link[aria-disabled="true"] {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.rail-link[aria-disabled="true"]:hover {
+  color: var(--ink-3);
+  background: transparent;
+}
+
+.rail-lock-note {
+  padding: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--text-small);
 }
 
 .rail-separator {
@@ -358,8 +374,8 @@ p {
 }
 
 .btn-icon {
-  width: var(--control-h);
-  padding: 0;
+  min-width: var(--control-h);
+  padding: 0 var(--s-2);
 }
 
 /* ---------- fields ---------- */
@@ -733,6 +749,20 @@ textarea::placeholder {
   border-left-color: var(--success);
 }
 
+/* Avviso di connessione: non blocca la pagina, resta in basso. */
+.connection-banner {
+  position: fixed;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: var(--s-4);
+  margin: 0;
+  z-index: 40;
+}
+
+.delete-confirm {
+  margin-top: var(--s-3);
+}
+
 .empty-state {
   display: grid;
   gap: var(--s-1);
@@ -958,6 +988,12 @@ textarea::placeholder {
   align-content: start;
 }
 
+/* Nel pannello comandi non serve margine sotto titolo e filtri. */
+.quick-commands > .section-head,
+.quick-commands > .field {
+  margin-bottom: 0;
+}
+
 .prompt-btn {
   min-height: 44px;
   text-align: left;
@@ -1027,6 +1063,19 @@ textarea::placeholder {
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--ink);
+}
+
+.roster-toolbar .tools .roster-search {
+  min-width: 220px;
+}
+
+.page-actions .athlete-select {
+  min-width: 200px;
+}
+
+.components-sheet {
+  margin-left: 0;
+  max-width: 1120px;
 }
 
 .grid-view,
@@ -1273,6 +1322,14 @@ textarea::placeholder {
   gap: var(--s-4);
 }
 
+/* Check-in gia' salvato: i campi restano leggibili ma spenti. */
+.progress-inputs.disabled-inputs input,
+.progress-inputs.disabled-inputs select,
+.progress-inputs.disabled-inputs textarea {
+  background: var(--raised);
+  color: var(--ink-3);
+}
+
 .form-header,
 .form-footer {
   padding: var(--s-4) 0;
@@ -1516,6 +1573,35 @@ textarea::placeholder {
   .rail-link[aria-current="page"] {
     border-left-color: transparent;
     border-top-color: var(--signal);
+  }
+
+  /* La rail mobile e' una barra fissa in basso (64px, z-index 20): il banner
+     di connessione (z-index 40) va alzato sopra di lei, altrimenti copre i
+     link di navigazione. Stesso offset per i toast (z-index 200). */
+  .connection-banner {
+    bottom: calc(64px + var(--s-4));
+  }
+
+  .toast-container,
+  #toast-container {
+    bottom: calc(64px + var(--s-4));
+  }
+
+  /* La nota di lock vive dentro la rail, ma nella rail mobile (64px) non
+     puo' stare sotto la barra: la si alza come banner e toast, sopra la rail. */
+  .rail-lock-note {
+    position: fixed;
+    left: var(--s-4);
+    right: var(--s-4);
+    bottom: calc(64px + var(--s-4));
+    z-index: 40;
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    background: var(--surface);
+    border: var(--border) solid var(--line);
+    border-left: 3px solid var(--signal);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-pop);
   }
 
   .sheet {

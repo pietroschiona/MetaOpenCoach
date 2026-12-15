@@ -199,55 +199,57 @@ Collocazioni:
 
 | ID | Elemento oggi | Prova | Scopo | Verdetto | Nuova |
 |---|---|---|---|---|---|
-| C01 | Selettore lingua `🌐 EN/IT` | `app_builder_ui.py:421-433` | Localizzare l'interfaccia | sposta | N12 (barra comandi in alto a destra, sempre visibile) |
-| C02 | Titolo "App Batch Generator" | `app_builder_ui.py:451-456` | Orientamento | rinomina | N9 ("Compilatore" nel rail del compilatore) |
-| C03 | Card "App Name (Override)" + entry | `app_builder_ui.py:459-467` | Nome cartella app | tieni | N9 |
-| C04 | Descrizione obbligatorietà nome app | `app_builder_ui.py:469-476` | Prevenire l'errore | tieni | N9 |
-| C05 | Card "Sport & Identity": sport | `app_builder_ui.py:482-485` | Dominio dell'app | tieni | N9 |
-| C06 | Combo lingua contenuti (Italiano/English/Español/Français/Deutsch) | `app_builder_ui.py:487-492` | Lingua dell'app generata | tieni | N9 |
-| C07 | "Load Reference Document" + label file | `app_builder_ui.py:497-502` | Base RAG | tieni | N9 |
-| C08 | Dialog di selezione file (pdf/docx/md/txt) | `app_builder_ui.py:857-868` | Caricare il documento | tieni | N9 |
-| C09 | Card "AI Engine": provider | `app_builder_ui.py:508-521` | Motore per la generazione | tieni | N10 |
-| C10 | Combo modello (9 voci + manuale) | `app_builder_ui.py:523-538` | Modello | tieni | N10 |
-| C11 | API Key (mascherata) | `app_builder_ui.py:540-545` | Autenticazione | tieni | N10 |
-| C12 | Label "Advanced Options" | `app_builder_ui.py:548-553` | Raggruppare | tieni | N10 |
-| C13 | Temperatura + tooltip | `app_builder_ui.py:558-567` | Creatività | tieni | N10 |
-| C14 | Card moduli generativi ×7 (Personality, Onboarding, Client Profile, RAG Context, Button Logic, Variables, Metrics) | `app_builder_ui.py:572-633` | Contenuti iniettati | tieni | N11 (un solo pannello con indice dei moduli) |
-| C15 | Selettore Artificiale/Manuale per modulo | `app_builder_ui.py:368-375` | Scegliere come generare | rinomina | N11 ("Genera con AI" / "Scrivo io") |
-| C16 | Textbox del modulo in modalità manuale | `app_builder_ui.py:377-384`, `396-399` | Scrivere il contenuto | tieni | N11 |
-| C17 | Descrizione del modulo | `app_builder_ui.py:357-363` | Spiegare il campo | tieni | N11 |
-| C18 | Card "Primary Goal" + hint + entry (default `weight`) | `app_builder_ui.py:636-649` | Metrica tracciata in % | tieni | N11 |
-| C19 | Card "Export" + combo OS (Windows/Linux/macOS/Tutti) | `app_builder_ui.py:652-664` | Piattaforma di uscita | tieni | N12 |
-| C20 | Bottone "Add to Queue" (verde) | `app_builder_ui.py:665-674` | Aggiungere un job | rinomina | N12 ("Aggiungi alla coda", colore segnale) |
-| C21 | Card "Work Queue" | `app_builder_ui.py:684-690` | Elenco dei job | tieni | N12 |
-| C22 | Riga coda: numero, sport, nome file | `app_builder_ui.py:892-904` | Identificare il job | tieni | N12 |
-| C23 | Rimuovi dalla coda `🗑️` | `app_builder_ui.py:906-914` | Annullare un job | tieni | N12 |
-| C24 | Modifica dalla coda `✏️` | `app_builder_ui.py:916-922`, `930-...` | Ricaricare i valori | tieni | N12 |
-| C25 | Coda vuota (label grigia) | `app_builder_ui.py:885-890` | Stato vuoto | tieni | N12 |
-| C26 | Card "Control Panel" | `app_builder_ui.py:692-700` | Avviare/fermare | tieni | N12 |
-| C27 | "Generate" (grande) | `app_builder_ui.py:701-708` | Eseguire la coda | tieni | N12 (bottone pieno) |
-| C28 | "STOP ALL" (rosso, disabled di default) | `app_builder_ui.py:710-720` | Interrompere | tieni | N12 |
-| C29 | Switch "Show logs" | `app_builder_ui.py:726-736` | Nascondere il rumore | tieni | N12 |
-| C30 | Console testo (Consolas 12, 400px) | `app_builder_ui.py:738-743` | Diagnostica | tieni | N12 |
-| C31 | Warning: sport mancante | `app_builder_ui.py:979-982` | Prevenire job invalido | ricostruisci | N9 (errore inline sotto il campo) |
-| C32 | Warning: file mancante | `app_builder_ui.py:984-987` | Prevenire RAG vuoto | ricostruisci | N9 (errore inline) |
-| C33 | Warning: nome app mancante | `app_builder_ui.py:991-996` | Prevenire cartella senza nome | ricostruisci | N9 (errore inline) |
-| C34 | Info "batch in progress" | `app_builder_ui.py:1142-1146` | Evitare doppio avvio | ricostruisci | N12 (bottone disabilitato + stato scritto) |
-| C35 | Warning "coda vuota" | `app_builder_ui.py:1148-1152` | Evitare avvio a vuoto | ricostruisci | N12 (stato vuoto con CTA) |
-| C36 | Error dialog di coda ("Queue Error") | `app_builder_ui.py:1078` | Riportare l'errore | ricostruisci | N12 (riga rossa nel log + banner) |
-| C41 | Dialogo "Interrupted" (batch interrotto) | `app_builder_ui.py:1313` | Confermare che la coda è stata azzerata | ricostruisci | N12 (stato scritto sopra la coda, nessun modal) |
-| C42 | Dialogo "Batch Completed" (esito con conteggi) | `app_builder_ui.py:1325` | Sapere com'è andata la generazione | ricostruisci | N12 (riepilogo in fondo al log + conteggi nella barra) |
-| C37 | Stato "Generating…" / "Stopping…" sui bottoni | `app_builder_ui.py:1157-1161`, `838-845` | Sapere cosa sta succedendo | tieni | N12 |
+| C01 | Selettore lingua `🌐 EN/IT` | `app_builder_ui.py:519-533` | Localizzare l'interfaccia | sposta | N12 (barra comandi in alto a destra, sempre visibile) |
+| C02 | Titolo "App Batch Generator" | `app_builder_ui.py:544-550` | Orientamento | rinomina | N9 ("Compilatore" nel rail del compilatore) |
+| C03 | Card "App Name (Override)" + entry | `app_builder_ui.py:551-568` | Nome cartella app | tieni | N9 |
+| C04 | Descrizione obbligatorietà nome app | `app_builder_ui.py:558-568` | Prevenire l'errore | tieni | N9 |
+| C05 | Card "Sport & Identity": sport | `app_builder_ui.py:569-578` | Dominio dell'app | tieni | N9 |
+| C06 | Combo lingua contenuti (Italiano/English/Español/Français/Deutsch) | `app_builder_ui.py:579-588` | Lingua dell'app generata | tieni | N9 |
+| C07 | "Load Reference Document" + label file | `app_builder_ui.py:590-601` | Base RAG | tieni | N9 |
+| C08 | Dialog di selezione file (pdf/docx/md/txt) | `app_builder_ui.py:993-1008` | Caricare il documento | tieni | N9 |
+| C09 | Card "AI Engine": provider | `app_builder_ui.py:603-626` | Motore per la generazione | tieni | N10 |
+| C10 | Combo modello (9 voci + manuale) | `app_builder_ui.py:633-645` | Modello | tieni | N10 |
+| C11 | API Key (mascherata) | `app_builder_ui.py:645-653` | Autenticazione | tieni | N10 |
+| C12 | Label "Advanced Options" | `app_builder_ui.py:654-660` | Raggruppare | tieni | N10 |
+| C13 | Temperatura + tooltip | `app_builder_ui.py:660-674` | Creatività | tieni | N10 |
+| C14 | Card moduli generativi ×7 (Personality, Onboarding, Client Profile, RAG Context, Button Logic, Variables, Metrics) | `app_builder_ui.py:460-500`, `app_builder_ui.py:677-694` | Contenuti iniettati | tieni | N11 (un solo pannello con indice dei moduli) |
+| C15 | Selettore Artificiale/Manuale per modulo | `app_builder_ui.py:468-480` | Scegliere come generare | rinomina | N11 ("Genera con AI" / "Scrivo io") |
+| C16 | Textbox del modulo in modalità manuale | `app_builder_ui.py:481-495` | Scrivere il contenuto | tieni | N11 |
+| C17 | Descrizione del modulo | `app_builder_ui.py:461-467` | Spiegare il campo | tieni | N11 |
+| C18 | Card "Primary Goal" + hint + entry (default `weight`) | `app_builder_ui.py:696-711` | Metrica tracciata in % | tieni | N11 |
+| C19 | Card "Export" + combo OS (Windows/Linux/macOS/Tutti) | `app_builder_ui.py:712-723` | Piattaforma di uscita | tieni | N12 |
+| C20 | Bottone "Add to Queue" (verde) | `app_builder_ui.py:724-745` | Aggiungere un job | rinomina | N12 ("Aggiungi alla coda", colore segnale) |
+| C21 | Card "Work Queue" | `app_builder_ui.py:763-769` | Elenco dei job | tieni | N12 |
+| C22 | Riga coda: numero, sport, nome file | `app_builder_ui.py:1025-1047` | Identificare il job | tieni | N12 |
+| C23 | Rimuovi dalla coda `🗑️` | `app_builder_ui.py:1048-1057` | Annullare un job | tieni | N12 |
+| C24 | Modifica dalla coda `✏️` | `app_builder_ui.py:1058-1070` | Ricaricare i valori | tieni | N12 |
+| C25 | Coda vuota (label grigia) | `app_builder_ui.py:1028-1035` | Stato vuoto | tieni | N12 |
+| C26 | Card "Control Panel" | `app_builder_ui.py:770-776` | Avviare/fermare | tieni | N12 |
+| C27 | "Generate" (grande) | `app_builder_ui.py:776-784` | Eseguire la coda | tieni | N12 (bottone pieno) |
+| C28 | "STOP ALL" (rosso, disabled di default) | `app_builder_ui.py:785-797` | Interrompere | tieni | N12 |
+| C29 | Switch "Show logs" | `app_builder_ui.py:811-820` | Nascondere il rumore | tieni | N12 |
+| C30 | Console testo (Consolas 12, 400px) | `app_builder_ui.py:821-827` | Diagnostica | tieni | N12 |
+| C31 | Warning: sport mancante | `app_builder_ui.py:1152-1158` | Prevenire job invalido | ricostruisci | N9 (errore inline sotto il campo) |
+| C32 | Warning: file mancante | `app_builder_ui.py:1157-1161` | Prevenire RAG vuoto | ricostruisci | N9 (errore inline) |
+| C33 | Warning: nome app mancante | `app_builder_ui.py:1161-1168` | Prevenire cartella senza nome | ricostruisci | N9 (errore inline) |
+| C34 | Info "batch in progress" | `app_builder_ui.py:1275-1282` | Evitare doppio avvio | ricostruisci | N12 (bottone disabilitato + stato scritto) |
+| C35 | Warning "coda vuota" | `app_builder_ui.py:1280-1288` | Evitare avvio a vuoto | ricostruisci | N12 (stato vuoto con CTA) |
+| C36 | Error dialog di coda ("Queue Error") | `app_builder_ui.py:1265-1272` | Riportare l'errore | ricostruisci | N12 (riga rossa nel log + banner) |
+| C41 | Dialogo "Interrupted" (batch interrotto) | `app_builder_ui.py:1706` | Confermare che la coda è stata azzerata | ricostruisci | N12 (stato scritto sopra la coda, nessun modal) |
+| C42 | Dialogo "Batch Completed" (esito con conteggi) + finestra risultati (apri cartella / avvia app) | `app_builder_ui.py:1700-1720`, `app_builder_ui.py:1770-1793` | Sapere com'è andata la generazione | ricostruisci | N12 (riepilogo in fondo al log + conteggi nella barra) |
+| C37 | Stato "Generating…" / "Stopping…" sui bottoni | `app_builder_ui.py:920-930`, `app_builder_ui.py:1291-1293`, `app_builder_ui.py:1325-1327` | Sapere cosa sta succedendo | tieni | N12 |
 | C38 | Anteprima di ciò che verrà iniettato | — (non esiste) | Vedere prima di esportare | nuovo | N12 (pannello "Anteprima iniezione") |
 | C39 | Indicatore passo corrente | — (non esiste) | Sapere quanto manca | nuovo | N9–N12 (rail dei passi numerati) |
-| C40 | Progresso per job (es. "3/12") | — (solo log) | Stima del tempo | nuovo | N12 (barra determinata sulla coda) |
+| C40 | Progresso per job (es. "3/12") | `app_builder_ui.py:798-807` | Stima del tempo | nuovo | N12 (barra determinata sulla coda) |
+| C43 | Esito batch: warning con elenco falliti, info se tutto ok | `app_builder_ui.py:1715-1722` | Sapere com'è andata la generazione | ricostruisci | N12 (riepilogo nel log + conteggi) |
+| C44 | Errori apertura/avvio artefatto e artefatto mancante | `app_builder_ui.py:1798-1818` | Spiegare perché l'app non parte | ricostruisci | N12 (banner di errore) |
 
 ---
 
 ## Conteggi
 
 Conteggio ricalcolato dal test, non a mano:
-**164 elementi** (122 web + 42 compilatore), ognuno con una sola collocazione.
+**166 elementi** (122 web + 44 compilatore), ognuno con una sola collocazione.
 
 | Collocazione | Elementi |
 |---|---|
@@ -263,9 +265,9 @@ Conteggio ricalcolato dal test, non a mano:
 | N9 Compilatore · Passo 1 | 11 |
 | N10 Compilatore · Passo 2 | 5 |
 | N11 Compilatore · Passo 3 | 5 |
-| N12 Compilatore · Passo 4 | 21 |
+| N12 Compilatore · Passo 4 | 23 |
 
-Totale collocati: 164. Orfani: 0, duplicati: 0. Tabella, intestazione e righe sono confrontate da
+Totale collocati: 166. Orfani: 0, duplicati: 0. Tabella, intestazione e righe sono confrontate da
 `tests/ui_contract/test_inventory_coverage.py` (`test_counts_table_matches_rows`), che controlla
 anche che ogni `file:riga` citato esista.
 
